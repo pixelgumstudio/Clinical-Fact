@@ -266,10 +266,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     //    that's about to be signed out. Must happen before tokens are cleared below since
     //    unregistering requires an authenticated request.
     try {
-      const pushToken = await notificationService.getDevicePushToken();
-      if (pushToken) {
-        await api.unregisterDeviceToken(pushToken);
+      const userId = get().user?.id;
+      const key = userId ? `@clinicalfact:push-token:${userId}` : null;
+      const cached = key ? await AsyncStorage.getItem(key) : null;
+      const current = await notificationService.getDevicePushToken();
+      const tokens = Array.from(new Set([cached, current].filter((token): token is string => !!token)));
+      let allRemoved = true;
+      for (const token of tokens) {
+        const result = await api.unregisterDeviceToken(token);
+        if (!result.success) allRemoved = false;
       }
+      if (key && allRemoved) await AsyncStorage.removeItem(key);
     } catch {
       // Non-fatal — the token will just go stale server-side until the next login re-registers it.
     }

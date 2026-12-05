@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
+import { DeviceEventEmitter, Platform } from 'react-native';
 
 // Show notifications while the app is in the foreground too (Expo's default handler
 // suppresses them otherwise, which reads as "notifications are broken" during testing).
@@ -62,8 +62,14 @@ class NotificationService {
 
   async requestPermissions(): Promise<boolean> {
     try {
+      if (Platform.OS === 'android') {
+        await Notifications.setNotificationChannelAsync('default', { name: 'default', importance: Notifications.AndroidImportance.DEFAULT });
+      }
       const result = await Notifications.requestPermissionsAsync();
-      return (result as any).status === 'granted';
+      const granted = (result as any).status === 'granted';
+      this.isNotificationsAvailable = granted;
+      if (granted) DeviceEventEmitter.emit('notificationPermissionGranted');
+      return granted;
     } catch (error) {
       console.error('Error requesting notification permissions:', error);
       return false;
@@ -73,6 +79,12 @@ class NotificationService {
   async getDevicePushToken(): Promise<string | null> {
     try {
       if (!Device.isDevice) return null;
+      if (Platform.OS === 'android') {
+        await Notifications.setNotificationChannelAsync('default', {
+          name: 'default',
+          importance: Notifications.AndroidImportance.DEFAULT,
+        });
+      }
       const projectId =
         Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
       if (!projectId) {

@@ -3,6 +3,7 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { MainTabNavigator } from './MainTabNavigator';
+import { NotificationPreferencesScreen } from '../screens/main/NotificationPreferencesScreen';
 import { NoteDetailScreen, NoteTranscriptScreen, EditNoteScreen, FolderDetailScreen, CreateFlashcardsScreen, SharedNoteScreen } from '../screens/notes';
 import { FlashcardReviewScreen, FlashcardGroupDetailScreen } from '../screens/flashcards';
 import {
@@ -34,6 +35,7 @@ interface QuizQuestion {
 
 export type MainStackParamList = {
   MainTabs: undefined;
+  NotificationPreferences: undefined;
   ChatList: undefined;
   Folder: undefined;
   NoteDetail: { noteId: string; title: string };
@@ -159,6 +161,7 @@ export const MainStackNavigator = () => {
       }} 
     >
       <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+      <Stack.Screen name="NotificationPreferences" component={NotificationPreferencesScreen} />
       <Stack.Screen name="ChatList" component={ChatsScreen} />
       <Stack.Screen name="Folder" component={FolderScreen} />
       <Stack.Screen name="NoteDetail" component={NoteDetailScreen} />
