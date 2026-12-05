@@ -6,9 +6,28 @@
 import { Router, Response } from 'express';
 import { authenticate } from '../middleware/auth';
 import { User } from '../models/User';
+import PushDevice from '../models/PushDevice';
 import { successResponse, errorResponse, ERROR_CODES } from '../utils/response';
 
+import { getPreferences, patchPreferences, validatePatch } from '../services/notificationPreferences.service';
+
 const router = Router();
+
+router.get('/notification-preferences', authenticate, async (req: any, res: Response) => {
+  try {
+    if (!await User.exists({ _id: req.user?._id })) return res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
+    return res.json(successResponse({ preferences: await getPreferences(req.user._id) }));
+  } catch { return res.status(500).json(errorResponse('Failed to retrieve preferences', ERROR_CODES.SERVER_ERROR)); }
+});
+
+router.patch('/notification-preferences', authenticate, async (req: any, res: Response) => {
+  let changes: Record<string, any>;
+  try { changes = validatePatch(req.body); } catch (error: any) { return res.status(400).json(errorResponse(error.message, ERROR_CODES.VALIDATION_ERROR)); }
+  try {
+    if (!await User.exists({ _id: req.user?._id })) return res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
+    return res.json(successResponse({ preferences: await patchPreferences(req.user._id, changes) }));
+  } catch { return res.status(500).json(errorResponse('Failed to update preferences', ERROR_CODES.SERVER_ERROR)); }
+});
 
 /**
  * POST /api/v1/user/device-tokens
@@ -34,10 +53,23 @@ router.post(
         );
       }
 
+      if (typeof token !== 'string' || token.length > 512) {
+        return res.status(400).json(errorResponse('Invalid token', ERROR_CODES.VALIDATION_ERROR));
+      }
+
       // Find user and add/update device token
       const user = await User.findById(userId);
       if (!user) {
         return res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
+      }
+
+      // The unique token record is authoritative when a device switches accounts.
+      // Concurrent first-time registrations can race on the upsert's unique index.
+      try {
+        await PushDevice.findOneAndUpdate({ token }, { $set: { userId, platform, active: true } }, { upsert: true, new: true });
+      } catch (error: any) {
+        if (error.code !== 11000) throw error;
+        await PushDevice.findOneAndUpdate({ token }, { $set: { userId, platform, active: true } }, { new: true });
       }
 
       // Check if token already exists for this user
@@ -105,6 +137,9 @@ router.delete(
       if (!user) {
         return res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
       }
+
+      // A delayed logout must not unregister a device already transferred to another user.
+      await PushDevice.updateOne({ token, userId }, { $set: { active: false } });
 
       // Remove token
       const initialLength = user.deviceTokens.length;

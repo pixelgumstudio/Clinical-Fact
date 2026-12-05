@@ -203,6 +203,18 @@ const connectDB = async () => {
 const startServer = async () => {
   await connectDB();
 
+  // Ensure the token uniqueness constraint exists before accepting registrations.
+  await require('./models/PushDevice').default.init();
+  await require('./models/NotificationPreferences').default.init();
+  // Automated deliveries rely on the unique event key to survive concurrent schedulers.
+  await require('./models/PushDelivery').default.init();
+  await require('./models/NotificationRuleClaim').default.init();
+  await require('./models/OptionalPushFrequency').default.createIndexes();
+  // The worker claims individual rows atomically, so multiple API instances can cooperate.
+  require('./services/pushDelivery.service').startPushDeliveryWorker();
+  require('./services/studyReminderScheduler.service').startStudyReminderScheduler();
+  require('./services/notificationRule.service').startNotificationRuleScheduler();
+
   // Start transcription worker AFTER MongoDB is connected so Note.findById() works
   require('./worker/transcription.worker');
   console.log('⚙️  Transcription worker started (concurrency: 2)');

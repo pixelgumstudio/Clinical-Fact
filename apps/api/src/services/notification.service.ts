@@ -5,11 +5,13 @@
  * Expo push tokens (ExponentPushToken[...]) rather than raw FCM registration tokens.
  */
 
-import { Expo, ExpoPushMessage } from 'expo-server-sdk';
+import { Expo } from 'expo-server-sdk';
 import Notification from '../models/Notification';
 import { User } from '../models/User';
-
-const expo = new Expo();
+import PushDevice from '../models/PushDevice';
+import PushDelivery from '../models/PushDelivery';
+import { NotificationCategory } from './notificationPreferences.service';
+import { sendQueuedDelivery, processPushDeliveries } from './pushDelivery.service';
 
 interface NotificationPayload {
   title: string;
@@ -18,6 +20,24 @@ interface NotificationPayload {
 }
 
 class NotificationService {
+  /** Adopt unambiguous legacy tokens; never guess which account owns a shared token. */
+  private async ownsToken(userId: string, token: string, platform: string): Promise<boolean> {
+    let device = await PushDevice.findOne({ token }).lean();
+    if (!device) {
+      const owners = await User.find({ 'deviceTokens.token': token }).select('_id').limit(2).lean();
+      if (owners.length !== 1 || owners[0]._id.toString() !== userId) return false;
+      try {
+        device = await PushDevice.findOneAndUpdate(
+          { token }, { $setOnInsert: { token, userId, platform } },
+          { upsert: true, new: true }
+        ).lean();
+      } catch (error: any) {
+        if (error.code !== 11000) throw error;
+        device = await PushDevice.findOne({ token }).lean();
+      }
+    }
+    return !!device && device.active !== false && device.userId.toString() === userId;
+  }
   /**
    * Send job completion notification to a user's devices
    */
@@ -49,26 +69,38 @@ class NotificationService {
         jobId,
         jobType,
         status,
+        // Successful callers currently pass the persisted note or chat ID here.
+        // Failed note jobs may instead pass an ephemeral job ID.
+        ...(status === 'completed' ? { resourceId: jobId } : {}),
       });
 
       // Send to all device tokens
       let sentCount = 0;
+      let unresolved = false;
+      let suppressedCount = 0;
+      let failedCount = 0;
       const errors: string[] = [];
 
       for (const deviceToken of user.deviceTokens) {
         try {
-          await this.sendToExpoPush(deviceToken.token, payload);
-          sentCount++;
+          if (!await this.ownsToken(userId, deviceToken.token, deviceToken.platform)) continue;
+          if (deviceToken.platform !== 'ios' && deviceToken.platform !== 'android') continue;
+          const result = await this.enqueueDelivery(userId, deviceToken.token, deviceToken.platform, payload, 'results');
+          if (result === 'accepted') sentCount++;
+          else if (result === 'pending' || result === 'empty' || result === 'unknown') unresolved = true;
+          else if (result === 'suppressed') suppressedCount++;
+          else failedCount++;
         } catch (error: any) {
-          console.error(`❌ Failed to send to token ${deviceToken.token.slice(0, 20)}...`);
+          console.error('❌ Failed to send push to a device');
           errors.push(error.message);
+          failedCount++;
         }
       }
 
       // Log notification in database
-      await this.logNotification(userId, jobId, jobType, status, sentCount > 0);
+      await this.logNotification(userId, jobId, jobType, status, sentCount > 0, unresolved, suppressedCount > 0 && failedCount === 0);
 
-      console.log(`✅ Notification sent to ${sentCount}/${user.deviceTokens.length} devices`);
+      console.log(`📤 Expo accepted ${sentCount}/${user.deviceTokens.length} device submissions`);
       return sentCount > 0;
     } catch (error: any) {
       console.error('❌ Failed to send job completion notification:', error.message);
@@ -79,26 +111,13 @@ class NotificationService {
   /**
    * Send notification via Expo's push notification service
    */
-  private async sendToExpoPush(deviceToken: string, payload: NotificationPayload): Promise<void> {
+  private async enqueueDelivery(userId: string, deviceToken: string, platform: 'ios' | 'android', payload: NotificationPayload, category: NotificationCategory): Promise<'accepted' | 'failed' | 'suppressed' | 'pending' | 'unknown' | 'empty'> {
     if (!Expo.isExpoPushToken(deviceToken)) {
-      throw new Error(`Invalid Expo push token: ${deviceToken}`);
+      throw new Error('Invalid Expo push token');
     }
 
-    const message: ExpoPushMessage = {
-      to: deviceToken,
-      title: payload.title,
-      body: payload.body,
-      data: payload.data || {},
-      sound: 'default',
-    };
-
-    const [ticket] = await expo.sendPushNotificationsAsync([message]);
-
-    if (ticket.status === 'error') {
-      throw new Error(ticket.message || 'Expo push ticket returned an error');
-    }
-
-    console.log(`📤 Expo push sent: ${ticket.id}`);
+    const delivery = await PushDelivery.create({ userId, token: deviceToken, platform, ...payload, category });
+    return sendQueuedDelivery(delivery._id.toString());
   }
 
   /**
@@ -145,7 +164,9 @@ class NotificationService {
     jobId: string,
     jobType: string,
     status: string,
-    success: boolean
+    success: boolean,
+    unresolved: boolean,
+    suppressed: boolean
   ): Promise<void> {
     try {
       await Notification.create({
@@ -159,7 +180,7 @@ class NotificationService {
           status === 'completed'
             ? `Your ${jobType} has been created successfully.`
             : `Failed to create your ${jobType}.`,
-        deliveryStatus: success ? 'sent' : 'failed',
+        deliveryStatus: success ? 'sent' : unresolved ? 'pending' : suppressed ? 'suppressed' : 'failed',
         sentAt: success ? new Date() : undefined,
       });
 
@@ -171,73 +192,71 @@ class NotificationService {
 
   /**
    * Send a campaign notification to every device matching a user filter,
-   * optionally restricted to one platform. Uses Expo's chunked batch API
-   * (rather than one-at-a-time like sendJobCompletionNotification) since
-   * campaign audiences can run into the thousands.
+   * optionally restricted to one platform. Each device has its own durable
+   * delivery record so a partial failure can be retried independently.
    */
   async sendCampaign(
     userFilter: Record<string, any>,
     platform: 'ios' | 'android' | 'all',
     title: string,
     body: string,
-    data?: Record<string, any>
+    data?: Record<string, any>,
+    category: 'productUpdates' | 'promotions' = 'productUpdates'
   ): Promise<{
     audienceCount: number;
     sentCount: number;
     failedCount: number;
+    pendingCount: number;
+    suppressedCount: number;
+    unknownCount: number;
     sentByPlatform: { ios: number; android: number };
     failedByPlatform: { ios: number; android: number };
   }> {
     const users = await User.find(userFilter).select('deviceTokens').lean();
     const payload = this.createPayload(title, body, data);
 
-    const messages: ExpoPushMessage[] = [];
-    const messagePlatforms: ('ios' | 'android')[] = [];
+    const recipients: { userId: string; token: string; platform: 'ios' | 'android' }[] = [];
 
     for (const user of users) {
       for (const deviceToken of user.deviceTokens || []) {
         if (deviceToken.platform !== 'ios' && deviceToken.platform !== 'android') continue;
         if (platform !== 'all' && deviceToken.platform !== platform) continue;
         if (!Expo.isExpoPushToken(deviceToken.token)) continue;
+        if (!await this.ownsToken(user._id.toString(), deviceToken.token, deviceToken.platform)) continue;
 
-        messages.push({
-          to: deviceToken.token,
-          title: payload.title,
-          body: payload.body,
-          data: payload.data,
-          sound: 'default',
-        });
-        messagePlatforms.push(deviceToken.platform);
+        recipients.push({ userId: user._id.toString(), token: deviceToken.token, platform: deviceToken.platform });
       }
     }
 
     const sentByPlatform = { ios: 0, android: 0 };
     const failedByPlatform = { ios: 0, android: 0 };
-    let cursor = 0;
-
-    const chunks = expo.chunkPushNotifications(messages);
-    for (const chunk of chunks) {
-      try {
-        const tickets = await expo.sendPushNotificationsAsync(chunk);
-        tickets.forEach((ticket, i) => {
-          const p = messagePlatforms[cursor + i];
-          if (ticket.status === 'ok') sentByPlatform[p]++;
-          else failedByPlatform[p]++;
-        });
-      } catch (error: any) {
-        console.error('❌ Campaign chunk send failed:', error.message);
-        chunk.forEach((_, i) => {
-          const p = messagePlatforms[cursor + i];
-          failedByPlatform[p]++;
-        });
-      }
-      cursor += chunk.length;
+    let pendingCount = 0;
+    let suppressedCount = 0;
+    let unknownCount = 0;
+    // Bound parallel work; do not create one unbounded promise per recipient.
+    for (let i = 0; i < recipients.length; i += 10) {
+      await Promise.all(recipients.slice(i, i + 10).map(async recipient => {
+        try {
+          const result = await this.enqueueDelivery(recipient.userId, recipient.token, recipient.platform, payload, category);
+          if (result === 'accepted') sentByPlatform[recipient.platform]++;
+          else if (result === 'pending' || result === 'empty') pendingCount++;
+          else if (result === 'unknown') unknownCount++;
+          else if (result === 'suppressed') suppressedCount++;
+          else failedByPlatform[recipient.platform]++;
+        } catch (error: any) {
+          console.error('❌ Campaign delivery failed:', error.message);
+          failedByPlatform[recipient.platform]++;
+        }
+      }));
     }
 
     return {
-      audienceCount: messages.length,
+      audienceCount: recipients.length,
       sentCount: sentByPlatform.ios + sentByPlatform.android,
       failedCount: failedByPlatform.ios + failedByPlatform.android,
+      pendingCount,
+      suppressedCount,
+      unknownCount,
       sentByPlatform,
       failedByPlatform,
     };
@@ -247,41 +266,9 @@ class NotificationService {
    * Retry failed notifications
    */
   async retryFailedNotifications(): Promise<void> {
-    try {
-      const failedNotifications = await Notification.find({
-        deliveryStatus: 'failed',
-        createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, // Last 24 hours
-      });
-
-      console.log(`🔄 Retrying ${failedNotifications.length} failed notifications`);
-
-      for (const notification of failedNotifications) {
-        try {
-          const user = await User.findById(notification.userId);
-          if (!user || !user.deviceTokens) continue;
-
-          const payload = this.createPayload(notification.title, notification.body, {
-            jobId: notification.jobId,
-            jobType: notification.jobType,
-          });
-
-          for (const deviceToken of user.deviceTokens) {
-            await this.sendToExpoPush(deviceToken.token, payload);
-          }
-
-          // Update notification status
-          notification.deliveryStatus = 'sent';
-          notification.sentAt = new Date();
-          await notification.save();
-
-          console.log(`✅ Retried notification ${notification._id}`);
-        } catch (error: any) {
-          console.error(`❌ Retry failed for notification ${notification._id}:`, error.message);
-        }
-      }
-    } catch (error: any) {
-      console.error('❌ Failed to retry notifications:', error.message);
-    }
+    // Only retry tracked per-device deliveries; legacy aggregate failures cannot be
+    // retried safely because they do not identify which devices received the push.
+    await processPushDeliveries();
   }
 
   /**
@@ -292,17 +279,19 @@ class NotificationService {
     sent: number;
     failed: number;
     pending: number;
+    suppressed: number;
   }> {
     try {
       const total = await Notification.countDocuments({ userId });
       const sent = await Notification.countDocuments({ userId, deliveryStatus: 'sent' });
       const failed = await Notification.countDocuments({ userId, deliveryStatus: 'failed' });
       const pending = await Notification.countDocuments({ userId, deliveryStatus: 'pending' });
+      const suppressed = await Notification.countDocuments({ userId, deliveryStatus: 'suppressed' });
 
-      return { total, sent, failed, pending };
+      return { total, sent, failed, pending, suppressed };
     } catch (error: any) {
       console.error('❌ Failed to get notification stats:', error.message);
-      return { total: 0, sent: 0, failed: 0, pending: 0 };
+      return { total: 0, sent: 0, failed: 0, pending: 0, suppressed: 0 };
     }
   }
 }

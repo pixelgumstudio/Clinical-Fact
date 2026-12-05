@@ -9,7 +9,7 @@ export interface INotification extends Document {
   title: string;
   body: string;
   data?: Record<string, any>;
-  deliveryStatus: 'pending' | 'sent' | 'failed';
+  deliveryStatus: 'pending' | 'sent' | 'failed' | 'suppressed';
   deliveryError?: string;
   sentAt?: Date;
   createdAt: Date;
@@ -55,7 +55,7 @@ const NotificationSchema = new Schema<INotification>(
     },
     deliveryStatus: {
       type: String,
-      enum: ['pending', 'sent', 'failed'],
+      enum: ['pending', 'sent', 'failed', 'suppressed'],
       default: 'pending',
       index: true,
     },
