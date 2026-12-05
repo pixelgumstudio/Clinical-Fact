@@ -6,6 +6,7 @@ interface IPlatformCounts {
 }
 
 export interface INotificationCampaign extends Document {
+  category: 'productUpdates' | 'promotions';
   title: string;
   body: string;
   data?: Record<string, any>;
@@ -14,9 +15,12 @@ export interface INotificationCampaign extends Document {
   audienceCount: number;
   sentCount: number;
   failedCount: number;
+  pendingCount: number;
+  suppressedCount: number;
+  unknownCount: number;
   sentByPlatform: IPlatformCounts;
   failedByPlatform: IPlatformCounts;
-  status: 'sent' | 'partial' | 'failed' | 'no_recipients';
+  status: 'sent' | 'partial' | 'failed' | 'no_recipients' | 'suppressed';
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,6 +35,7 @@ const PlatformCountsSchema = new Schema<IPlatformCounts>(
 
 const NotificationCampaignSchema = new Schema<INotificationCampaign>(
   {
+    category: { type: String, enum: ['productUpdates', 'promotions'], default: 'productUpdates' },
     title: {
       type: String,
       required: true,
@@ -63,6 +68,9 @@ const NotificationCampaignSchema = new Schema<INotificationCampaign>(
       type: Number,
       default: 0,
     },
+    pendingCount: { type: Number, default: 0 },
+    suppressedCount: { type: Number, default: 0 },
+    unknownCount: { type: Number, default: 0 },
     sentByPlatform: {
       type: PlatformCountsSchema,
       default: () => ({ ios: 0, android: 0 }),
@@ -73,7 +81,7 @@ const NotificationCampaignSchema = new Schema<INotificationCampaign>(
     },
     status: {
       type: String,
-      enum: ['sent', 'partial', 'failed', 'no_recipients'],
+      enum: ['sent', 'partial', 'failed', 'no_recipients', 'suppressed'],
       default: 'no_recipients',
       index: true,
     },

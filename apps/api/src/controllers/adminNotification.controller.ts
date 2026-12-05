@@ -2,10 +2,25 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { User } from '../models/User';
 import NotificationCampaign from '../models/NotificationCampaign';
+import PushDelivery from '../models/PushDelivery';
 import notificationService from '../services/notification.service';
 import analyticsService from '../services/analytics.service';
 import { buildUserFilter } from '../utils/userFilters';
 import { successResponse, errorResponse, paginatedResponse, ERROR_CODES } from '../utils/response';
+
+/** Current per-device outcomes; a successful receipt is provider acceptance, not display. */
+async function deliverySummaries(ids: string[]) {
+  const rows = await PushDelivery.aggregate([
+    { $match: { 'data.campaignId': { $in: ids } } },
+    { $group: { _id: { campaignId: '$data.campaignId', state: '$state' }, count: { $sum: 1 } } },
+  ]);
+  const summaries: Record<string, Record<string, number>> = {};
+  for (const row of rows) {
+    const { campaignId, state } = row._id;
+    (summaries[campaignId] ||= {})[state] = row.count;
+  }
+  return summaries;
+}
 
 // GET /admin/notifications/audience-preview
 // Same filter params as GET /admin/users, plus optional platform, to show
@@ -51,7 +66,11 @@ export const previewAudience = async (req: Request, res: Response) => {
 // history alongside filter-based segment sends.
 export const sendCampaign = async (req: Request, res: Response) => {
   try {
-    const { title, body, data, platform, filters, userIds } = req.body;
+    const { title, body, data, platform, filters, userIds, category = 'productUpdates' } = req.body;
+    if (category !== 'productUpdates' && category !== 'promotions') {
+      res.status(400).json(errorResponse('Invalid campaign category', ERROR_CODES.VALIDATION_ERROR));
+      return;
+    }
 
     if (!title || !body) {
       res.status(400).json(errorResponse('Title and body are required', ERROR_CODES.VALIDATION_ERROR));
@@ -72,12 +91,16 @@ export const sendCampaign = async (req: Request, res: Response) => {
     const campaignId = new mongoose.Types.ObjectId();
     const payloadData = { ...(data || {}), campaignId: campaignId.toString() };
 
-    const result = await notificationService.sendCampaign(userFilter, normalizedPlatform, title, body, payloadData);
+    const result = await notificationService.sendCampaign(userFilter, normalizedPlatform, title, body, payloadData, category);
 
     const status =
       result.audienceCount === 0
         ? 'no_recipients'
-        : result.failedCount === 0
+        : result.suppressedCount === result.audienceCount
+          ? 'suppressed'
+        : result.pendingCount > 0 || result.unknownCount > 0
+          ? 'partial'
+        : result.failedCount === 0 && result.pendingCount === 0 && result.unknownCount === 0
           ? 'sent'
           : result.sentCount === 0
             ? 'failed'
@@ -87,12 +110,16 @@ export const sendCampaign = async (req: Request, res: Response) => {
       _id: campaignId,
       title,
       body,
+      category,
       data,
       platform: normalizedPlatform,
       audienceFilter: audienceFilterSnapshot,
       audienceCount: result.audienceCount,
       sentCount: result.sentCount,
       failedCount: result.failedCount,
+      pendingCount: result.pendingCount,
+      suppressedCount: result.suppressedCount,
+      unknownCount: result.unknownCount,
       sentByPlatform: result.sentByPlatform,
       failedByPlatform: result.failedByPlatform,
       status,
@@ -133,7 +160,8 @@ export const getCampaigns = async (req: Request, res: Response) => {
       NotificationCampaign.countDocuments(),
     ]);
 
-    res.json(paginatedResponse(campaigns, page, limit, total));
+    const summaries = await deliverySummaries(campaigns.map(c => c._id.toString()));
+    res.json(paginatedResponse(campaigns.map(c => ({ ...c, deliverySummary: summaries[c._id.toString()] || {} })), page, limit, total));
   } catch (error: any) {
     console.error('[admin] getCampaigns error:', error);
     res.status(500).json(errorResponse('Failed to fetch campaigns', ERROR_CODES.SERVER_ERROR));
@@ -155,7 +183,8 @@ export const getCampaignDetail = async (req: Request, res: Response) => {
       return;
     }
 
-    res.json(successResponse({ campaign }));
+    const summaries = await deliverySummaries([campaign._id.toString()]);
+    res.json(successResponse({ campaign: { ...campaign, deliverySummary: summaries[campaign._id.toString()] || {} } }));
   } catch (error: any) {
     console.error('[admin] getCampaignDetail error:', error);
     res.status(500).json(errorResponse('Failed to fetch campaign', ERROR_CODES.SERVER_ERROR));

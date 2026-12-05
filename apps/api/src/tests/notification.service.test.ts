@@ -6,6 +6,8 @@
 import notificationService from '../services/notification.service';
 import { User } from '../models/User';
 import Notification from '../models/Notification';
+import PushDelivery from '../models/PushDelivery';
+import * as pushDelivery from '../services/pushDelivery.service';
 import { Expo } from 'expo-server-sdk';
 
 // Mock Expo push SDK. The jest.fn()s are created inside the factory (not referenced from
@@ -31,6 +33,22 @@ describe('NotificationService', () => {
     jest.clearAllMocks();
     mockSendPushNotificationsAsync.mockReset();
     mockIsExpoPushToken.mockReturnValue(true);
+    jest.spyOn(notificationService as any, 'ownsToken').mockResolvedValue(true);
+    let queued: any;
+    jest.spyOn(PushDelivery, 'create').mockImplementation((async (data: any) => {
+      queued = data;
+      return { _id: { toString: () => 'delivery-id' } };
+    }) as any);
+    jest.spyOn(pushDelivery, 'sendQueuedDelivery').mockImplementation(async () => {
+      try {
+        const tickets = await mockSendPushNotificationsAsync([{
+          to: queued.token, title: queued.title, body: queued.body, data: queued.data, sound: 'default',
+        }]);
+        return tickets[0]?.status === 'ok' ? 'accepted' : 'failed';
+      } catch {
+        return 'unknown';
+      }
+    });
   });
 
   describe('sendJobCompletionNotification', () => {
@@ -66,6 +84,7 @@ describe('NotificationService', () => {
             jobId: mockJobId,
             jobType: 'note',
             status: 'completed',
+            resourceId: mockJobId,
           }),
         }),
       ]);
@@ -238,6 +257,15 @@ describe('NotificationService', () => {
       );
     });
 
+    it('records a user opt-out as suppressed rather than a delivery failure', async () => {
+      jest.spyOn(User, 'findById').mockResolvedValue({ _id: mockUserId, deviceTokens: [{ token: mockDeviceToken, platform: 'ios' }] } as any);
+      jest.spyOn(pushDelivery, 'sendQueuedDelivery').mockResolvedValue('suppressed');
+      const create = jest.spyOn(Notification, 'create').mockResolvedValue({} as any);
+      await notificationService.sendJobCompletionNotification(mockUserId, mockJobId, 'note', 'completed');
+      expect(create).toHaveBeenCalledWith(expect.objectContaining({ deliveryStatus: 'suppressed' }));
+      expect(mockSendPushNotificationsAsync).not.toHaveBeenCalled();
+    });
+
     it('should handle Expo push send failure gracefully', async () => {
       // Arrange
       const mockUser = {
@@ -295,7 +323,8 @@ describe('NotificationService', () => {
         .mockResolvedValueOnce(5)  // total
         .mockResolvedValueOnce(3)  // sent
         .mockResolvedValueOnce(1)  // failed
-        .mockResolvedValueOnce(1); // pending
+        .mockResolvedValueOnce(1)  // pending
+        .mockResolvedValueOnce(0); // suppressed
 
       // Act
       const stats = await notificationService.getNotificationStats(mockUserId);
@@ -306,6 +335,7 @@ describe('NotificationService', () => {
         sent: 3,
         failed: 1,
         pending: 1,
+        suppressed: 0,
       });
     });
 
@@ -322,44 +352,16 @@ describe('NotificationService', () => {
         sent: 0,
         failed: 0,
         pending: 0,
+        suppressed: 0,
       });
     });
   });
 
   describe('retryFailedNotifications', () => {
-    it('should retry failed notifications from last 24 hours', async () => {
-      // Arrange
-      const mockNotification = {
-        _id: 'notif-123',
-        userId: mockUserId,
-        jobId: mockJobId,
-        jobType: 'note',
-        title: 'Test',
-        body: 'Test body',
-        deliveryStatus: 'failed',
-        save: jest.fn(),
-      };
-
-      jest.spyOn(Notification, 'find').mockResolvedValue([mockNotification] as any);
-      const mockUser = {
-        _id: mockUserId,
-        deviceTokens: [
-          { token: mockDeviceToken, platform: 'ios', registeredAt: new Date() },
-        ],
-      };
-      jest.spyOn(User, 'findById').mockResolvedValue(mockUser as any);
-      mockSendPushNotificationsAsync.mockResolvedValue([{ status: 'ok', id: 'message-id' }]);
-
-      // Act
+    it('processes tracked per-device deliveries instead of retrying legacy aggregate records', async () => {
+      const process = jest.spyOn(pushDelivery, 'processPushDeliveries').mockResolvedValue();
       await notificationService.retryFailedNotifications();
-
-      // Assert
-      expect(Notification.find).toHaveBeenCalledWith(
-        expect.objectContaining({
-          deliveryStatus: 'failed',
-        })
-      );
-      expect(mockNotification.save).toHaveBeenCalled();
+      expect(process).toHaveBeenCalled();
     });
   });
 });

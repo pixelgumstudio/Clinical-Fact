@@ -897,6 +897,13 @@ export const deleteAccount = async (req: AuthRequest, res: Response): Promise<vo
     const ChatSession = (await import('../models/ChatSession')).default;
     const Folder = (await import('../models/Folder')).default;
     const File = (await import('../models/File')).default;
+    const PushDevice = (await import('../models/PushDevice')).default;
+    const NotificationPreferences = (await import('../models/NotificationPreferences')).default;
+    const StudyReminderClaim = (await import('../models/StudyReminderClaim')).default;
+    const NotificationRuleClaim = (await import('../models/NotificationRuleClaim')).default;
+    const PushDelivery = (await import('../models/PushDelivery')).default;
+    const OptionalPushFrequency = (await import('../models/OptionalPushFrequency')).default;
+    const Notification = (await import('../models/Notification')).default;
 
     console.log(`Starting account deletion for user: ${userId}`);
 
@@ -908,12 +915,19 @@ export const deleteAccount = async (req: AuthRequest, res: Response): Promise<vo
       ChatSession.deleteMany({ userId }),
       Folder.deleteMany({ userId }),
       File.deleteMany({ userId }),
+      PushDevice.deleteMany({ userId }),
+      NotificationPreferences.deleteMany({ userId }),
+      StudyReminderClaim.deleteMany({ userId }),
+      NotificationRuleClaim.deleteMany({ userId }),
+      PushDelivery.deleteMany({ userId }),
+      Notification.deleteMany({ userId }),
     ]);
 
     console.log(`Deleted all associated data for user: ${userId}`);
 
     // Finally, delete the user account
     await User.findByIdAndDelete(userId);
+    await OptionalPushFrequency.deleteOne({ _id: userId });
 
     console.log(`Successfully deleted user account: ${userId}`);
 
