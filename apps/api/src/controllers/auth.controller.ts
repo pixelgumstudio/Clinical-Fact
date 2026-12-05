@@ -666,11 +666,7 @@ export const completeSignup = async (req: AuthRequest, res: Response): Promise<v
       }
     }
 
-    let user = await User.findByIdAndUpdate(
-      userId,
-      {
-        hasCompletedSignup: true,
-        ...PENDING_ONBOARDING,
+    const profileUpdate = {
         ...(goals && { goals }),
         ...(contentTypes && { contentTypes }),
         ...(reviewStyle && { reviewStyle }),
@@ -678,9 +674,15 @@ export const completeSignup = async (req: AuthRequest, res: Response): Promise<v
         ...(referralSource && { referralSource }),
         ...(name && { name }),
         ...(username && { username }),
-      },
+    };
+    // Only the first transition to completed signup can start the first-run tour.
+    // Retries or concurrent requests must not reset steps already dismissed.
+    let user = await User.findOneAndUpdate(
+      { _id: userId, hasCompletedSignup: { $ne: true } },
+      { ...profileUpdate, hasCompletedSignup: true, ...PENDING_ONBOARDING },
       { new: true, runValidators: true }
     );
+    if (!user) user = await User.findByIdAndUpdate(userId, profileUpdate, { new: true, runValidators: true });
 
     if (!user) {
       res.status(404).json(
@@ -761,11 +763,12 @@ export const skipSignup = async (req: AuthRequest, res: Response): Promise<void>
   try {
     const userId = req.user?._id;
 
-    const user = await User.findByIdAndUpdate(
-      userId,
+    let user = await User.findOneAndUpdate(
+      { _id: userId, hasCompletedSignup: { $ne: true } },
       { hasCompletedSignup: true, ...PENDING_ONBOARDING },
       { new: true }
     );
+    if (!user) user = await User.findById(userId);
 
     if (!user) {
       res.status(404).json(

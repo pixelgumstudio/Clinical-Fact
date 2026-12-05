@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet, AppState } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, AppState } from 'react-native';
 import { NavigationContainer, LinkingOptions } from '@react-navigation/native';
 import { AuthNavigator } from './AuthNavigator';
 import { MainStackNavigator } from './MainStackNavigator';
@@ -42,6 +42,7 @@ export const AppNavigator = () => {
     isAuthenticated,
     initialize,
     isInitialized,
+    initializationError,
     isFirstTimeUser,
     user,
     needsProfileSetup,
@@ -139,6 +140,13 @@ export const AppNavigator = () => {
     );
   }
 
+  if (initializationError) {
+    return <View style={styles.loadingContainer}>
+      <Text style={styles.errorText}>We couldn’t restore your session. Check your connection or wait a moment, then try again.</Text>
+      <TouchableOpacity accessibilityRole="button" onPress={() => initialize()} style={styles.retry}><Text style={styles.retryText}>Try again</Text></TouchableOpacity>
+    </View>;
+  }
+
   const needsSignupCompletion =
     isAuthenticated && (needsProfileSetup || user?.hasCompletedSignup === false);
 
@@ -174,4 +182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
   },
+  errorText: { textAlign: 'center', marginHorizontal: 28, color: colors.slate[900], fontSize: 16 },
+  retry: { marginTop: 20, padding: 12 },
+  retryText: { color: colors.slate[900], fontWeight: '600' },
 });

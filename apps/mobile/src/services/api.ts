@@ -38,6 +38,8 @@ if (__DEV__) {
 export interface ApiResponse<T = any> {
   success: boolean;
   message: string;
+  status?: number;
+  code?: string;
   data?: T;
   error?: string;
   quotaExceeded?: boolean;
@@ -217,8 +219,8 @@ class ApiClient {
   // triggers one real refresh call; every subsequent 401 that arrives while the
   // refresh is in progress is parked here and replayed with the new token once
   // the single refresh resolves.
-  private isRefreshing = false;
-  private refreshQueue: Array<(newToken: string | null) => void> = [];
+  private refreshInFlight: Promise<string | null> | null = null;
+  private refreshRejected = false;
 
   // Registered by App.tsx after mount to avoid a circular dependency between
   // api.ts (which imports tokenStorage) and authStore.ts (which imports api).
@@ -272,25 +274,16 @@ class ApiClient {
   }
 
   private refreshTokenShared(): Promise<string | null> {
-    if (this.isRefreshing) {
-      return new Promise((resolve) => this.refreshQueue.push(resolve));
-    }
-    this.isRefreshing = true;
-    return this.attemptTokenRefresh()
-      .catch(() => null)
-      .then((newToken) => {
-        const waiters = [...this.refreshQueue];
-        this.refreshQueue = [];
-        this.isRefreshing = false;
-        waiters.forEach((cb) => cb(newToken));
-        return newToken;
-      });
+    if (this.refreshInFlight) return this.refreshInFlight;
+    this.refreshInFlight = this.attemptTokenRefresh().catch(() => null).finally(() => { this.refreshInFlight = null; });
+    return this.refreshInFlight;
   }
 
   private async attemptTokenRefresh(): Promise<string | null> {
+    this.refreshRejected = false;
     try {
       const refreshToken = await getRefreshToken();
-      if (!refreshToken) return null;
+      if (!refreshToken) { this.refreshRejected = true; return null; }
 
       const response = await this.request<{ tokens: { accessToken: string; refreshToken: string } }>(
         '/auth/refresh-token',
@@ -302,6 +295,7 @@ class ApiClient {
         await saveTokens(accessToken, newRefresh);
         return accessToken;
       }
+      this.refreshRejected = response.status === 401;
       return null;
     } catch {
       return null;
@@ -350,6 +344,7 @@ class ApiClient {
         const text = await response.text();
         return {
           success: false,
+          status: response.status,
           message: i18n.t('services.api.serverReturnedNonJSONResponse', { status: response.status }),
           error: text,
         } as any;
@@ -357,45 +352,7 @@ class ApiClient {
 
       // ── Token-expired interceptor ───────────────────────────────────────
       if (requiresAuth && response.status === 401 && body?.code === 'TOKEN_EXPIRED') {
-        // Park this request if another refresh is already in flight.
-        if (this.isRefreshing) {
-          return new Promise<ApiResponse<T>>((resolve) => {
-            this.refreshQueue.push((newToken) => {
-              (async () => {
-                if (newToken) {
-                  try {
-                    const retryRes = await this.fetchWithTimeout(
-                      fullUrl,
-                      { ...options, headers: buildHeaders(newToken) },
-                      timeout
-                    );
-                    if (retryRes.headers.get('content-type')?.includes('application/json')) {
-                      resolve(localizeBody(await retryRes.json()));
-                      return;
-                    }
-                  } catch { /* fall through */ }
-                }
-                resolve(localizeBody(body) as ApiResponse<T>);
-              })();
-            });
-          });
-        }
-
-        // This is the first 401 — own the refresh.
-        this.isRefreshing = true;
-        let newToken: string | null = null;
-        try {
-          if (__DEV__) console.log('🔄 Access token expired — refreshing...');
-          newToken = await this.attemptTokenRefresh();
-        } finally {
-          // Drain the queue regardless of success or failure so parked requests
-          // are never left hanging.
-          const waiters = [...this.refreshQueue];
-          this.refreshQueue = [];
-          this.isRefreshing = false;
-          waiters.forEach((cb) => cb(newToken));
-        }
-
+        const newToken = await this.refreshTokenShared();
         if (newToken) {
           if (__DEV__) console.log('✅ Token refreshed — retrying original request');
           const retryRes = await this.fetchWithTimeout(
@@ -404,19 +361,20 @@ class ApiClient {
             timeout
           );
           if (retryRes.headers.get('content-type')?.includes('application/json')) {
-            return localizeBody(await retryRes.json());
+            return localizeBody({ ...await retryRes.json(), status: retryRes.status });
           }
-        } else {
-          // Refresh failed (token revoked or expired) — scorched-earth logout
-          if (__DEV__) console.log('❌ Token refresh failed — forcing logout');
+          return { success: false, message: 'Unable to restore your session. Please try again.', status: retryRes.status };
+        } else if (this.refreshRejected) {
           if (this.forceLogoutHandler) {
             await this.forceLogoutHandler();
           }
+          return localizeBody({ ...body, status: 401 });
         }
+        return { success: false, message: 'Unable to restore your session. Please try again.', status: 503, code: 'SESSION_RESTORE_UNAVAILABLE' };
       }
       // ── End token-expired interceptor ───────────────────────────────────
 
-      return localizeBody(body);
+      return localizeBody({ ...body, status: response.status });
     } catch (error: any) {
       if (__DEV__) console.error('❌ API request error:', error);
       return {
