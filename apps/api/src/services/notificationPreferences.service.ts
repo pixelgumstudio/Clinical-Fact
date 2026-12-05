@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import NotificationPreferences from '../models/NotificationPreferences';
 
 export const categories = ['results', 'studyReminders', 'learningSuggestions', 'account', 'productUpdates', 'promotions'] as const;
@@ -52,6 +53,26 @@ export async function patchPreferences(userId: any, changes: Record<string, any>
       if (error.code !== 11000) throw error;
       await NotificationPreferences.updateOne({ userId }, { $set: changes }, { runValidators: true });
     }
+  }
+  return getPreferences(userId);
+}
+
+/** Apply onboarding consent only to settings the user has never explicitly set. */
+export async function enableOnboardingNotifications(userId: any, timeZone: string): Promise<Preferences> {
+  validatePatch({ quietHours: { timeZone } });
+  const id = new mongoose.Types.ObjectId(userId);
+  const update = [{ $set: {
+    userId: id,
+    productUpdates: { $ifNull: ['$productUpdates', true] },
+    learningSuggestions: { $ifNull: ['$learningSuggestions', true] },
+    studyReminders: { $ifNull: ['$studyReminders', true] },
+    'quietHours.timeZone': { $ifNull: ['$quietHours.timeZone', timeZone] },
+  } }];
+  try {
+    await NotificationPreferences.updateOne({ userId: id }, update, { upsert: true });
+  } catch (error: any) {
+    if (error.code !== 11000) throw error;
+    await NotificationPreferences.updateOne({ userId: id }, update);
   }
   return getPreferences(userId);
 }

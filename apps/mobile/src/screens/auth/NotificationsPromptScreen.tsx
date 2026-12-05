@@ -1,11 +1,11 @@
-import React from 'react';
-import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, Image, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Icon, theme } from '@clinicalfact/design-system';
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
-import notificationService from '../../services/notificationService';
+import { enableOnboardingNotifications } from '../../services/onboardingNotifications';
 import { useTranslation } from 'react-i18next';
 
 type NotificationsPromptNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'NotificationsPrompt'>;
@@ -14,14 +14,22 @@ export const NotificationsPromptScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NotificationsPromptNavigationProp>();
   const canGoBack = navigation.canGoBack();
+  const [saving, setSaving] = useState(false);
 
   const handleContinue = async () => {
+    if (saving) return;
+    setSaving(true);
     try {
-      await notificationService.requestPermissions();
+      await enableOnboardingNotifications();
+      navigation.navigate('Paywall');
     } catch (error) {
-      console.error('Notification permission request failed:', error);
+      Alert.alert(t('auth.notificationsPrompt.saveErrorTitle'), t('auth.notificationsPrompt.saveErrorBody'), [
+        { text: t('auth.notificationsPrompt.notNow'), onPress: () => navigation.navigate('Paywall') },
+        { text: t('auth.notificationsPrompt.retry'), onPress: () => { void handleContinue(); } },
+      ]);
+    } finally {
+      setSaving(false);
     }
-    navigation.navigate('Paywall');
   };
 
   return (
@@ -54,8 +62,8 @@ export const NotificationsPromptScreen = () => {
       </View>
 
       <View style={styles.footer}>
-        <Button variant="primary" fullWidth onPress={handleContinue}>
-         {t('common.continue')}
+        <Button variant="primary" fullWidth onPress={handleContinue} disabled={saving}>
+         {t('auth.notificationsPrompt.enableNotifications')}
         </Button>
       </View>
     </SafeAreaView>

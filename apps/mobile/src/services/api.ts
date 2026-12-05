@@ -437,6 +437,10 @@ class ApiClient {
     return this.request('/user/notification-preferences', { method: 'GET' }, true);
   }
 
+  async enableOnboardingNotifications(timeZone: string): Promise<ApiResponse<{ preferences: NotificationPreferences }>> {
+    return this.request('/user/notification-preferences/onboarding-consent', { method: 'POST', body: JSON.stringify({ timeZone }) }, true);
+  }
+
   async updateNotificationPreferences(preferences: NotificationPreferencesPatch): Promise<ApiResponse<{ preferences: NotificationPreferences }>> {
     return this.request('/user/notification-preferences', { method: 'PATCH', body: JSON.stringify(preferences) }, true);
   }
