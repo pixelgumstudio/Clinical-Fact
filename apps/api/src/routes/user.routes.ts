@@ -9,9 +9,18 @@ import { User } from '../models/User';
 import PushDevice from '../models/PushDevice';
 import { successResponse, errorResponse, ERROR_CODES } from '../utils/response';
 
-import { getPreferences, patchPreferences, validatePatch } from '../services/notificationPreferences.service';
+import { enableOnboardingNotifications, getPreferences, patchPreferences, validatePatch } from '../services/notificationPreferences.service';
 
 const router = Router();
+
+router.post('/notification-preferences/onboarding-consent', authenticate, async (req: any, res: Response) => {
+  const timeZone = req.body?.timeZone;
+  try { validatePatch({ quietHours: { timeZone } }); } catch { return res.status(400).json(errorResponse('Invalid time zone', ERROR_CODES.VALIDATION_ERROR)); }
+  try {
+    if (!await User.exists({ _id: req.user?._id })) return res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
+    return res.json(successResponse({ preferences: await enableOnboardingNotifications(req.user._id, timeZone) }));
+  } catch { return res.status(500).json(errorResponse('Failed to save notification preferences', ERROR_CODES.SERVER_ERROR)); }
+});
 
 router.get('/notification-preferences', authenticate, async (req: any, res: Response) => {
   try {

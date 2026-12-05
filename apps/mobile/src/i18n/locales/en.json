@@ -283,7 +283,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Turn on notifications",
-      "thisHelpsUsStayOnTrack": "This helps us stay on track to personalise your account and help you find medical answers better"
+      "thisHelpsUsStayOnTrack": "Allow study reminders at 9 AM on weekdays, learning suggestions and product updates. You can change these in notification settings. Promotions stay off unless you choose them.",
+      "enableNotifications": "Enable notifications",
+      "saveErrorTitle": "Could not save notification settings",
+      "saveErrorBody": "Try again, or continue and enable notifications later in Settings.",
+      "retry": "Try again",
+      "notNow": "Not now"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Invalid verification code. Please try again.",

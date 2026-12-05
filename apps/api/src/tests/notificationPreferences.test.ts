@@ -35,6 +35,19 @@ describe('notification preferences', () => {
     expect(await NotificationPreferences.countDocuments()).toBe(1);
     for (const body of [{ results: 1 }, { quietHours: { timeZone: 'No/Such' } }, { preferredTime: '24:00' }, { reminderDays: [7] }, { extra: true }]) expect((await patch(body)).status).toBe(400);
   });
+  it('activates consented categories once without overwriting an explicit opt-out', async () => {
+    const user = await User.create({ email: 'onboarding-prefs@example.com', username: 'onboardingprefs', name: 'Onboarding' });
+    const token = `Bearer ${generateAccessToken({ userId: user.id, email: user.email, username: user.username })}`;
+    const consent = () => request(app).post('/api/v1/user/notification-preferences/onboarding-consent').set('Authorization', token).send({ timeZone: 'Africa/Lagos' });
+    expect((await request(app).post('/api/v1/user/notification-preferences/onboarding-consent').send({ timeZone: 'UTC' })).status).toBe(401);
+    const first = await consent();
+    expect(first.status).toBe(200);
+    expect(first.body.data.preferences).toMatchObject({ studyReminders: true, learningSuggestions: true, productUpdates: true, promotions: false, quietHours: { timeZone: 'Africa/Lagos' } });
+    await request(app).patch('/api/v1/user/notification-preferences').set('Authorization', token).send({ productUpdates: false, studyReminders: false });
+    const again = await consent();
+    expect(again.body.data.preferences).toMatchObject({ productUpdates: false, studyReminders: false, learningSuggestions: true, promotions: false });
+    expect((await request(app).post('/api/v1/user/notification-preferences/onboarding-consent').set('Authorization', token).send({ timeZone: 'Not/AZone' })).status).toBe(400);
+  });
 });
 
 describe('quiet hours', () => {
