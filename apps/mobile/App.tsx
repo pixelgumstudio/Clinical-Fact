@@ -1,6 +1,6 @@
 // apps/mobile/App.tsx
 import React, { useEffect, useMemo, useCallback, Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, AppState, DeviceEventEmitter } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
@@ -12,11 +12,11 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { I18nextProvider } from 'react-i18next';
-import * as Notifications from 'expo-notifications';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { TabletContainer } from './src/components/TabletContainer';
 import { AIConsentGate } from './src/components/AIConsentGate';
-import { navigationRef } from './src/navigation/navigationRef';
+import { useNotificationNavigation } from './src/hooks/useNotificationNavigation';
+import * as Notifications from 'expo-notifications';
 import i18n, { loadUserLanguage } from './src/i18n';
 import { restartIfDirectionChanged } from './src/i18n/rtl';
 import { useAuthStore } from './src/store/authStore';
@@ -25,7 +25,7 @@ import notificationService from './src/services/notificationService';
 import api from './src/services/api';
 import { resolveLanguageAfterAuth } from './src/services/languageSync';
 import { getPendingOnboardingLanguage, clearPendingOnboardingLanguage } from './src/services/languagePreference';
-import { configureAnalytics, identifyUser, resetAnalytics, captureEvent } from './src/services/analytics';
+import { configureAnalytics, identifyUser, resetAnalytics } from './src/services/analytics';
 
 // Keep splash screen visible until the design system's fonts (Inter/Lora)
 // have loaded — every text style in the theme references these families,
@@ -192,69 +192,44 @@ function AppInner() {
     if (!userId) return;
 
     let cancelled = false;
-    (async () => {
-      const token = await notificationService.initializeNotifications();
-      if (!token || cancelled) return;
-      const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
+    const register = async () => {
       try {
-        await api.registerDeviceToken(token, platform);
+        if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
+        const token = await notificationService.getDevicePushToken();
+        if (!token || cancelled || useAuthStore.getState().user?.id !== userId) return;
+        const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
+        const response = await api.registerDeviceToken(token, platform);
+        if (!response.success) console.warn('Failed to register push token:', response.message);
+        else {
+          const key = `@clinicalfact:push-token:${userId}`;
+          const previous = await AsyncStorage.getItem(key);
+          if (previous && previous !== token) {
+            const removed = await api.unregisterDeviceToken(previous);
+            // Keep the old token locally so a transient failure is retried next time.
+            if (!removed.success) return;
+          }
+          await AsyncStorage.setItem(key, token);
+        }
       } catch (error) {
         console.warn('Failed to register push token:', error);
       }
-    })();
+    };
+    void register();
+    const permissionListener = DeviceEventEmitter.addListener('notificationPermissionGranted', () => { void register(); });
+    const tokenListener = Notifications.addPushTokenListener(() => { void register(); });
+    const appListener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void register();
+    });
 
     return () => {
       cancelled = true;
+      permissionListener.remove();
+      tokenListener.remove();
+      appListener.remove();
     };
   }, [userId]);
 
-  // Deep-link into the relevant screen when the user taps a job-completion notification.
-  // The notification payload only carries jobId/jobType (see notification.service.ts on the
-  // backend), so the actual note/quiz/flashcard id has to be looked up via the job record.
-  useEffect(() => {
-    const subscription = Notifications.addNotificationResponseReceivedListener(async (response) => {
-      const data = response.notification.request.content.data as
-        | { jobId?: string; jobType?: string; campaignId?: string }
-        | undefined;
-
-      // Captured for every tap — job-completion or admin campaign — before the
-      // job-specific deep-link handling below, which a campaign send (no jobId)
-      // wouldn't reach. This is what attributes an app-open back to a specific
-      // campaign in PostHog, not just its send/delivery counts.
-      if (data?.jobType || data?.campaignId) {
-        captureEvent('notification_opened', { jobType: data.jobType, campaignId: data.campaignId });
-      }
-
-      if (!data?.jobId || !navigationRef.isReady() || !useAuthStore.getState().isAuthenticated) return;
-
-      try {
-        const res = await api.getJobStatus(data.jobId);
-        if (!res.success || !res.data?.result) return;
-        const result = res.data.result;
-        const id = result._id || result.id;
-        if (!id) return;
-
-        switch (data.jobType) {
-          case 'note':
-            navigationRef.navigate('NoteDetail', { noteId: id, title: result.title || 'Note' });
-            break;
-          case 'quiz':
-            navigationRef.navigate('QuizReview', { quizId: id, title: result.title || 'Quiz', mode: 'review' });
-            break;
-          case 'flashcard':
-            navigationRef.navigate('FlashcardReview', { setId: id, title: result.title || 'Flashcards' });
-            break;
-          case 'chat':
-            navigationRef.navigate('ChatConversation', { chatId: id, title: result.title });
-            break;
-        }
-      } catch (error) {
-        console.warn('Failed to handle notification tap:', error);
-      }
-    });
-
-    return () => subscription.remove();
-  }, []);
+  useNotificationNavigation();
 
   return (
     <PersistQueryClientProvider

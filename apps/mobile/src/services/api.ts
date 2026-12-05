@@ -173,6 +173,15 @@ export interface CompleteSignupData {
   username?: string;
 }
 
+export interface NotificationPreferences {
+  results: boolean; studyReminders: boolean; learningSuggestions: boolean; account: boolean;
+  productUpdates: boolean; promotions: boolean;
+  quietHours: { enabled: boolean; start: string; end: string; timeZone: string };
+  preferredTime: string; reminderDays: number[];
+}
+
+export type NotificationPreferencesPatch = Partial<Omit<NotificationPreferences, 'quietHours'>> & { quietHours?: Partial<NotificationPreferences['quietHours']> };
+
 // --- API Client ---
 
 /** True when a JWT is expired or will be within `marginSeconds`. An unreadable token counts as fine
@@ -464,6 +473,14 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify({ refreshToken }),
     });
+  }
+
+  async getNotificationPreferences(): Promise<ApiResponse<{ preferences: NotificationPreferences }>> {
+    return this.request('/user/notification-preferences', { method: 'GET' }, true);
+  }
+
+  async updateNotificationPreferences(preferences: NotificationPreferencesPatch): Promise<ApiResponse<{ preferences: NotificationPreferences }>> {
+    return this.request('/user/notification-preferences', { method: 'PATCH', body: JSON.stringify(preferences) }, true);
   }
 
   async getMe(): Promise<ApiResponse<{ user: User }>> {

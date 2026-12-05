@@ -1,0 +1,9 @@
+import React from 'react';
+import { Text, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { NotificationPreferences } from '../../../services/api';
+import { styles } from './styles';
+export function QuietHoursSection({ p, saving, change, timeRow, validZone, deviceZone, button, row }: any) {
+  const { t } = useTranslation();
+  return <View style={styles.section}><Text accessibilityRole="header" style={styles.heading}>{t('notificationPreferences.quietHours')}</Text><Text style={styles.hint}>{t('notificationPreferences.quietHelp')}</Text>{row(t('notificationPreferences.quietEnabled'), p.quietHours.enabled, (value: boolean) => change((current: NotificationPreferences) => ({ ...current, quietHours: { ...current.quietHours, enabled: value } })))}{timeRow(t('notificationPreferences.start'), p.quietHours.start, 'start')}{timeRow(t('notificationPreferences.end'), p.quietHours.end, 'end')}{p.quietHours.start === p.quietHours.end && <Text style={styles.hint}>{t('notificationPreferences.equalTimes')}</Text>}<Text style={styles.rowLabel}>{t('notificationPreferences.timeZone')}</Text><TextInput accessibilityLabel={t('notificationPreferences.timeZone')} editable={!saving} autoCapitalize="none" autoCorrect={false} value={p.quietHours.timeZone} onChangeText={value => change((current: NotificationPreferences) => ({ ...current, quietHours: { ...current.quietHours, timeZone: value } }))} style={styles.input} />{!validZone && <Text accessibilityRole="alert" style={styles.error}>{t('notificationPreferences.invalidZone')}</Text>}{!!deviceZone && button(t('notificationPreferences.useDevice', { zone: deviceZone }), () => change((current: NotificationPreferences) => ({ ...current, quietHours: { ...current.quietHours, timeZone: deviceZone } })), saving)}</View>;
+}

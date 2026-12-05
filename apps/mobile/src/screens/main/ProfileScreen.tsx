@@ -15,7 +15,9 @@ import {
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { MainStackParamList } from "../../navigation/MainStackNavigator";
 import Constants from "expo-constants";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon, IconName, theme, colors, spacing, typography } from "@clinicalfact/design-system";
@@ -33,6 +35,7 @@ import { formatDateShort } from '../../utils/formatDate';
 
 export const ProfileScreen = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<MainStackParamList>>();
   const { user, signOut: logout } = useAuthStore();
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const [studyLanguageModalVisible, setStudyLanguageModalVisible] = useState(false);
@@ -278,6 +281,7 @@ export const ProfileScreen = () => {
           </View>
 
           <View style={styles.menuGroup}>
+            <MenuItem icon="notifications" label={t("notificationPreferences.title")} onPress={() => navigation.navigate("NotificationPreferences")} />
             <MenuItem icon="star" label={t("profile.rateApp")} onPress={handleRateApp} />
             <MenuItem icon="shareApp" label={t("profile.shareApp")} onPress={handleShareApp} />
             <MenuItem
