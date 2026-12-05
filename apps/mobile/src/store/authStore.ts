@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sentry from '@sentry/react-native';
 import { api, OnboardingState } from '../services/api';
-import { saveTokens, clearTokens, getAccessToken, getRefreshToken } from '../services/tokenStorage';
+import { saveTokens, clearTokens, getAccessToken } from '../services/tokenStorage';
 import notificationService from '../services/notificationService';
 import { queryClient } from '../lib/queryClient';
 import { useSignupStore } from './signupStore';
@@ -66,6 +66,7 @@ interface AuthState {
   needsProfileSetup: boolean;
   isLoading: boolean;
   isInitialized: boolean;
+  initializationError: boolean;
   // One-shot, in-memory signal set the moment a first-time user finishes onboarding —
   // lets MainTabNavigator land them on Chat instead of Home just this once, then gets
   // cleared. Never persisted, so a later cold start always resets it to false.
@@ -91,24 +92,6 @@ interface AuthState {
 
   // Lifecycle
   initialize: () => () => void;
-}
-
-/** Try to refresh the access token using the stored refresh token */
-async function tryRefreshToken(): Promise<string | null> {
-  try {
-    const refreshToken = await getRefreshToken();
-    if (!refreshToken) return null;
-
-    const response = await api.refreshToken(refreshToken);
-    if (response.success && response.data?.tokens) {
-      const { accessToken, refreshToken: newRefresh } = response.data.tokens;
-      await saveTokens(accessToken, newRefresh);
-      return accessToken;
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 /** Map API user to local User shape */
@@ -142,8 +125,21 @@ function mapUser(u: any): User {
   };
 }
 
+async function restoreLocalOnboarding(u: any): Promise<any> {
+  if (!u?.id || !u.onboarding) return u;
+  const onboarding = { ...u.onboarding };
+  for (const step of ['firstChatPending', 'walkthroughPending'] as const) {
+    if (onboarding[step] && await AsyncStorage.getItem(`@clinicalfact:onboarding:${u.id}:${step}`).catch(() => null) === '1') {
+      onboarding[step] = false;
+      void api.updateOnboarding({ [step]: false }).catch(() => {});
+    }
+  }
+  return { ...u, onboarding };
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
+  initializationError: false,
   user: null,
   hasCompletedOnboarding: false,
   isFirstTimeUser: true,
@@ -181,7 +177,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await clearQueryCache();
       await saveTokens(tokens.accessToken, tokens.refreshToken);
 
-      const mapped = mapUser(u);
+      const mapped = mapUser(await restoreLocalOnboarding(u));
       set({
         isAuthenticated: true,
         user: mapped,
@@ -212,7 +208,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await clearQueryCache();
       await saveTokens(tokens.accessToken, tokens.refreshToken);
 
-      const mapped = mapUser(u);
+      const mapped = mapUser(await restoreLocalOnboarding(u));
       set({
         isAuthenticated: true,
         user: mapped,
@@ -243,7 +239,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await clearQueryCache();
       await saveTokens(tokens.accessToken, tokens.refreshToken);
 
-      const mapped = mapUser(u);
+      const mapped = mapUser(await restoreLocalOnboarding(u));
       set({
         isAuthenticated: true,
         user: mapped,
@@ -336,7 +332,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setAuthState: async (u, tokens, isNewUser, needsProfileSetup) => {
     await clearQueryCache();
     await saveTokens(tokens.accessToken, tokens.refreshToken);
-    const mapped = mapUser(u);
+    const mapped = mapUser(await restoreLocalOnboarding(u));
     set({
       isAuthenticated: true,
       user: mapped,
@@ -364,7 +360,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (current?.onboarding?.[step]) {
       set({ user: { ...current, onboarding: { ...current.onboarding, [step]: false } } });
     }
-    // Best effort: if this fails the step shows once more on the next launch rather than being lost.
+    // Keep an account-scoped local record if the server is temporarily unreachable.
+    if (current?.id) AsyncStorage.setItem(`@clinicalfact:onboarding:${current.id}:${step}`, '1').catch(() => {});
     api.updateOnboarding({ [step]: false }).catch(() => {});
   },
 
@@ -423,13 +420,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   // ─── Lifecycle ────────────────────────────────────────────────────────────
 
   initialize: () => {
+    set({ initializationError: false, isInitialized: false });
     (async () => {
       try {
-        const [accessToken, localCompleteFlag] = await Promise.all([
-          getAccessToken(),
-          AsyncStorage.getItem('@clinicalfact:signup_complete'),
-        ]);
-        const localOnboardingDone = localCompleteFlag === '1';
+        const accessToken = await getAccessToken();
 
         if (!accessToken) {
           set({ isInitialized: true, isLoading: false });
@@ -437,39 +431,30 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
 
         // Try fetching user profile with current token
-        let response = await api.getMe();
-
-        // If 401, try refreshing
-        if (!response.success && response.message?.includes('expired')) {
-          const refreshed = await tryRefreshToken();
-          if (!refreshed) {
-            await clearTokens();
-            set({ isInitialized: true, isLoading: false });
-            return;
-          }
-          response = await api.getMe();
-        }
+        const response = await api.getMe();
 
         if (response.success && response.data?.user) {
           const u = response.data.user;
+          const restoredUser = await restoreLocalOnboarding(u);
           set({
             isAuthenticated: true,
-            user: mapUser(u),
-            needsProfileSetup: !u.hasCompletedSignup && !localOnboardingDone,
-            hasCompletedOnboarding: u.hasCompletedSignup || localOnboardingDone,
+            user: mapUser(restoredUser),
+            needsProfileSetup: !u.hasCompletedSignup,
+            hasCompletedOnboarding: !!u.hasCompletedSignup,
             isFirstTimeUser: false,
             isLoading: false,
             isInitialized: true,
           });
           Sentry.setUser({ id: u.id, email: u.email });
-        } else {
-          // Token invalid — clear and start fresh
+        } else if (response.status === 401) {
+          // Only an explicit authentication rejection ends the saved session.
           await clearTokens();
           set({ isInitialized: true, isLoading: false });
+        } else {
+          set({ initializationError: true, isInitialized: true, isLoading: false });
         }
       } catch {
-        await clearTokens();
-        set({ isInitialized: true, isLoading: false });
+        set({ initializationError: true, isInitialized: true, isLoading: false });
       }
     })();
 

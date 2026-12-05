@@ -9,6 +9,7 @@ export async function saveTokens(accessToken: string, refreshToken: string): Pro
     await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
   } catch (e) {
     console.error('[TokenStorage] Failed to save tokens:', e);
+    throw e;
   }
 }
 
@@ -26,7 +27,7 @@ export async function getAccessToken(): Promise<string | null> {
     return await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
   } catch (e) {
     console.error('[TokenStorage] Failed to get access token:', e);
-    return null;
+    throw e;
   }
 }
 
@@ -35,6 +36,6 @@ export async function getRefreshToken(): Promise<string | null> {
     return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
   } catch (e) {
     console.error('[TokenStorage] Failed to get refresh token:', e);
-    return null;
+    throw e;
   }
 }
