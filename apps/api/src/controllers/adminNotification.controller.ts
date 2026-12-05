@@ -80,7 +80,11 @@ export const sendCampaign = async (req: Request, res: Response) => {
     const normalizedPlatform: 'ios' | 'android' | 'all' =
       platform === 'ios' || platform === 'android' ? platform : 'all';
 
-    const hasExplicitIds = Array.isArray(userIds) && userIds.length > 0;
+    const hasExplicitIds = userIds !== undefined;
+    if (hasExplicitIds && (!Array.isArray(userIds) || userIds.length === 0 || userIds.some((id: unknown) => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id)) || filters !== undefined)) {
+      res.status(400).json(errorResponse('Provide a non-empty list of valid user IDs without filters', ERROR_CODES.VALIDATION_ERROR));
+      return;
+    }
     const userFilter = hasExplicitIds ? { _id: { $in: userIds } } : buildUserFilter(filters || {});
     const audienceFilterSnapshot = hasExplicitIds ? { userIds } : filters || {};
 

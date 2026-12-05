@@ -4,6 +4,7 @@ import NotificationCampaign from '../models/NotificationCampaign';
 import analyticsService from '../services/analytics.service';
 
 describe('campaign notification categories', () => {
+  afterEach(() => jest.restoreAllMocks());
   const response = () => {
     const res: any = {};
     res.status = jest.fn().mockReturnValue(res);
@@ -17,6 +18,23 @@ describe('campaign notification categories', () => {
     await sendCampaign({ body: { title: 'Update', body: 'Details', category: 'results' } } as any, res);
     expect(res.status).toHaveBeenCalledWith(400);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([[], ['bad-id'], 'bad', ['507f1f77bcf86cd799439011', 'bad-id']])('rejects invalid explicit recipients without falling back to all users: %s', async userIds => {
+    const send = jest.spyOn(notificationService, 'sendCampaign');
+    const res = response();
+    await sendCampaign({ body: { title: 'Update', body: 'Details', userIds } } as any, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('targets exactly the supplied user ID', async () => {
+    const send = jest.spyOn(notificationService, 'sendCampaign').mockResolvedValue({ audienceCount: 0, sentCount: 0, failedCount: 0, pendingCount: 0, unknownCount: 0, suppressedCount: 0, sentByPlatform: { ios: 0, android: 0 }, failedByPlatform: { ios: 0, android: 0 } });
+    jest.spyOn(NotificationCampaign, 'create').mockResolvedValue({} as any);
+    jest.spyOn(analyticsService, 'capture').mockImplementation(() => {});
+    const id = '507f1f77bcf86cd799439011';
+    await sendCampaign({ body: { title: 'Update', body: 'Details', userIds: [id] } } as any, response());
+    expect(send).toHaveBeenCalledWith({ _id: { $in: [id] } }, 'all', 'Update', 'Details', expect.any(Object), 'productUpdates');
   });
 
   it('passes the selected promotion category and records an entirely opted-out audience as suppressed', async () => {
