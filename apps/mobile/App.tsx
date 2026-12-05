@@ -192,10 +192,10 @@ function AppInner() {
     if (!userId) return;
 
     let cancelled = false;
-    const register = async () => {
+    const register = async (devicePushToken?: Notifications.DevicePushToken) => {
       try {
         if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
-        const token = await notificationService.getDevicePushToken();
+        const token = await notificationService.getDevicePushToken(devicePushToken);
         if (!token || cancelled || useAuthStore.getState().user?.id !== userId) return;
         const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
         const response = await api.registerDeviceToken(token, platform);
@@ -216,7 +216,7 @@ function AppInner() {
     };
     void register();
     const permissionListener = DeviceEventEmitter.addListener('notificationPermissionGranted', () => { void register(); });
-    const tokenListener = Notifications.addPushTokenListener(() => { void register(); });
+    const tokenListener = Notifications.addPushTokenListener((devicePushToken) => { void register(devicePushToken); });
     const appListener = AppState.addEventListener('change', (state) => {
       if (state === 'active') void register();
     });
