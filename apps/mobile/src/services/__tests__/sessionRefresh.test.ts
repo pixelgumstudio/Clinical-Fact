@@ -23,6 +23,15 @@ it('does not log out when refresh is temporarily rate limited', async () => {
   expect(logout).not.toHaveBeenCalled();
 });
 
+it('treats an explicitly rejected refresh token as an expired session', async () => {
+  const logout = jest.fn();
+  api.setForceLogoutHandler(logout);
+  global.fetch = jest.fn().mockResolvedValueOnce(reply(401, { success: false, code: 'TOKEN_EXPIRED', message: 'Expired' })).mockResolvedValueOnce(reply(401, { success: false, code: 'UNAUTHORIZED', message: 'Session revoked' })) as any;
+  const result = await api.getMe();
+  expect(result.status).toBe(401);
+  expect(logout).toHaveBeenCalledTimes(1);
+});
+
 it('refreshes once for concurrent expired requests and retries both', async () => {
   global.fetch = jest.fn(async (url: any, options: any) => {
     if (String(url).includes('/auth/refresh-token')) return reply(200, { success: true, data: { tokens: { accessToken: 'new-access', refreshToken: 'new-refresh' } } });
