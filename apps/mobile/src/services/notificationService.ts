@@ -76,7 +76,7 @@ class NotificationService {
     }
   }
 
-  async getDevicePushToken(): Promise<string | null> {
+  async getDevicePushToken(devicePushToken?: Notifications.DevicePushToken): Promise<string | null> {
     try {
       if (!Device.isDevice) return null;
       if (Platform.OS === 'android') {
@@ -91,7 +91,9 @@ class NotificationService {
         console.warn('No EAS projectId configured — cannot request an Expo push token');
         return null;
       }
-      const token = await Notifications.getExpoPushTokenAsync({ projectId });
+      // Passing a token received from the listener avoids fetching the native
+      // token again, which emits another event and otherwise loops indefinitely.
+      const token = await Notifications.getExpoPushTokenAsync({ projectId, ...(devicePushToken ? { devicePushToken } : {}) });
       return token.data;
     } catch (error) {
       console.warn('Could not get device push token:', error);
