@@ -100,7 +100,7 @@ export async function resetRevenueCatUser(): Promise<void> {
 
 export async function getSubscriptionStatus(): Promise<RCSubscriptionStatus> {
   try {
-    const { customerInfo } = await Purchases.getCustomerInfo() as any; // @ts-ignore pre-v9 wrapper shape
+    const customerInfo = await Purchases.getCustomerInfo();
     return statusFromCustomerInfo(customerInfo);
   } catch (e) {
     console.warn('[RC] Failed to get subscription status:', e);
