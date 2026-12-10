@@ -48,4 +48,14 @@ describe('notification navigation', () => {
     expect(navigationRef.navigate).not.toHaveBeenCalled();
     await hook.unmount();
   });
+
+  it('opens flashcard history for flashcard reminders', async () => {
+    (navigationRef.isReady as jest.Mock).mockReturnValue(true);
+    (useAuthStore.getState as jest.Mock).mockReturnValue({ isAuthenticated: true });
+    const hook = await renderHook(() => useNotificationNavigation());
+    const listener = (Notifications.addNotificationResponseReceivedListener as jest.Mock).mock.calls[0][0];
+    await act(async () => listener({ notification: { request: { identifier: 'cards', content: { data: { destination: 'flashcards' } } } } }));
+    expect(navigationRef.navigate).toHaveBeenCalledWith('FlashcardHistoryScreen');
+    await hook.unmount();
+  });
 });

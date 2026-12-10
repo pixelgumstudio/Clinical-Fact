@@ -1,3 +1,5 @@
+import { randomUUID } from 'crypto';
+import notificationService from '../services/notification.service';
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import FlashcardSet from '../models/FlashcardSet';
@@ -7,11 +9,22 @@ import flashcardGenerationService from '../services/flashcardGeneration.service'
 import { checkQuota, incrementQuota, QuotaExceededError } from '../services/quota.service';
 import { resolveGenerationLanguage } from '../services/generationLanguage.service';
 
+
+async function notifyGeneration(userId: string, id: string, status: 'completed' | 'failed') {
+  try {
+    await notificationService.sendJobCompletionNotification(userId, id, 'flashcard', status);
+  } catch (error) {
+    console.error('Failed to send flashcard generation notification:', error);
+  }
+}
+
 class FlashcardController {
   /**
    * Generate flashcards from note
    */
   async generateFlashcards(req: AuthRequest, res: Response) {
+    let generationId: string | undefined;
+    let persisted = false;
     try {
       if (!req.user?._id) {
         return res.status(401).json({
@@ -84,6 +97,7 @@ class FlashcardController {
       });
 
       // Generate flashcards
+      generationId = randomUUID();
       const flashcards = await flashcardGenerationService.generateFlashcards(
         note.content,
         note.title,
@@ -110,16 +124,21 @@ class FlashcardController {
         totalCards: flashcards.length,
         masteredCards: 0,
       });
+      persisted = true;
       incrementQuota(userId.toString(), 'flashcards');
 
       console.log(`[${req.correlationId}] ✅ Generated ${flashcards.length} flashcards`);
 
+      void notifyGeneration(userId.toString(), flashcardSet._id.toString(), 'completed');
       return res.status(201).json({
         success: true,
         message: 'Flashcards generated successfully',
         data: flashcardSet,
       });
     } catch (error: any) {
+      if (generationId && !persisted && req.user?._id) {
+        void notifyGeneration(req.user._id.toString(), generationId, 'failed');
+      }
       console.error(`[${req.correlationId}] ❌ Error generating flashcards:`, error);
       if (error.message?.includes('AI_REFUSAL')) {
         return res.status(400).json({
@@ -141,6 +160,8 @@ class FlashcardController {
    * POST /api/v1/flashcards/generate-from-text
    */
   async generateFlashcardsFromText(req: AuthRequest, res: Response) {
+    let generationId: string | undefined;
+    let persisted = false;
     try {
       if (!req.user?._id) {
         return res.status(401).json({
@@ -190,6 +211,7 @@ class FlashcardController {
         requested: targetLanguage,
       });
 
+      generationId = randomUUID();
       const flashcards = await flashcardGenerationService.generateFlashcards(
         content,
         title,
@@ -215,16 +237,21 @@ class FlashcardController {
         totalCards: flashcards.length,
         masteredCards: 0,
       });
+      persisted = true;
       incrementQuota(userId.toString(), 'flashcards');
 
       console.log(`[${req.correlationId}] ✅ Generated ${flashcards.length} flashcards from raw text`);
 
+      void notifyGeneration(userId.toString(), flashcardSet._id.toString(), 'completed');
       return res.status(201).json({
         success: true,
         message: 'Flashcards generated successfully',
         data: flashcardSet,
       });
     } catch (error: any) {
+      if (generationId && !persisted && req.user?._id) {
+        void notifyGeneration(req.user._id.toString(), generationId, 'failed');
+      }
       console.error(`[${req.correlationId}] ❌ Error generating flashcards from text:`, error);
       if (error.message?.includes('AI_REFUSAL')) {
         return res.status(400).json({

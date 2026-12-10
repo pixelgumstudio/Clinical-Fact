@@ -38,6 +38,13 @@ describe('automated notification enqueue', () => {
     await NotificationPreferences.updateOne({ userId: id }, { studyReminders: false });
     expect((await enqueue()).queued).toBe(0);
   });
+  it('honors the account preference and deduplicates account updates', async () => {
+    const send = () => enqueueAutomatedForUser(id.toString(), 'Account update', 'Your credits have been updated.', 'account', { destination: 'home' }, 'credit-event-1');
+    expect((await send()).queued).toBe(1);
+    expect((await send()).queued).toBe(0);
+    await NotificationPreferences.updateOne({ userId: id }, { account: false });
+    expect((await enqueueAutomatedForUser(id.toString(), 'Account update', 'Your credits have been updated.', 'account', { destination: 'home' }, 'credit-event-2')).queued).toBe(0);
+  });
   it('rejects arbitrary destination and payload fields', async () => {
     await expect(enqueueAutomatedForUser(id.toString(), 'A', 'B', 'studyReminders', { destination: 'https://example.com' }, 'bad')).rejects.toThrow();
     await expect(enqueueAutomatedForUser(id.toString(), 'A', 'B', 'studyReminders', { diagnosis: 'private' }, 'bad')).rejects.toThrow();

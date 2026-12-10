@@ -3,7 +3,7 @@
     "entryPoint": "./index.js",
     "name": "Clinical Fact",
     "slug": "clinicfact-app",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "scheme": "clinicalfact",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -62,7 +62,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "runtimeVersion": "1.4.0",
+    "runtimeVersion": "1.4.1",
     "plugins": [
       [
         "expo-build-properties",

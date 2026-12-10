@@ -6,6 +6,8 @@ import StudyReminderClaim from '../models/StudyReminderClaim';
 import { User } from '../models/User';
 import { defaults } from './notificationPreferences.service';
 import { enqueueAutomatedForUser } from './automatedNotification.service';
+import Quiz from '../models/Quiz';
+import FlashcardSet from '../models/FlashcardSet';
 
 const MINUTE = 60_000;
 const WINDOW = 12 * 60;
@@ -146,12 +148,19 @@ export async function runStudyReminderScheduler(now = new Date()): Promise<void>
       if (!claimed) continue;
       const { token, generation } = claimed;
       try {
-        const data = { destination: 'study', studyReminderDate: due.localDate, studyReminderScheduledAt: due.scheduledAt, studyReminderSchedule: schedule, studyReminderGeneration: generation };
+        const [quiz, flashcards] = await Promise.all([
+          Quiz.findOne({ userId: p.userId }).sort({ updatedAt: -1 }).select('updatedAt').lean(),
+          FlashcardSet.findOne({ userId: p.userId }).sort({ updatedAt: -1 }).select('updatedAt').lean(),
+        ]);
+        const useFlashcards = !!flashcards && (!quiz || new Date(flashcards.updatedAt).getTime() > new Date(quiz.updatedAt).getTime());
+        const destination = useFlashcards ? 'flashcards' : quiz ? 'study' : 'chat';
+        const body = useFlashcards ? 'Review your flashcards and keep learning.' : quiz ? 'Continue learning with a quiz.' : 'Start studying with Clinical Facts.';
+        const data = { destination, studyReminderDate: due.localDate, studyReminderScheduledAt: due.scheduledAt, studyReminderSchedule: schedule, studyReminderGeneration: generation };
         if (!(await isStudyReminderCurrent(userId, data))) {
           await StudyReminderClaim.deleteOne({ _id: eventKey, leaseToken: token, state: 'queued' });
           continue;
         }
-        await enqueueAutomatedForUser(userId, 'Time to study', 'Take a moment to continue your studies.', 'studyReminders', data, `${eventKey}:${generation}`);
+        await enqueueAutomatedForUser(userId, 'Time to study', body, 'studyReminders', data, `${eventKey}:${generation}`);
         await StudyReminderClaim.updateOne({ _id: eventKey, leaseToken: token }, { $set: { completed: true, leaseUntil: new Date(0) } });
       } catch (error) {
         // Retry within the bounded window; the enqueue event key must be idempotent.

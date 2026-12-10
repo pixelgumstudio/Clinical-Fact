@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
+import { randomUUID } from 'crypto';
+import { enqueueAutomatedForUser } from '../services/automatedNotification.service';
 import { User } from '../models/User';
 import Note from '../models/Note';
 import FlashcardSet from '../models/FlashcardSet';
@@ -11,6 +13,24 @@ import { transcriptionQueue } from '../queue/transcription.queue';
 import { successResponse, errorResponse, paginatedResponse, ERROR_CODES } from '../utils/response';
 import { buildUserFilter, USER_SORT_OPTIONS } from '../utils/userFilters';
 import { countQueriesByUser, getUserQueryStats, getQueryAnalytics } from '../utils/queryStats';
+import { submitCreditGrant } from '../services/creditGrant.service';
+
+async function notifyAccountUpdate(userId: string, eventKey: string, body: string): Promise<void> {
+  try {
+    await enqueueAutomatedForUser(userId, 'Account update', body, 'account', { destination: 'home' }, eventKey);
+  } catch {
+    console.error('[admin] Could not enqueue account notification');
+  }
+}
+
+async function notifyAccountUpdates(users: Array<{ _id: any }>, prefix: string, body: string): Promise<void> {
+  const operationId = randomUUID();
+  for (let offset = 0; offset < users.length; offset += 10) {
+    await Promise.all(users.slice(offset, offset + 10).map(user =>
+      notifyAccountUpdate(user._id.toString(), `${prefix}:${operationId}:${user._id}`, body)
+    ));
+  }
+}
 
 // GET /admin/stats
 export const getStats = async (_req: Request, res: Response) => {
@@ -216,12 +236,16 @@ export const updateUserPlan = async (req: Request, res: Response) => {
       return;
     }
 
-    const user = await User.findByIdAndUpdate(id, { subscription }, { new: true }).select('-password');
+    const previous = await User.findByIdAndUpdate(id, { subscription }, { new: false }).select('-password');
+    const user = previous ? await User.findById(id).select('-password') : null;
     if (!user) {
       res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
       return;
     }
 
+    if (previous && previous.subscription !== subscription) {
+      await notifyAccountUpdate(id, `admin-plan:${randomUUID()}:${id}`, subscription === 'PRO' ? 'Your Pro access is active.' : 'Your subscription has been updated.');
+    }
     res.json(successResponse(user, `Plan updated to ${subscription}`));
   } catch (error: any) {
     console.error('[admin] updateUserPlan error:', error);
@@ -260,6 +284,19 @@ function isQuotaFeature(value: any): value is QuotaFeature {
   return QUOTA_FEATURES.includes(value);
 }
 
+function creditRequestKey(req: Request): string | null {
+  const value = req.headers['idempotency-key'];
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : null;
+}
+
+function creditGrantError(res: Response, error: any): boolean {
+  if (error?.code === 'CREDIT_GRANT_CONFLICT') {
+    res.status(409).json(errorResponse('This idempotency key was already used for a different grant', ERROR_CODES.CONFLICT));
+    return true;
+  }
+  return false;
+}
+
 // GET /admin/users/ids — every user id matching the Users-page filters,
 // unpaginated. Powers "select all N matching this filter" in the bulk-select UI.
 export const getUserIds = async (req: Request, res: Response) => {
@@ -284,24 +321,33 @@ export const bulkUserAction = async (req: Request, res: Response) => {
     }
 
     if (action === 'upgrade_pro') {
+      const changedUsers = await User.find({ _id: { $in: userIds }, subscription: { $ne: 'PRO' } }).select('_id').lean();
       const result = await User.updateMany({ _id: { $in: userIds } }, { $set: { subscription: 'PRO' } });
+      await notifyAccountUpdates(changedUsers, 'admin-plan', 'Your Pro access is active.');
       res.json(successResponse({ matched: result.matchedCount, modified: result.modifiedCount }));
       return;
     }
 
     if (action === 'grant_bonus_credits') {
       const quotaFeature = isQuotaFeature(feature) ? feature : 'notes';
-      const grantAmount = Number(amount) > 0 ? Number(amount) : 1;
-      const result = await User.updateMany(
-        { _id: { $in: userIds } },
-        { $inc: { [`bonusCredits.${quotaFeature}`]: grantAmount } }
-      );
-      res.json(successResponse({ matched: result.matchedCount, modified: result.modifiedCount }));
+      const grantAmount = amount === undefined ? 1 : Number(amount);
+      const key = creditRequestKey(req);
+      if (!key || userIds.length > 10000 || !Number.isSafeInteger(grantAmount) || grantAmount <= 0 || userIds.some((id: any) => typeof id !== 'string' || !mongoose.isValidObjectId(id))) {
+        res.status(400).json(errorResponse('A valid Idempotency-Key, up to 10,000 user IDs and a positive whole credit amount are required', ERROR_CODES.VALIDATION_ERROR));
+        return;
+      }
+      const result = await submitCreditGrant({ key, userIds, feature: quotaFeature, amount: grantAmount });
+      if (result.status === 'pending') {
+        res.status(503).json(errorResponse('Credit grant is still processing. Retry this request with the same key.', ERROR_CODES.SERVICE_UNAVAILABLE));
+        return;
+      }
+      res.json(successResponse(result));
       return;
     }
 
     res.status(400).json(errorResponse('Unsupported bulk action', ERROR_CODES.VALIDATION_ERROR));
   } catch (error: any) {
+    if (creditGrantError(res, error)) return;
     console.error('[admin] bulkUserAction error:', error);
     res.status(500).json(errorResponse('Failed to apply bulk action', ERROR_CODES.SERVER_ERROR));
   }
@@ -338,22 +384,29 @@ export const manageUserQuota = async (req: Request, res: Response) => {
         res.status(400).json(errorResponse('feature is required for grant_bonus', ERROR_CODES.VALIDATION_ERROR));
         return;
       }
-      const grantAmount = Number(amount) > 0 ? Number(amount) : 1;
-      const user = await User.findByIdAndUpdate(
-        id,
-        { $inc: { [`bonusCredits.${quotaFeature}`]: grantAmount } },
-        { new: true }
-      ).select('-password');
+      const grantAmount = amount === undefined ? 1 : Number(amount);
+      const key = creditRequestKey(req);
+      if (!key || !Number.isSafeInteger(grantAmount) || grantAmount <= 0) {
+        res.status(400).json(errorResponse('A valid Idempotency-Key and whole credit amount are required', ERROR_CODES.VALIDATION_ERROR));
+        return;
+      }
+      const result = await submitCreditGrant({ key, userIds: [id], feature: quotaFeature, amount: grantAmount });
+      if (result.status === 'pending') {
+        res.status(503).json(errorResponse('Credit grant is still processing. Retry this request with the same key.', ERROR_CODES.SERVICE_UNAVAILABLE));
+        return;
+      }
+      const user = await User.findById(id).select('-password');
       if (!user) {
         res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
         return;
       }
-      res.json(successResponse(user, `Granted ${grantAmount} ${quotaFeature} credit(s)`));
+      res.json(successResponse({ ...user.toObject(), creditGrant: result }, `Granted ${grantAmount} ${quotaFeature} credit(s)`));
       return;
     }
 
     res.status(400).json(errorResponse('Unsupported quota action', ERROR_CODES.VALIDATION_ERROR));
   } catch (error: any) {
+    if (creditGrantError(res, error)) return;
     console.error('[admin] manageUserQuota error:', error);
     res.status(500).json(errorResponse('Failed to update quota', ERROR_CODES.SERVER_ERROR));
   }
