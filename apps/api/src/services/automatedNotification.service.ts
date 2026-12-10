@@ -6,7 +6,7 @@ import { User } from '../models/User';
 import { getPreferences } from './notificationPreferences.service';
 import { logicalPushKey } from './optionalPushFrequency.service';
 
-type Category = 'studyReminders' | 'learningSuggestions' | 'productUpdates' | 'promotions';
+type Category = 'studyReminders' | 'learningSuggestions' | 'account' | 'productUpdates' | 'promotions';
 
 /** Persist deliveries only. The delivery worker rechecks consent, ownership and quiet hours. */
 export async function enqueueAutomatedForUser(
@@ -22,9 +22,9 @@ export async function enqueueAutomatedForUserWithStatus(
   userId: string, title: string, body: string, category: Category,
   data: Record<string, string>, eventKey: string
 ): Promise<{ queued: number; durable: boolean }> {
-  if (!title?.trim() || !body?.trim() || !eventKey?.trim() || !['studyReminders', 'learningSuggestions', 'productUpdates', 'promotions'].includes(category)) throw new Error('Invalid automated notification');
+  if (!title?.trim() || !body?.trim() || !eventKey?.trim() || !['studyReminders', 'learningSuggestions', 'account', 'productUpdates', 'promotions'].includes(category)) throw new Error('Invalid automated notification');
   const allowedKeys = ['destination', 'ruleId', 'ruleRevision', 'studyReminderDate', 'studyReminderScheduledAt', 'studyReminderSchedule', 'studyReminderGeneration'];
-  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).some(key => !allowedKeys.includes(key) || typeof data[key] !== 'string') || (data.destination !== undefined && !['study', 'chat', 'home'].includes(data.destination))) throw new Error('Invalid notification data');
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).some(key => !allowedKeys.includes(key) || typeof data[key] !== 'string') || (data.destination !== undefined && !['study', 'flashcards', 'chat', 'home'].includes(data.destination))) throw new Error('Invalid notification data');
   if (data.studyReminderDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(data.studyReminderDate)) throw new Error('Invalid reminder date');
   if (data.ruleId !== undefined && !/^[a-f\d]{24}$/.test(data.ruleId)) throw new Error('Invalid rule id');
   if ((data.ruleId === undefined) !== (data.ruleRevision === undefined) || (data.ruleRevision !== undefined && (!/^(0|[1-9]\d*)$/.test(data.ruleRevision) || !Number.isSafeInteger(Number(data.ruleRevision))))) throw new Error('Invalid rule revision');

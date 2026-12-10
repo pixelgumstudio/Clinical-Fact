@@ -3,16 +3,12 @@ import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { DeviceEventEmitter, Platform } from 'react-native';
 
-// Show notifications while the app is in the foreground too (Expo's default handler
-// suppresses them otherwise, which reads as "notifications are broken" during testing).
+// Chat replies are already visible while the app is open; other results still show.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (notification) => {
+    const show = notification.request.content.data?.jobType !== 'chat';
+    return { shouldShowAlert: show, shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show, shouldSetBadge: false };
+  },
 });
 
 class NotificationService {

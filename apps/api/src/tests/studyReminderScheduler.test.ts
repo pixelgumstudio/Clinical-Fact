@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import NotificationPreferences from '../models/NotificationPreferences';
 import StudyReminderClaim from '../models/StudyReminderClaim';
 import { User } from '../models/User';
+import Quiz from '../models/Quiz';
+import FlashcardSet from '../models/FlashcardSet';
 import { findDueStudyReminder, isStudyReminderCurrent, commitStudyReminderDelivery, runStudyReminderScheduler } from '../services/studyReminderScheduler.service';
 import { enqueueAutomatedForUser } from '../services/automatedNotification.service';
 
@@ -38,7 +40,7 @@ describe('durable study reminders', () => {
     await StudyReminderClaim.init();
   });
   beforeEach(async () => {
-    await Promise.all([NotificationPreferences.deleteMany({}), StudyReminderClaim.deleteMany({}), User.deleteMany({})]);
+    await Promise.all([NotificationPreferences.deleteMany({}), StudyReminderClaim.deleteMany({}), User.deleteMany({}), Quiz.deleteMany({}), FlashcardSet.deleteMany({})]);
     enqueue.mockReset().mockResolvedValue({ queued: 1 });
     await User.create({ _id: userId, email: 'study@example.com', username: 'study', name: 'Study', hasCompletedSignup: true });
   });
@@ -50,8 +52,19 @@ describe('durable study reminders', () => {
     await Promise.all([runStudyReminderScheduler(now), runStudyReminderScheduler(now)]);
     await runStudyReminderScheduler(now);
     expect(enqueue).toHaveBeenCalledTimes(1);
-    expect(enqueue.mock.calls[0][4]).toMatchObject({ destination: 'study', studyReminderDate: '2026-12-07' });
+    expect(enqueue.mock.calls[0][4]).toMatchObject({ destination: 'chat', studyReminderDate: '2026-12-07' });
     expect(enqueue.mock.calls[0][5]).toBe(`studyReminder:${userId}:2026-12-07:${enqueue.mock.calls[0][4].studyReminderGeneration}`);
+  });
+  it('directs the reminder to the most recently updated study type', async () => {
+    await NotificationPreferences.create({ userId, ...pref('09:00') });
+    await Quiz.collection.insertOne({ userId, updatedAt: new Date('2026-12-05') });
+    await FlashcardSet.collection.insertOne({ userId, updatedAt: new Date('2026-12-06') });
+    await runStudyReminderScheduler(now);
+    expect(enqueue.mock.calls[0][4].destination).toBe('flashcards');
+    await StudyReminderClaim.deleteMany({});
+    await Quiz.collection.updateOne({ userId }, { $set: { updatedAt: new Date('2026-12-07') } });
+    await runStudyReminderScheduler(now);
+    expect(enqueue.mock.calls[1][4].destination).toBe('study');
   });
   it('rejects missing, banned, incomplete or opted-out users', async () => {
     await NotificationPreferences.create({ userId, ...pref('09:00') });

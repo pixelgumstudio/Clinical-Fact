@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { User } from '../models/User';
 import { ReferralPartner } from '../models/ReferralPartner';
 import { ReferralConversion } from '../models/ReferralConversion';
+import { enqueueAutomatedForUser } from '../services/automatedNotification.service';
 
 // ─── RC event types we care about ────────────────────────────────────────────
 const PRO_EVENTS  = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION']);
@@ -112,6 +113,24 @@ export const revenueCatWebhook = async (req: Request, res: Response): Promise<vo
     } else {
       // TRANSFER, PRODUCT_CHANGE, SUBSCRIBER_ALIAS etc — no action needed
       console.log(`[RC Webhook] Unhandled event type "${eventType}" — skipping`);
+    }
+
+    // Only authenticated events with a stable RevenueCat identifier can notify.
+    const messages: Record<string, string> = {
+      INITIAL_PURCHASE: 'Your subscription is active.',
+      BILLING_ISSUE: 'There is an update to your subscription.',
+      EXPIRATION: 'Your subscription has expired.',
+    };
+    if (secret && typeof event.id === 'string' && event.id.trim() && messages[eventType]) {
+      try {
+        await enqueueAutomatedForUser(
+          user._id.toString(), 'Subscription update', messages[eventType],
+          'account',
+          { destination: 'home' }, `revenuecat:${event.id}`
+        );
+      } catch {
+        console.error('[RC Webhook] Could not enqueue account notification');
+      }
     }
 
     // Always return 200 — RC retries on anything else

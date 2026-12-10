@@ -1,3 +1,5 @@
+import { randomUUID } from 'crypto';
+import notificationService from '../services/notification.service';
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import Quiz from '../models/Quiz';
@@ -7,12 +9,23 @@ import quizGenerationService from '../services/quizGeneration.service';
 import { checkQuota, incrementQuota, QuotaExceededError } from '../services/quota.service';
 import { resolveGenerationLanguage } from '../services/generationLanguage.service';
 
+
+async function notifyGeneration(userId: string, id: string, status: 'completed' | 'failed') {
+  try {
+    await notificationService.sendJobCompletionNotification(userId, id, 'quiz', status);
+  } catch (error) {
+    console.error('Failed to send quiz generation notification:', error);
+  }
+}
+
 class QuizController {
   /**
    * Generate quiz from note
    * POST /api/v1/quizzes/generate
    */
   async generateQuiz(req: AuthRequest, res: Response) {
+    let generationId: string | undefined;
+    let persisted = false;
     try {
       // ✅ Ensure user is authenticated and has _id
       if (!req.user?._id) {
@@ -84,6 +97,7 @@ class QuizController {
       console.log(`🎯 Generating ${quizType} quiz for note: ${note.title}`);
       console.log(`   Settings: ${questionCount} questions, ${difficulty} difficulty, language: ${effectiveLanguage}`);
 
+      generationId = randomUUID();
       let quizData;
 
       if (quizType === 'practice') {
@@ -129,6 +143,7 @@ class QuizController {
         questions: quizData.questions, // Save as-is with string array options
         totalQuestions: quizData.questions.length,
       });
+      persisted = true;
       incrementQuota(userId.toString(), 'quizzes');
 
       // Transform for response ONLY (don't save this to DB)
@@ -149,12 +164,16 @@ class QuizController {
         })),
       };
 
+      void notifyGeneration(userId.toString(), quiz._id.toString(), 'completed');
       return res.status(201).json({
         success: true,
         message: 'Quiz generated successfully',
         data: transformedQuiz,
       });
     } catch (error: any) {
+      if (generationId && !persisted && req.user?._id) {
+        void notifyGeneration(req.user._id.toString(), generationId, 'failed');
+      }
       console.error(`[${req.correlationId}] Error generating quiz:`, error);
       if (error.message?.includes('AI_REFUSAL')) {
         return res.status(400).json({
@@ -177,6 +196,8 @@ class QuizController {
    * POST /api/v1/quizzes/generate-from-text
    */
   async generateQuizFromText(req: AuthRequest, res: Response) {
+    let generationId: string | undefined;
+    let persisted = false;
     try {
       if (!req.user?._id) {
         return res.status(401).json({
@@ -229,6 +250,7 @@ class QuizController {
 
       console.log(`🎯 Generating quiz from raw text (title: "${title}")`);
 
+      generationId = randomUUID();
       const quizData = await quizGenerationService.generateQuiz(content, title, {
         questionCount,
         difficulty,
@@ -247,6 +269,7 @@ class QuizController {
         totalQuestions: quizData.questions.length,
         chatSessionId: chatSessionId || undefined,
       });
+      persisted = true;
       incrementQuota(userId.toString(), 'quizzes');
 
       const transformedQuiz = {
@@ -266,12 +289,16 @@ class QuizController {
         })),
       };
 
+      void notifyGeneration(userId.toString(), quiz._id.toString(), 'completed');
       return res.status(201).json({
         success: true,
         message: 'Quiz generated successfully',
         data: transformedQuiz,
       });
     } catch (error: any) {
+      if (generationId && !persisted && req.user?._id) {
+        void notifyGeneration(req.user._id.toString(), generationId, 'failed');
+      }
       console.error(`[${req.correlationId}] Error generating quiz from text:`, error);
       if (error.message?.includes('AI_REFUSAL')) {
         return res.status(400).json({

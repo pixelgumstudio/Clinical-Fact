@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
+import { randomUUID } from 'crypto';
+import { enqueueAutomatedForUser } from '../services/automatedNotification.service';
 import { User } from '../models/User';
 import Note from '../models/Note';
 import FlashcardSet from '../models/FlashcardSet';
@@ -11,6 +13,23 @@ import { transcriptionQueue } from '../queue/transcription.queue';
 import { successResponse, errorResponse, paginatedResponse, ERROR_CODES } from '../utils/response';
 import { buildUserFilter, USER_SORT_OPTIONS } from '../utils/userFilters';
 import { countQueriesByUser, getUserQueryStats, getQueryAnalytics } from '../utils/queryStats';
+
+async function notifyAccountUpdate(userId: string, eventKey: string, body: string): Promise<void> {
+  try {
+    await enqueueAutomatedForUser(userId, 'Account update', body, 'account', { destination: 'home' }, eventKey);
+  } catch {
+    console.error('[admin] Could not enqueue account notification');
+  }
+}
+
+async function notifyAccountUpdates(users: Array<{ _id: any }>, prefix: string, body: string): Promise<void> {
+  const operationId = randomUUID();
+  for (let offset = 0; offset < users.length; offset += 10) {
+    await Promise.all(users.slice(offset, offset + 10).map(user =>
+      notifyAccountUpdate(user._id.toString(), `${prefix}:${operationId}:${user._id}`, body)
+    ));
+  }
+}
 
 // GET /admin/stats
 export const getStats = async (_req: Request, res: Response) => {
@@ -216,12 +235,16 @@ export const updateUserPlan = async (req: Request, res: Response) => {
       return;
     }
 
-    const user = await User.findByIdAndUpdate(id, { subscription }, { new: true }).select('-password');
+    const previous = await User.findByIdAndUpdate(id, { subscription }, { new: false }).select('-password');
+    const user = previous ? await User.findById(id).select('-password') : null;
     if (!user) {
       res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
       return;
     }
 
+    if (previous && previous.subscription !== subscription) {
+      await notifyAccountUpdate(id, `admin-plan:${randomUUID()}:${id}`, subscription === 'PRO' ? 'Your Pro access is active.' : 'Your subscription has been updated.');
+    }
     res.json(successResponse(user, `Plan updated to ${subscription}`));
   } catch (error: any) {
     console.error('[admin] updateUserPlan error:', error);
@@ -284,7 +307,9 @@ export const bulkUserAction = async (req: Request, res: Response) => {
     }
 
     if (action === 'upgrade_pro') {
+      const changedUsers = await User.find({ _id: { $in: userIds }, subscription: { $ne: 'PRO' } }).select('_id').lean();
       const result = await User.updateMany({ _id: { $in: userIds } }, { $set: { subscription: 'PRO' } });
+      await notifyAccountUpdates(changedUsers, 'admin-plan', 'Your Pro access is active.');
       res.json(successResponse({ matched: result.matchedCount, modified: result.modifiedCount }));
       return;
     }
@@ -292,10 +317,12 @@ export const bulkUserAction = async (req: Request, res: Response) => {
     if (action === 'grant_bonus_credits') {
       const quotaFeature = isQuotaFeature(feature) ? feature : 'notes';
       const grantAmount = Number(amount) > 0 ? Number(amount) : 1;
+      const recipients = await User.find({ _id: { $in: userIds } }).select('_id').lean();
       const result = await User.updateMany(
-        { _id: { $in: userIds } },
+        { _id: { $in: recipients.map(user => user._id) } },
         { $inc: { [`bonusCredits.${quotaFeature}`]: grantAmount } }
       );
+      await notifyAccountUpdates(recipients, 'admin-credit', 'Your credits have been updated.');
       res.json(successResponse({ matched: result.matchedCount, modified: result.modifiedCount }));
       return;
     }
@@ -348,6 +375,7 @@ export const manageUserQuota = async (req: Request, res: Response) => {
         res.status(404).json(errorResponse('User not found', ERROR_CODES.NOT_FOUND));
         return;
       }
+      await notifyAccountUpdate(user._id.toString(), `admin-credit:${randomUUID()}:${user._id}`, 'Your credits have been updated.');
       res.json(successResponse(user, `Granted ${grantAmount} ${quotaFeature} credit(s)`));
       return;
     }

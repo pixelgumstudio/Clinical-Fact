@@ -33,6 +33,10 @@ export function useNotificationNavigation() {
           navigationRef.navigate('QuizHistoryScreen');
           return;
         }
+        if (data.destination === 'flashcards') {
+          navigationRef.navigate('FlashcardHistoryScreen');
+          return;
+        }
         if (data.destination === 'chat') {
           navigationRef.navigate('ChatConversation');
           return;
@@ -79,10 +83,10 @@ export function useNotificationNavigation() {
       lastResponseId = responseId;
       const data = response.notification.request.content.data as NotificationData | undefined;
       if (!data) return;
-      if (data.jobType || data.campaignId || ['study', 'chat', 'home'].includes(data.destination || '')) {
+      if (data.jobType || data.campaignId || ['study', 'flashcards', 'chat', 'home'].includes(data.destination || '')) {
         captureEvent('notification_opened', { jobType: data.jobType, campaignId: data.campaignId, destination: data.destination });
       }
-      if (data.jobId || data.resourceId || ['study', 'chat', 'home'].includes(data.destination || '')) {
+      if (data.jobId || data.resourceId || ['study', 'flashcards', 'chat', 'home'].includes(data.destination || '')) {
         pending = data;
         void drain();
       } else {
