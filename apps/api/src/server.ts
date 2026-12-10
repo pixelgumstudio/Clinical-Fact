@@ -212,6 +212,7 @@ const startServer = async () => {
   await require('./models/OptionalPushFrequency').default.createIndexes();
   // The worker claims individual rows atomically, so multiple API instances can cooperate.
   require('./services/pushDelivery.service').startPushDeliveryWorker();
+  require('./services/creditGrant.service').startCreditGrantWorker();
   require('./services/studyReminderScheduler.service').startStudyReminderScheduler();
   require('./services/notificationRule.service').startNotificationRuleScheduler();
 
