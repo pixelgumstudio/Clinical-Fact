@@ -13,7 +13,7 @@ describe('PDF extraction readiness', () => {
       .mockResolvedValueOnce({ success: true, message: '', data: { status: 'processing' } })
       .mockResolvedValueOnce({ success: true, message: '', data: { status: 'completed' } });
     const result = api.waitForPDFExtraction('file-1');
-    await jest.advanceTimersByTimeAsync(1000);
+    await jest.advanceTimersByTimeAsync(2000);
     await expect(result).resolves.toBeUndefined();
     expect(status).toHaveBeenCalledTimes(2);
     expect(status).toHaveBeenCalledWith('file-1');

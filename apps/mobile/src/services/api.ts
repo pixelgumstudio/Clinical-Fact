@@ -580,12 +580,12 @@ class ApiClient {
   }
 
   async waitForPDFExtraction(fileId: string): Promise<void> {
-    for (let attempt = 0; attempt < 600; attempt++) {
+    for (let attempt = 0; attempt < 900; attempt++) {
       const result = await this.getPDFExtractionStatus(fileId);
       if (!result.success || !result.data) throw new Error(result.message || 'Could not check document processing.');
       if (result.data.status === 'completed') return;
       if (result.data.status === 'failed') throw new Error(result.data.error || 'Could not extract text from this document.');
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise(resolve => setTimeout(resolve, 2000));
     }
     throw new Error('Document processing is taking too long. Please try again.');
   }

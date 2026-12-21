@@ -312,6 +312,7 @@ class UploadController {
 
         // Extract text from image synchronously
         const ocrResult = await ocrService.extractTextFromImage(fileKey);
+        if (!ocrResult.text?.trim()) throw new Error('No readable text was found in this image.');
 
         // Update file document with OCR results
         fileDoc.uploadStatus = 'completed';
@@ -509,13 +510,27 @@ class UploadController {
         try {
           const pdfService = (await import('../services/pdf.service')).default;
 
-          // Extract with progress tracking
-          const extractionResult = await pdfService.extractText(fileKey, (progress) => {
-            // Log progress (you could emit this via WebSocket for real-time UI updates)
-            console.log(`📊 PDF extraction progress: ${progress}%`);
-          });
-
-          if (!extractionResult.text?.trim()) throw new Error('No text could be extracted from this PDF.');
+          const includeOcr = req.body?.includeOcr === 'true';
+          // Parse the text layer and read page images concurrently. Never mark the upload
+          // complete if OCR fails: that could silently omit whole scanned pages.
+          const nativeText = pdfService.extractTextFromBuffer(file.buffer);
+          const ocr = includeOcr
+            ? import('../services/pdfOcrBatches.service').then(({ extractPdfOcrBatches }) =>
+                extractPdfOcrBatches(file.buffer, {
+                  onProgress: (done, total) => console.log(`📊 PDF OCR: ${done}/${total} pages`),
+                }))
+            : Promise.resolve(undefined);
+          const [extractionResult, ocrResult] = await Promise.all([nativeText, ocr]);
+          if (ocrResult && ocrResult.pages !== extractionResult.pages) {
+            throw new Error('PDF OCR page count did not match the extracted document.');
+          }
+          if (ocrResult && !ocrResult.text.trim()) {
+            throw new Error('No readable text was found by OCR. Please try a clearer PDF.');
+          }
+          const extractedText = ocrResult
+            ? [extractionResult.text.trim() && `Text layer:\n${extractionResult.text.trim()}`, `OCR from all pages:\n${ocrResult.text.trim()}`].filter(Boolean).join('\n\n')
+            : extractionResult.text;
+          if (!extractedText?.trim()) throw new Error('No text could be extracted from this PDF.');
 
           // Detect if PDF is scanned
           const isScanned = extractionResult.pdfType === 'scanned';
@@ -525,8 +540,7 @@ class UploadController {
           fileDoc.metadata = {
             ...fileDoc.metadata,
             pages: extractionResult.pages,
-            ocrText: extractionResult.text,
-            ocrConfidence: 100,
+            ocrText: extractedText,
             title: extractionResult.metadata.title,
             author: extractionResult.metadata.author,
             pdfType: extractionResult.pdfType,
@@ -536,11 +550,7 @@ class UploadController {
           await fileDoc.save();
 
           console.log(`✅ PDF text extraction completed: ${extractionResult.pages} pages (${extractionResult.pdfType})`);
-          console.log(`📝 Extracted text length: ${extractionResult.text.length} characters`);
-
-          if (isScanned && extractionResult.text.length === 0) {
-            console.warn('⚠️ PDF is scanned - text extraction returned 0 chars. User should use OCR or provide text-based PDF.');
-          }
+          console.log(`📝 Extracted text length: ${extractedText.length} characters`);
 
         } catch (backgroundError: any) {
           console.error('❌ Background PDF extraction failed:', backgroundError);

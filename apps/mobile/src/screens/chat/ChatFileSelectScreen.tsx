@@ -271,6 +271,7 @@ const checkChatLimit = async () => {
 
       // Upload the file
       const formData = new FormData();
+      formData.append('includeOcr', 'true');
       formData.append('file', {
         uri: file.uri,
         type: file.mimeType || 'application/pdf',
