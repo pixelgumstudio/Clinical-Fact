@@ -245,6 +245,8 @@ export const ChatConversationScreen = () => {
   // synchronously at the very top of handleSendMessage, before any await, so only the first
   // tap gets through.
   const isSendingRef = useRef(false);
+  const autoSubmittedDocuments = useRef(new Set<string>());
+  const [processingDocument, setProcessingDocument] = useState(false);
   // Memoized so typing in the composer (which re-renders this whole screen on every keystroke)
   // doesn't hand the FlatList a brand-new array reference each time — a new `data` reference
   // makes FlatList treat it as "the list changed" and re-evaluate everything, which for a chat
@@ -346,7 +348,8 @@ export const ChatConversationScreen = () => {
               role: msg.role,
               content: msg.content,
               timestamp: new Date(msg.timestamp),
-              attachedImageUri: msg.attachmentFileId ? await api.getFileContentUrl(msg.attachmentFileId) : undefined,
+              attachedImageUri: msg.attachmentFileId && msg.attachmentMimeType?.startsWith('image/') ? await api.getFileContentUrl(msg.attachmentFileId) : undefined,
+              attachedDocument: !!msg.attachmentFileId && !!msg.attachmentMimeType && !msg.attachmentMimeType.startsWith('image/'),
               sources: msg.sources,
               images: msg.images,
               groundingSources: msg.groundingSources,
@@ -590,7 +593,8 @@ export const ChatConversationScreen = () => {
       } as any);
       const uploadResponse = await api.uploadPDFWithExtraction(formData);
       if (uploadResponse.success && uploadResponse.data) {
-        setPendingAttachment({ uri: file.uri, fileName: file.name, kind: 'document', fileId: uploadResponse.data.fileId, isUploading: false });
+        if (uploadResponse.data.status === 'processing') await api.waitForPDFExtraction(uploadResponse.data.fileId);
+        setPendingAttachment(current => current?.uri === file.uri ? { uri: file.uri, fileName: file.name, kind: 'document', fileId: uploadResponse.data!.fileId, isUploading: false } : current);
       } else {
         throw new Error(uploadResponse.message || t('chat.chatConversation.failedToUploadDocument'));
       }
@@ -793,7 +797,7 @@ export const ChatConversationScreen = () => {
   };
 
   const handleSendMessage = async () => {
-    if (!message.trim()) return;
+    if (!message.trim() && !pendingAttachment?.fileId) return;
     if (pendingAttachment?.isUploading) return; // Send button is disabled for this too — belt and suspenders.
     if (isSendingRef.current) return; // A repeated tap while the first send is still in flight — ignore it.
     if (!useAIConsentStore.getState().hasConsented) {
@@ -812,14 +816,16 @@ export const ChatConversationScreen = () => {
     // bubble shows the thumbnail the caption was written alongside, and the create/attach calls
     // further down still have the fileId to work with.
     const stagedAttachment = pendingAttachment;
+    // This upload explicitly requests internet references; leave the visible switch on for later questions.
+    if (stagedAttachment?.kind === 'document') useMedicalSearchStore.getState().setLiveSearchEnabled(true);
     const attachmentUriForBubble = stagedAttachment?.kind === 'image' ? stagedAttachment.uri : undefined;
-    const attachmentFileIdForMessage = stagedAttachment?.kind === 'image' ? stagedAttachment.fileId : undefined;
+    const attachmentFileIdForMessage = stagedAttachment?.fileId;
 
     // Optimistic UI: the message (with its attachment thumbnail) and the typing indicator show
     // immediately, exactly like a normal chat send — session creation/embedding all happen in
     // the background below instead of blocking the bubble from appearing or popping a "please
     // wait" alert that made it look like the tap hadn't registered.
-    const msgContent = message.trim();
+    const msgContent = message.trim() || 'Summarize the attached document and find relevant sources.';
     const tempId = `temp-${Date.now()}`;
     const userMessage: Message = {
       id: tempId,
@@ -827,6 +833,7 @@ export const ChatConversationScreen = () => {
       content: msgContent,
       timestamp: new Date(),
       attachedImageUri: attachmentUriForBubble,
+      attachedDocument: stagedAttachment?.kind === 'document',
     };
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setMessages((prev) => [...prev, userMessage]);
@@ -834,6 +841,7 @@ export const ChatConversationScreen = () => {
     setMessage('');
     setPendingAttachment(null);
     setIsSendingMessage(true);
+    setProcessingDocument(stagedAttachment?.kind === 'document');
 
     try {
       if (!activeSessionId && stagedAttachment?.fileId) {
@@ -846,6 +854,7 @@ export const ChatConversationScreen = () => {
             showAlert(t('common.error'), createResponse.message || t('chat.chatConversation.failedToStartChatFromThis'));
           }
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
+          if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
         activeSessionId = createResponse.data._id as string;
@@ -878,6 +887,7 @@ export const ChatConversationScreen = () => {
             showAlert(t('common.error'), createResponse.message || t('chat.chatConversation.failedToStartANewQuestion'));
           }
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
+          if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
         activeSessionId = createResponse.data._id;
@@ -893,14 +903,13 @@ export const ChatConversationScreen = () => {
         if (!attachResponse.success) {
           showAlert(t('common.error'), attachResponse.message || t('chat.chatConversation.failedToAttachFile'));
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
+          if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
         // Medical sessions bypass the local embedding store for the actual answer (see
         // chatService.chatMedicalLive) — only non-medical (document/RAG) chats need to wait.
-        if (!activeIsMedical) {
-          setEmbeddingStatus('processing');
-          await pollEmbeddingStatus(activeSessionId);
-        }
+        setEmbeddingStatus('processing');
+        await pollEmbeddingStatus(activeSessionId);
       } else if (!activeIsMedical && embeddingStatus === 'processing') {
         // Plain follow-up message in an existing document chat whose embedding (from however
         // it was originally created) hadn't finished yet.
@@ -913,7 +922,7 @@ export const ChatConversationScreen = () => {
       // type when the drawer's "Live medical search" switch is on — chatMedicalLive already
       // pulls in this session's own embedded content via sessionId, so a document/image chat
       // gets both its own content AND live FDA/PubMed/Wikipedia search in the same answer.
-      const useLiveSearch = activeIsMedical || liveSearchEnabled;
+      const useLiveSearch = activeIsMedical || liveSearchEnabled || !!stagedAttachment;
       await streamChatResponse(activeSessionId, msgContent, useLiveSearch, {
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(),
@@ -927,6 +936,7 @@ export const ChatConversationScreen = () => {
         // server-side per query, not per session) — nothing was persisted, so drop the
         // optimistic user bubble too and let the paywall be the only next step.
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        if (stagedAttachment) setPendingAttachment(stagedAttachment);
         await showInAppPaywall();
       } else if (!error?.isStreamFailure) {
         // A streaming failure already left an inline Retry button on the failed assistant
@@ -935,12 +945,22 @@ export const ChatConversationScreen = () => {
         // throwing unexpectedly instead of returning success:false) falls through here.
         showAlert(t('common.error'), error.message || t('chat.chatConversation.failedToSendMessage'));
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        if (stagedAttachment) setPendingAttachment(stagedAttachment);
       }
     } finally {
       setIsSendingMessage(false);
+      setProcessingDocument(false);
       isSendingRef.current = false;
     }
   };
+
+  // Starting document processing should not require a separate Send tap.
+  useEffect(() => {
+    const id = pendingAttachment?.kind === 'document' && !pendingAttachment.isUploading ? pendingAttachment.fileId : undefined;
+    if (!id || isSendingMessage || autoSubmittedDocuments.current.has(id)) return;
+    autoSubmittedDocuments.current.add(id);
+    void withAccess(handleSendMessage);
+  }, [pendingAttachment, isSendingMessage]);
 
   const handleSuggestedQuestion = (question: string) => {
     setMessage(question);
@@ -1130,6 +1150,8 @@ export const ChatConversationScreen = () => {
   const renderMessage = ({ item, index }: { item: Message; index: number }) => (
     <ChatMessageBubble
       item={item}
+      showFollowUps={index === invertedMessages.length - 1}
+      showDocumentTabs={item.role === 'assistant' && !!invertedMessages[index - 1]?.attachedDocument}
       index={index}
       isSendingMessage={isSendingMessage}
       onPreviewImage={setPreviewImage}
@@ -1237,7 +1259,7 @@ export const ChatConversationScreen = () => {
           ListFooterComponent={
             <>
               {sessionId && <ChatGeneratedContentSection chatSessionId={sessionId} />}
-              {showTypingIndicator && <TypingIndicator />}
+              {showTypingIndicator && (processingDocument ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700], margin: spacing[2] }}>{t('chat.chatConversation.readingDocument', { defaultValue: 'Reading your document and finding sources…' })}</Text> : <TypingIndicator />)}
             </>
           }
         />

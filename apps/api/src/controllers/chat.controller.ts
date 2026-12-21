@@ -221,6 +221,11 @@ class ChatController {
         });
       }
 
+      if (file.uploadStatus === 'processing' || file.uploadStatus === 'failed') {
+        const message = file.uploadStatus === 'failed' ? (file.metadata?.extractionError || 'File extraction failed.') : 'File extraction is still in progress.';
+        return res.status(400).json({ success: false, message, error: message });
+      }
+
       console.log(`💬 Creating chat session from file ${fileId}...`);
 
       let documentText = '';
@@ -399,6 +404,11 @@ class ChatController {
           return res.status(404).json({ success: false, message: 'File not found' });
         }
 
+        if (file.uploadStatus === 'processing' || file.uploadStatus === 'failed') {
+          const message = file.uploadStatus === 'failed' ? (file.metadata?.extractionError || 'File extraction failed.') : 'File extraction is still in progress.';
+          return res.status(400).json({ success: false, message, error: message });
+        }
+
         if (file.fileType === 'pdf') {
           if (file.metadata?.ocrText) {
             content = file.metadata.ocrText;
@@ -501,9 +511,10 @@ class ChatController {
       }
       const userId = req.user._id;
       const { sessionId } = req.params;
-      const { message, deepResearch = false, mode, filters, excludeImageUrls, attachmentFileId } = req.body;
+      const { deepResearch = false, mode, filters, excludeImageUrls, attachmentFileId } = req.body;
+      let message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
 
-      if (!message || message.trim().length === 0) {
+      if (!message && !attachmentFileId) {
         return res.status(400).json({
           success: false,
           message: 'Message cannot be empty',
@@ -520,6 +531,8 @@ class ChatController {
           error: 'Chat session not found'
         });
       }
+
+      if (!message) message = 'Summarize the attached document and explain its key clinical points.';
 
       // Standalone "Ask Anything" medical Q&A sessions are metered per query (message sent),
       // not per session — creating one is free, but each question asked in it counts against
@@ -546,7 +559,7 @@ class ChatController {
       // Sessions with later-attached sources still need the index, since the stored text covers only the first.
       const hasAttachedSources = (chatSession.attachedSources?.length ?? 0) > 0;
       const canAnswerFromStoredText = !!chatSession.sourceContent?.trim() && !hasAttachedSources;
-      if (mode !== 'medical_live' && chatSession.embeddingStatus !== 'completed' && !canAnswerFromStoredText) {
+      if (chatSession.embeddingStatus !== 'completed' && (hasAttachedSources || (mode !== 'medical_live' && !canAnswerFromStoredText))) {
         return res.status(400).json({
           success: false,
           message: 'Document is still being processed. Please wait a moment.',
@@ -558,11 +571,11 @@ class ChatController {
         });
       }
 
-      // Resolve+verify ownership of the attached image (if any) before persisting it on the
-      // message — a bad/foreign fileId is silently dropped rather than failing the whole send.
+      // Verify ownership before storing the attachment or using its extracted text.
       let attachmentFile: any = null;
       if (attachmentFileId) {
-        attachmentFile = await File.findOne({ _id: attachmentFileId, userId }).select('mimeType');
+        attachmentFile = await File.findOne({ _id: attachmentFileId, userId }).select('mimeType fileType metadata originalName fileKey');
+        if (!attachmentFile) return res.status(404).json({ success: false, message: 'Attached file not found' });
       }
 
       // Persist user message synchronously so it is visible if the client refreshes.
@@ -631,7 +644,7 @@ class ChatController {
               Array.isArray(excludeImageUrls) ? excludeImageUrls : [],
               language,
               abortController.signal,
-              { searchSession: chatSession.sourceType !== 'medical_qa' || hasAttachedSources }
+              { searchSession: chatSession.sourceType !== 'medical_qa' || hasAttachedSources, sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName }
             )
           : chatService.chatStream(
               sessionId,
@@ -699,12 +712,12 @@ class ChatController {
           extrasPending: !!updated,
         });
 
-        if (updated) {
+        if (updated && messageIndex !== undefined) {
           const updatedHistory = updated.messages.map(m => ({ role: m.role, content: m.content }));
           const isFirstExchange = updated.messages.length === 2;
           const [titleSettled, followUpsSettled, summarySettled] = await Promise.allSettled([
             isFirstExchange ? chatService.generateChatTitle(message, assistantContent) : Promise.resolve(undefined),
-            chatService.generateFollowUpQuestions(updatedHistory, language),
+            chatService.generateFollowUpQuestions([{ role: 'user', content: message }, { role: 'assistant', content: assistantContent }], language),
             chatService.summarizeChat(updatedHistory),
           ]);
           generatedTitle = titleSettled.status === 'fulfilled' ? titleSettled.value : undefined;
@@ -716,15 +729,19 @@ class ChatController {
           // Targeted update rather than another document save: the user may already have sent
           // their next message, and a whole-document save would overwrite it or fail on version.
           await ChatSession.updateOne(
-            { _id: sessionId },
+            { _id: sessionId, [`messages.${messageIndex}.content`]: assistantContent },
             {
               $set: {
                 ...(generatedTitle ? { title: generatedTitle } : {}),
-                ...(summarySettled.status === 'fulfilled' ? { summary: summarySettled.value } : {}),
+
                 [`messages.${messageIndex}.followUpQuestions`]: followUpQuestions,
               },
             }
           );
+
+          if (summarySettled.status === 'fulfilled') {
+            await ChatSession.updateOne({ _id: sessionId, [`messages.${messageIndex + 1}`]: { $exists: false } }, { $set: { summary: summarySettled.value } });
+          }
 
           sendEvent('extras', { messageIndex, title: generatedTitle, followUpQuestions });
           console.log(`⏱️ Title/follow-ups/summary finished at ${(performance.now() - requestStartedAt).toFixed(0)}ms`);

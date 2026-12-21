@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PostHogMaskView } from 'posthog-react-native';
-import { View, Text, TouchableOpacity, Image, ScrollView, StyleSheet, I18nManager } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ScrollView, StyleSheet, I18nManager, Linking, ActivityIndicator } from 'react-native';
 import { colors, spacing, typography, RegenerateIcon, Icon, theme } from '@clinicalfact/design-system';
 import { MedicalChatGroundingSource, MedicalChatImage, MedicalChatSource } from '../../../services/api';
 import { RichText } from '../../../components/RichText';
@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 
 interface ChatMessageBubbleProps {
   item: Message;
+  showDocumentTabs?: boolean;
+  showFollowUps?: boolean;
   index: number;
   isSendingMessage: boolean;
   onPreviewImage: (image: MedicalChatImage) => void;
@@ -23,6 +25,8 @@ interface ChatMessageBubbleProps {
 
 export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
   item,
+  showDocumentTabs = false,
+  showFollowUps = true,
   index,
   isSendingMessage,
   onPreviewImage,
@@ -35,6 +39,9 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
   const { t } = useTranslation();
   const isUser = item.role === 'user';
   const isFailed = item.status === 'failed';
+  const [activeTab, setActiveTab] = useState<'summary' | 'references'>('summary');
+  const internetSources = (item.sources ?? []).filter(source => source.type !== 'attached');
+  const webSources = item.groundingSources ?? [];
 
   const hasAnySources = !!item.sources?.length || !!item.groundingSources?.length;
   return (
@@ -62,10 +69,19 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
       ) : (
         <View>
           <View style={styles.assistantMessage}>
+            {showDocumentTabs && !isFailed && (
+              <View style={styles.tabRow} accessibilityRole="tablist">
+                {(['summary', 'references'] as const).map(tab => (
+                  <TouchableOpacity key={tab} accessibilityRole="tab" accessibilityState={{ selected: activeTab === tab }} onPress={() => setActiveTab(tab)} style={[styles.tab, activeTab === tab && styles.activeTab]}>
+                    <Text style={styles.tabText}>{tab === 'summary' ? t('chat.chatMessageBubble.documentSummary', { defaultValue: 'Document summary' }) : t('chat.chatMessageBubble.internetReferences', { defaultValue: 'Internet references' })}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
             {/* Static disclosure row — not wired to a real "reasoning" payload;
                 tapping it opens the citations sheet when sources exist. Not shown for a failed
                 message: "Thinking..." above a Retry button would read as contradictory. */}
-            {!isFailed && (
+            {!isFailed && item.status === 'loading' && (
               <TouchableOpacity
                 style={styles.thinkingRow}
                 onPress={() => hasAnySources && onOpenCitations(item.sources ?? [], item.groundingSources)}
@@ -77,11 +93,32 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
               </TouchableOpacity>
             )}
 
-            {!!item.content && (
+            {(!showDocumentTabs || activeTab === 'summary') && !!item.content && (
               <RichText
                 content={item.content}
                 transformBlockText={stripCitationMarkers}
               />
+            )}
+
+            {showDocumentTabs && activeTab === 'references' && (
+              <View style={styles.referenceList}>
+                {internetSources.map((source, i) => (
+                  <TouchableOpacity key={`source-${i}`} style={styles.referenceCard} disabled={!source.doi} onPress={() => source.doi && void Linking.openURL(source.doi.startsWith('http') ? source.doi : `https://doi.org/${source.doi}`)}>
+                    <Text style={styles.referenceTitle}>{source.title}</Text>
+                    {!!source.abstract && <Text style={styles.referenceText}>{source.abstract}</Text>}
+                    {!!source.indications && <Text style={styles.referenceText}>{source.indications}</Text>}
+                  </TouchableOpacity>
+                ))}
+                {webSources.map((source, i) => (
+                  <TouchableOpacity key={`web-${i}`} style={styles.referenceCard} onPress={() => void Linking.openURL(source.uri)}>
+                    <Text style={styles.referenceTitle}>{source.title || source.uri}</Text>
+                    <Text style={styles.referenceText}>{source.uri}</Text>
+                  </TouchableOpacity>
+                ))}
+                {!internetSources.length && !webSources.length && (item.status === 'loading'
+                  ? <ActivityIndicator size="small" />
+                  : <Text style={styles.referenceText}>{t('chat.chatMessageBubble.noInternetReferences', { defaultValue: 'No internet references were found for this request.' })}</Text>)}
+              </View>
             )}
 
             {isFailed && (
@@ -125,7 +162,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
           {/* Compact sources card: first three by name, then +N; opens the full list (citations and web). */}
           <SourcesRow sources={item.sources} webSources={item.groundingSources} onOpen={onOpenCitations} />
 
-          {!!item.followUpQuestions?.length && (
+          {showFollowUps && !!item.followUpQuestions?.length && (
             <View style={styles.followUpSection}>
               <Text style={styles.followUpHeader}>{t('chat.chatMessageBubble.followUpQuestions')}</Text>
               <View style={styles.followUpCard}>
@@ -205,6 +242,14 @@ const styles = StyleSheet.create({
   assistantMessage: {
     maxWidth: '100%',
   },
+  tabRow: { flexDirection: 'row', marginBottom: theme.spacing[3], gap: theme.spacing[2] },
+  tab: { flex: 1, padding: theme.spacing[2], borderBottomWidth: 2, borderBottomColor: theme.colors.grey[100] },
+  activeTab: { borderBottomColor: theme.colors.yale[700] },
+  tabText: { ...theme.typography.textStyles.p2, color: theme.colors.grey[900], textAlign: 'center' },
+  referenceList: { gap: theme.spacing[2] },
+  referenceCard: { backgroundColor: theme.colors.linen[100], borderRadius: theme.borderRadius.md, padding: theme.spacing[3] },
+  referenceTitle: { ...theme.typography.textStyles.subtitle1, color: theme.colors.grey[900] },
+  referenceText: { ...theme.typography.textStyles.p2, color: theme.colors.grey[600] },
   thinkingRow: {
     flexDirection: 'row',
     alignItems: 'center',

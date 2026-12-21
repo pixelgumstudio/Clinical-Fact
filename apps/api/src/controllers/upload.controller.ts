@@ -515,6 +515,8 @@ class UploadController {
             console.log(`📊 PDF extraction progress: ${progress}%`);
           });
 
+          if (!extractionResult.text?.trim()) throw new Error('No text could be extracted from this PDF.');
+
           // Detect if PDF is scanned
           const isScanned = extractionResult.pdfType === 'scanned';
 

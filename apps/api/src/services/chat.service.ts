@@ -354,6 +354,9 @@ ${context}${languageInstruction}`;
       /** Look for this session's own indexed material (attached/uploaded documents). Skipped for a
        *  plain medical chat with nothing attached, which saves an embedding call and a vector search. */
       searchSession?: boolean;
+      sourceContent?: string;
+      currentAttachmentContent?: string;
+      currentAttachmentTitle?: string;
     } = {}
   ): AsyncGenerator<ChatStreamEvent, void, unknown> {
     console.log(`🩺 Streaming live medical chat for query: "${userQuery}"...`);
@@ -366,7 +369,11 @@ ${context}${languageInstruction}`;
     // knowledge, which is the foundation anyway (see the prompt below).
     const withinBudget = <T>(promise: Promise<T>, fallback: T, ms = SOURCES_BUDGET_MS): Promise<T> =>
       Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
-    const webPromise = aiService.searchWebWithin(userQuery, SOURCES_BUDGET_MS);
+    const summaryRequest = /^(summari[sz]e|give me a summary of) the attached document/i.test(userQuery);
+    // Search with the document title rather than sending its raw contents to public search providers.
+    const searchQuery = summaryRequest && options.currentAttachmentTitle
+      ? options.currentAttachmentTitle.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120) : userQuery;
+    const webPromise = aiService.searchWebWithin(searchQuery, SOURCES_BUDGET_MS);
 
     const attachedChunksPromise = sessionId && options.searchSession !== false
       ? (async () => {
@@ -389,12 +396,12 @@ ${context}${languageInstruction}`;
     const imagesPromise = chatImagesService.find(userQuery, excludeImageUrls);
 
     const [europePmcSettled, semanticScholarSettled, pubmedSettled, attachedSettled, drugLabelsSettled] = await Promise.allSettled([
-      withinBudget(europePmcService.search(userQuery, 5, filters), []),
-      withinBudget(includeSemanticScholar ? semanticScholarService.search(userQuery, 5) : Promise.resolve([]), []),
-      withinBudget(includePubMed ? pubmedService.search(userQuery, 5) : Promise.resolve([]), []),
+      withinBudget(europePmcService.search(searchQuery, 5, filters), []),
+      withinBudget(includeSemanticScholar ? semanticScholarService.search(searchQuery, 5) : Promise.resolve([]), []),
+      withinBudget(includePubMed ? pubmedService.search(searchQuery, 5) : Promise.resolve([]), []),
       // The user's own material is the point of attaching it, so it gets a much longer allowance.
       withinBudget(attachedChunksPromise, [], ATTACHED_BUDGET_MS),
-      withinBudget(includeOpenFda ? openFdaService.search(userQuery, 3) : Promise.resolve([]), []),
+      withinBudget(includeOpenFda ? openFdaService.search(searchQuery, 3) : Promise.resolve([]), []),
     ]);
     const webResults = await webPromise;
 
@@ -436,6 +443,16 @@ ${context}${languageInstruction}`;
     const citations: MedicalCitation[] = [];
     const contextBlocks: string[] = [];
 
+    if (options.currentAttachmentContent?.trim()) {
+      citationIndex++;
+      const title = options.currentAttachmentTitle || 'Attached document';
+      citations.push({ index: citationIndex, type: 'attached', title });
+      contextBlocks.push(`[${citationIndex}] ${title} (document just uploaded${options.currentAttachmentContent.length > 7000 ? ', excerpt only' : ''})\n${this.truncateText(options.currentAttachmentContent, 7000)}`);
+    } else if (options.sourceContent?.trim() && attachedChunks.length === 0) {
+      citationIndex++;
+      citations.push({ index: citationIndex, type: 'attached', title: 'Attached document' });
+      contextBlocks.push(`[${citationIndex}] Attached document (from your attached material)\n${this.truncateText(options.sourceContent, 12000)}`);
+    }
     for (const chunk of attachedChunks) {
       citationIndex++;
       const title = chunk.metadata?.attachedTitle || chunk.metadata?.noteTitle || 'Attached document';
@@ -494,7 +511,7 @@ ${context}${languageInstruction}`;
       context = `${context.slice(0, MAX_CONTEXT_CHARS)}…`;
     }
 
-    const systemInstruction = `You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
+    const systemInstruction = `${options.currentAttachmentContent ? 'First summarize the document just uploaded using only its provided text, including its key points. If the text is incomplete, do not imply that the summary covers unseen pages. Then answer any specific question the user asked, clearly distinguishing external information from the document.\n\n' : ''}You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
 
 HOW DEEP TO GO — match the question:
 - A simple fact, definition, normal value or yes/no question: answer directly in a few sentences.

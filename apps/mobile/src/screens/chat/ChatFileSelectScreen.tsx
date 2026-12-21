@@ -286,8 +286,8 @@ const checkChatLimit = async () => {
         // Update status to processing
         setUploadStatus('processing');
 
-        // Small delay to show processing state
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // PDF extraction runs asynchronously on the server. Wait for its actual result.
+        if (uploadResponse.data.status === 'processing') await api.waitForPDFExtraction(fileId);
 
         if (isAttachMode && attachToSessionId) {
           setUploadStatus('creating-chat');
@@ -412,7 +412,7 @@ const checkChatLimit = async () => {
         // Update status to processing
         setUploadStatus('processing');
 
-        // Small delay to show processing state
+        // Image extraction completes before the upload endpoint responds.
         await new Promise(resolve => setTimeout(resolve, 500));
 
         if (isAttachMode && attachToSessionId) {

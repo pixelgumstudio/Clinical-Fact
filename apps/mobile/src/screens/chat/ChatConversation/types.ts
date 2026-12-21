@@ -18,6 +18,7 @@ export interface Message {
    *  send it's the local device URI; once loaded from history it's the server-resolved
    *  (presigned) URL — same field either way, since both render identically. */
   attachedImageUri?: string;
+  attachedDocument?: boolean;
 }
 
 /** An image or document picked via the "+" sheet, uploaded in the background, and shown as a

@@ -570,9 +570,24 @@ class ApiClient {
     size: number;
     fileType: string;
     mimeType: string;
-    extractionResult: { text: string; pageCount?: number; error?: string };
+    status: 'processing' | 'completed' | 'failed';
   }>> {
     return this.request('/upload/pdf-extract', { method: 'POST', body: formData }, true, 120000);
+  }
+
+  async getPDFExtractionStatus(fileId: string): Promise<ApiResponse<{ status: 'processing' | 'completed' | 'failed'; error?: string }>> {
+    return this.request(`/upload/pdf/${encodeURIComponent(fileId)}/status`);
+  }
+
+  async waitForPDFExtraction(fileId: string): Promise<void> {
+    for (let attempt = 0; attempt < 120; attempt++) {
+      const result = await this.getPDFExtractionStatus(fileId);
+      if (!result.success || !result.data) throw new Error(result.message || 'Could not check document processing.');
+      if (result.data.status === 'completed') return;
+      if (result.data.status === 'failed') throw new Error(result.data.error || 'Could not extract text from this document.');
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    throw new Error('Document processing is taking too long. Please try again.');
   }
 
   async uploadAudioWithTranscription(file: {
