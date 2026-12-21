@@ -24,3 +24,16 @@ describe('PDF extraction readiness', () => {
     await expect(api.waitForPDFExtraction('file-1')).rejects.toThrow('No text found');
   });
 });
+
+it('sends the stored token when polling PDF extraction status', async () => {
+  const { getAccessToken } = require('../tokenStorage');
+  getAccessToken.mockResolvedValue('saved-token');
+  global.fetch = jest.fn().mockResolvedValue({
+    status: 200, headers: { get: () => 'application/json' },
+    json: async () => ({ success: true, data: { status: 'completed' } }),
+  }) as any;
+  await expect(api.getPDFExtractionStatus('file-1')).resolves.toMatchObject({ success: true });
+  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/upload/pdf/file-1/status'), expect.objectContaining({
+    headers: expect.objectContaining({ Authorization: 'Bearer saved-token' }),
+  }));
+});

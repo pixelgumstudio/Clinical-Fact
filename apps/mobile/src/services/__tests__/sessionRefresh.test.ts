@@ -42,3 +42,14 @@ it('refreshes once for concurrent expired requests and retries both', async () =
   expect((global.fetch as jest.Mock).mock.calls.filter(([url]) => String(url).includes('/auth/refresh-token'))).toHaveLength(1);
   expect(saveTokens).toHaveBeenCalledTimes(1);
 });
+
+it('refreshes an expired session while checking PDF extraction', async () => {
+  global.fetch = jest.fn(async (url: any, options: any) => {
+    if (String(url).includes('/auth/refresh-token')) return reply(200, { success: true, data: { tokens: { accessToken: 'new-access', refreshToken: 'new-refresh' } } });
+    return options.headers.Authorization === 'Bearer new-access'
+      ? reply(200, { success: true, data: { status: 'completed' } })
+      : reply(401, { success: false, code: 'TOKEN_EXPIRED', message: 'Expired' });
+  }) as any;
+  await expect(api.getPDFExtractionStatus('file-1')).resolves.toMatchObject({ success: true, data: { status: 'completed' } });
+  expect((global.fetch as jest.Mock).mock.calls.filter(([url]) => String(url).includes('/auth/refresh-token'))).toHaveLength(1);
+});
