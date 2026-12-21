@@ -65,3 +65,36 @@ test('uses the selected previous document for a later summary request', async ()
   expect(prompt).toContain('summary B');
   expect(prompt).not.toContain('Old source');
 });
+
+test('a document-only summary does not call internet sources', async () => {
+  for await (const _ of chatService.chatMedicalLiveStream('Summarize the attached document.', [], undefined, undefined, [], 'en', undefined, {
+    currentAttachmentContent: 'The document describes asthma.', includeInternetSources: false,
+  })) { /* consume */ }
+  expect(aiService.searchWebWithin).not.toHaveBeenCalled();
+  expect(europePmc.search).not.toHaveBeenCalled();
+  expect(chatImages.find).not.toHaveBeenCalled();
+});
+
+test('a specific question uses relevant document passages and conversation without batch summarizing', async () => {
+  const history = [{ role: 'user' as const, content: 'How is asthma treated?' }, { role: 'assistant' as const, content: 'Treatment includes inhalers.' }];
+  const text = 'unrelated '.repeat(900) + 'Asthma inhaler dosage: use twice daily.' + ' other '.repeat(400);
+  for await (const _ of chatService.chatMedicalLiveStream('What does it say about inhaler dosage?', history, undefined, undefined, [], 'en', undefined, {
+    currentAttachmentContent: text, currentAttachmentTitle: 'guide.pdf',
+  })) { /* consume */ }
+  const [messages, prompt] = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0];
+  expect(prompt).toContain('Asthma inhaler dosage');
+  expect(prompt).toContain('Do not generate an unsolicited full summary');
+  expect(messages).toEqual([...history, { role: 'user', content: 'What does it say about inhaler dosage?' }]);
+  expect(aiService.chat).not.toHaveBeenCalled();
+});
+
+test('a document in an ongoing conversation uses the earlier question for passage selection', async () => {
+  const history = [{ role: 'user' as const, content: 'Discuss insulin safety.' }];
+  const text = 'unrelated '.repeat(900) + 'Insulin safety requires careful monitoring.' + ' other '.repeat(400);
+  for await (const _ of chatService.chatMedicalLiveStream('Use the attached document in the context of our conversation.', history, undefined, undefined, [], 'en', undefined, {
+    currentAttachmentContent: text, includeInternetSources: false,
+  })) { /* consume */ }
+  const prompt = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1];
+  expect(prompt).toContain('Insulin safety requires careful monitoring');
+  expect(aiService.chat).not.toHaveBeenCalled();
+});

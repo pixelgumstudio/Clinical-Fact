@@ -88,6 +88,22 @@ const WHOLE_DOCUMENT_MAX_CHARS = 100000;
 // When retrieval fails and we fall back to the stored text, send a smaller slice.
 const FALLBACK_DOCUMENT_MAX_CHARS = 40000;
 
+/** Pick relevant passages without waiting for a newly attached document to be indexed. */
+export function selectDocumentExcerpts(text: string, query: string, maxChars = 7000): string {
+  if (text.length <= maxChars) return text;
+  const ignored = new Set(['attached', 'document', 'conversation', 'context', 'about', 'using', 'with', 'what', 'from', 'this', 'that', 'have', 'your', 'does', 'please']);
+  const terms = [...new Set((query.toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []).filter(word => !ignored.has(word)))];
+  const chunks: { index: number; text: string; score: number }[] = [];
+  for (let i = 0; i < text.length; i += 1400) {
+    const part = text.slice(i, i + 1400);
+    const lower = part.toLocaleLowerCase();
+    chunks.push({ index: i, text: part, score: terms.reduce((score, word) => score + (lower.includes(word) ? 1 : 0), 0) });
+  }
+  return chunks.sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, Math.max(1, Math.floor(maxChars / 1400)))
+    .sort((a, b) => a.index - b.index).map(chunk => chunk.text).join('\n…\n');
+}
+
 class ChatService {
   /**
    * Embed document for RAG chat
@@ -360,6 +376,7 @@ ${context}${languageInstruction}`;
       currentAttachmentTitle?: string;
       documentForSummaryContent?: string;
       documentForSummaryTitle?: string;
+      includeInternetSources?: boolean;
     } = {}
   ): AsyncGenerator<ChatStreamEvent, void, unknown> {
     console.log(`🩺 Streaming live medical chat for query: "${userQuery}"...`);
@@ -376,10 +393,12 @@ ${context}${languageInstruction}`;
     // Search with the document title rather than sending its raw contents to public search providers.
     const searchQuery = summaryRequest && options.currentAttachmentTitle
       ? options.currentAttachmentTitle.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120) : userQuery;
-    const webPromise = aiService.searchWebWithin(searchQuery, SOURCES_BUDGET_MS);
-    // Start summarizing all sections while external sources and indexed passages are fetched.
-    const summaryDocument = options.currentAttachmentContent || options.documentForSummaryContent
-      || (WHOLE_DOCUMENT_INTENT.test(userQuery) ? options.sourceContent : undefined);
+    const includeInternetSources = options.includeInternetSources !== false;
+    const webPromise = includeInternetSources ? aiService.searchWebWithin(searchQuery, SOURCES_BUDGET_MS) : Promise.resolve([]);
+    // A full summary is needed only when requested; specific questions can use relevant passages.
+    const summaryDocument = WHOLE_DOCUMENT_INTENT.test(userQuery)
+      ? (options.currentAttachmentContent || options.documentForSummaryContent || options.sourceContent)
+      : undefined;
     const documentSummaryPromise = summaryDocument?.trim()
       ? summarizeDocumentInBatches(summaryDocument, language, signal)
       : Promise.resolve(undefined);
@@ -402,15 +421,15 @@ ${context}${languageInstruction}`;
     // afterwards in a second `metadata` event (the app overwrites the message's images from
     // each one). find() never rejects and has its own time limit; it is a no-op unless
     // CHAT_IMAGES_ENABLED=true.
-    const imagesPromise = chatImagesService.find(userQuery, excludeImageUrls);
+    const imagesPromise = includeInternetSources ? chatImagesService.find(userQuery, excludeImageUrls) : Promise.resolve([]);
 
     const [europePmcSettled, semanticScholarSettled, pubmedSettled, attachedSettled, drugLabelsSettled, documentSummarySettled] = await Promise.allSettled([
-      withinBudget(europePmcService.search(searchQuery, 5, filters), []),
-      withinBudget(includeSemanticScholar ? semanticScholarService.search(searchQuery, 5) : Promise.resolve([]), []),
-      withinBudget(includePubMed ? pubmedService.search(searchQuery, 5) : Promise.resolve([]), []),
+      withinBudget(includeInternetSources ? europePmcService.search(searchQuery, 5, filters) : Promise.resolve([]), []),
+      withinBudget(includeInternetSources && includeSemanticScholar ? semanticScholarService.search(searchQuery, 5) : Promise.resolve([]), []),
+      withinBudget(includeInternetSources && includePubMed ? pubmedService.search(searchQuery, 5) : Promise.resolve([]), []),
       // The user's own material is the point of attaching it, so it gets a much longer allowance.
       withinBudget(attachedChunksPromise, [], ATTACHED_BUDGET_MS),
-      withinBudget(includeOpenFda ? openFdaService.search(searchQuery, 3) : Promise.resolve([]), []),
+      withinBudget(includeInternetSources && includeOpenFda ? openFdaService.search(searchQuery, 3) : Promise.resolve([]), []),
       documentSummaryPromise,
     ]);
     if (documentSummarySettled.status === 'rejected') throw documentSummarySettled.reason;
@@ -460,6 +479,14 @@ ${context}${languageInstruction}`;
       citations.push({ index: citationIndex, type: 'attached', title });
       const isBatchSummary = summaryDocument.trim().length > 7000;
       contextBlocks.push(`[${citationIndex}] ${title} (${isBatchSummary ? 'summaries covering every section of the uploaded document' : 'document just uploaded'})\n${documentSummarySettled.value}`);
+    } else if (options.currentAttachmentContent?.trim()) {
+      citationIndex++;
+      const title = options.currentAttachmentTitle || 'Attached document';
+      const latestQuestion = [...history].reverse().find(item => item.role === 'user')?.content || '';
+      const query = /^Use the attached document in the context of our conversation\.?$/i.test(userQuery)
+        ? latestQuestion : userQuery;
+      citations.push({ index: citationIndex, type: 'attached', title });
+      contextBlocks.push(`[${citationIndex}] ${title} (relevant excerpts from the uploaded document)\n${selectDocumentExcerpts(options.currentAttachmentContent, query)}`);
     } else if (options.sourceContent?.trim() && attachedChunks.length === 0) {
       citationIndex++;
       citations.push({ index: citationIndex, type: 'attached', title: 'Attached document' });
@@ -523,7 +550,7 @@ ${context}${languageInstruction}`;
       context = `${context.slice(0, MAX_CONTEXT_CHARS)}…`;
     }
 
-    const systemInstruction = `${summaryDocument ? 'First summarize the uploaded document using only its provided text or section summaries, including key points from across all sections. Do not invent details. Then answer any specific question the user asked, clearly distinguishing external information from the document.\n\n' : ''}You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
+    const systemInstruction = `${summaryDocument ? 'Summarize the uploaded document using only its provided text or section summaries, including key points from across all sections. Do not invent details. Then answer any specific question the user asked.\n\n' : options.currentAttachmentContent ? 'Answer the user’s question using the uploaded document and the preceding conversation. If the excerpts do not answer it, say so. Do not generate an unsolicited full summary.\n\n' : ''}${includeInternetSources ? '' : 'Use only the provided document and conversation; do not add outside information.\n\n'}You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
 
 HOW DEEP TO GO — match the question:
 - A simple fact, definition, normal value or yes/no question: answer directly in a few sentences.
@@ -531,11 +558,9 @@ HOW DEEP TO GO — match the question:
 - Be thorough on substance, never on filler: no restating the question, no generic disclaimers, no padding, nothing the student didn't need.
 - Put exact figures in the answer when they exist (doses, ranges, thresholds, timings) and name the guideline or drug class they come from. If something is uncertain or varies by guideline or region, say so rather than guess.
 
-The sources below are supplementary, not a cap on what you're allowed to say:
-- Where a source directly supports a specific claim you make, cite it inline with the matching bracketed number (e.g. [1], [2]).
-- Fill in standard, well-established medical knowledge (causes, mechanisms, symptoms, standard treatment) even when none of the sources happen to spell it out — that's expected and normal, not "prior knowledge" you need permission for.
-- Never invent a citation: only attach a [n] to a sentence if that specific source actually supports it. Uncited sentences are completely fine.
-- Only say the sources are insufficient if the question is itself obscure/unsettled enough that even general medical knowledge can't answer it responsibly — never say that for standard textbook topics just because the retrieved abstracts happen to be narrow research papers.
+${includeInternetSources ? `The sources below are supplementary, not a cap on what you're allowed to say:
+- Where a source directly supports a claim, cite it inline with the matching bracketed number.
+- Fill in standard medical knowledge when needed, and never invent a citation.` : `Use only the provided document and conversation. Do not add facts absent from them. Say when the provided material is insufficient.`}
 
 FORMAT YOUR ANSWER AS HTML:
 - Use <p>, <b>, <h3>, <ul><li>, <ol><li>, <strong>
@@ -556,7 +581,7 @@ PATIENT-SPECIFIC QUESTIONS:
 
 Some sources below are pulled from medical literature, others are official FDA drug labels (marked "FDA drug label" — authoritative for dosing, indications, warnings, and interactions), and others (marked "from your attached material") are from a note or document the user attached to this conversation. Treat all as valid, citeable context, and prioritize attached material since the user chose to bring it into this specific conversation.
 
-You also have live web search results (restricted to authoritative medical domains like NIH, CDC, WHO, FDA, and MedlinePlus) — use them to verify current guidance or fill gaps the sources below don't cover. Do not use bracketed citation numbers for anything found via web search; the numbered [n] citations above are reserved for the sources list below. Web-grounded information is shown to the user separately, so just write it naturally into the answer.
+${includeInternetSources ? 'You also have live web search results from authoritative medical domains. Use them to verify guidance or fill gaps. Do not use bracketed citation numbers for web search results.' : 'Do not use web search or add claims absent from the provided document.'}
 
 Sources:
 ${context || 'No sources found — answer from your own medical knowledge.'}\n\n${buildLanguageInstruction(language, 'your entire response')}`;

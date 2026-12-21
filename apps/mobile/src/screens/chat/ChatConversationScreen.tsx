@@ -245,7 +245,6 @@ export const ChatConversationScreen = () => {
   // synchronously at the very top of handleSendMessage, before any await, so only the first
   // tap gets through.
   const isSendingRef = useRef(false);
-  const autoSubmittedDocuments = useRef(new Set<string>());
   const [processingDocument, setProcessingDocument] = useState(false);
   // Memoized so typing in the composer (which re-renders this whole screen on every keystroke)
   // doesn't hand the FlatList a brand-new array reference each time — a new `data` reference
@@ -350,6 +349,7 @@ export const ChatConversationScreen = () => {
               timestamp: new Date(msg.timestamp),
               attachedImageUri: msg.attachmentFileId && msg.attachmentMimeType?.startsWith('image/') ? await api.getFileContentUrl(msg.attachmentFileId) : undefined,
               attachedDocument: !!msg.attachmentFileId && !!msg.attachmentMimeType && !msg.attachmentMimeType.startsWith('image/'),
+              attachmentFileId: msg.attachmentFileId,
               sources: msg.sources,
               images: msg.images,
               groundingSources: msg.groundingSources,
@@ -654,6 +654,7 @@ export const ChatConversationScreen = () => {
       filters?: MedicalChatFilters;
       excludeImageUrls?: string[];
       attachmentFileId?: string;
+      documentOnly?: boolean;
       /** Reuse an existing (failed) assistant message's id instead of pushing a new placeholder
        *  — used by handleRetryMessage so a retry updates the same bubble in place. */
       reuseMessageId?: string;
@@ -702,6 +703,7 @@ export const ChatConversationScreen = () => {
           filters: options.filters,
           excludeImageUrls: options.excludeImageUrls,
           attachmentFileId: options.attachmentFileId,
+          documentOnly: options.documentOnly,
         },
         {
           onMetadata: (metadata: ChatStreamMetadataPayload) => {
@@ -817,8 +819,6 @@ export const ChatConversationScreen = () => {
     // bubble shows the thumbnail the caption was written alongside, and the create/attach calls
     // further down still have the fileId to work with.
     const stagedAttachment = pendingAttachment;
-    // This upload explicitly requests internet references; leave the visible switch on for later questions.
-    if (stagedAttachment?.kind === 'document') useMedicalSearchStore.getState().setLiveSearchEnabled(true);
     const attachmentUriForBubble = stagedAttachment?.kind === 'image' ? stagedAttachment.uri : undefined;
     const attachmentFileIdForMessage = stagedAttachment?.fileId;
 
@@ -826,7 +826,10 @@ export const ChatConversationScreen = () => {
     // immediately, exactly like a normal chat send — session creation/embedding all happen in
     // the background below instead of blocking the bubble from appearing or popping a "please
     // wait" alert that made it look like the tap hadn't registered.
-    const msgContent = message.trim() || 'Summarize the attached document and find relevant sources.';
+    const hasQuestion = !!message.trim();
+    const msgContent = message.trim() || (messages.length > 0
+      ? 'Use the attached document in the context of our conversation.'
+      : 'Summarize the attached document.');
     const tempId = `temp-${Date.now()}`;
     const userMessage: Message = {
       id: tempId,
@@ -835,6 +838,7 @@ export const ChatConversationScreen = () => {
       timestamp: new Date(),
       attachedImageUri: attachmentUriForBubble,
       attachedDocument: stagedAttachment?.kind === 'document',
+      attachmentFileId: attachmentFileIdForMessage,
     };
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setMessages((prev) => [...prev, userMessage]);
@@ -926,6 +930,7 @@ export const ChatConversationScreen = () => {
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(),
         attachmentFileId: attachmentFileIdForMessage,
+        documentOnly: !!stagedAttachment && !hasQuestion,
         isMedicalQuery: activeIsMedical,
       });
     } catch (error: any) {
@@ -952,14 +957,6 @@ export const ChatConversationScreen = () => {
       isSendingRef.current = false;
     }
   };
-
-  // Starting document processing should not require a separate Send tap.
-  useEffect(() => {
-    const id = pendingAttachment?.kind === 'document' && !pendingAttachment.isUploading ? pendingAttachment.fileId : undefined;
-    if (!id || isSendingMessage || autoSubmittedDocuments.current.has(id)) return;
-    autoSubmittedDocuments.current.add(id);
-    void withAccess(handleSendMessage);
-  }, [pendingAttachment, isSendingMessage]);
 
   const handleSuggestedQuestion = (question: string) => {
     setMessage(question);
@@ -1076,8 +1073,10 @@ export const ChatConversationScreen = () => {
     setIsSendingMessage(true);
 
     try {
-      const useLiveSearch = isMedical || liveSearchEnabled;
+      const useLiveSearch = isMedical || liveSearchEnabled || !!userMessage.attachmentFileId;
       await streamChatResponse(sessionId, userMessage.content, useLiveSearch, {
+        attachmentFileId: userMessage.attachmentFileId,
+        documentOnly: !!userMessage.attachmentFileId && ['Summarize the attached document.', 'Use the attached document in the context of our conversation.'].includes(userMessage.content),
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(priorMessages),
         isMedicalQuery: isMedical,
@@ -1123,8 +1122,10 @@ export const ChatConversationScreen = () => {
     setIsSendingMessage(true);
 
     try {
-      const useLiveSearch = isMedical || liveSearchEnabled;
+      const useLiveSearch = isMedical || liveSearchEnabled || !!userMessage.attachmentFileId;
       await streamChatResponse(sessionId, userMessage.content, useLiveSearch, {
+        attachmentFileId: userMessage.attachmentFileId,
+        documentOnly: !!userMessage.attachmentFileId && ['Summarize the attached document.', 'Use the attached document in the context of our conversation.'].includes(userMessage.content),
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(messages.slice(0, failedMessageIndex)),
         reuseMessageId: failedMessage.id,
@@ -1150,7 +1151,6 @@ export const ChatConversationScreen = () => {
     <ChatMessageBubble
       item={item}
       showFollowUps={index === invertedMessages.length - 1}
-      showDocumentTabs={item.role === 'assistant' && !!invertedMessages[index - 1]?.attachedDocument}
       index={index}
       isSendingMessage={isSendingMessage}
       onPreviewImage={setPreviewImage}
@@ -1258,7 +1258,7 @@ export const ChatConversationScreen = () => {
           ListFooterComponent={
             <>
               {sessionId && <ChatGeneratedContentSection chatSessionId={sessionId} />}
-              {showTypingIndicator && (processingDocument ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700], margin: spacing[2] }}>{t('chat.chatConversation.readingDocument', { defaultValue: 'Reading your document and finding sources…' })}</Text> : <TypingIndicator />)}
+              {showTypingIndicator && (processingDocument ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700], margin: spacing[2] }}>{t('chat.chatConversation.readingDocument', { defaultValue: 'Reading your document…' })}</Text> : <TypingIndicator />)}
             </>
           }
         />

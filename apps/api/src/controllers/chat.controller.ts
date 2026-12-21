@@ -485,7 +485,7 @@ class ChatController {
       }
       const userId = req.user._id;
       const { sessionId } = req.params;
-      const { deepResearch = false, mode, filters, excludeImageUrls, attachmentFileId } = req.body;
+      const { deepResearch = false, mode, filters, excludeImageUrls, attachmentFileId, documentOnly } = req.body;
       let message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
 
       if (!message && !attachmentFileId) {
@@ -658,7 +658,7 @@ class ChatController {
               Array.isArray(excludeImageUrls) ? excludeImageUrls : [],
               language,
               abortController.signal,
-              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, ...summaryOptions }
+              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, includeInternetSources: documentOnly !== true, ...summaryOptions }
             )
           : chatService.chatStream(
               sessionId,
