@@ -19,6 +19,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../../navigation/MainStackNavigator";
 import Constants from "expo-constants";
+import * as Updates from "expo-updates";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon, IconName, theme, colors, spacing, typography } from "@clinicalfact/design-system";
 import { useAuthStore } from "../../store/authStore";
@@ -273,6 +274,17 @@ export const ProfileScreen = () => {
               value={Constants.expoConfig?.version ?? '—'}
               onPress={() => {}}
             />
+            <View style={styles.updateDetails}>
+              <Text style={styles.updateLabel}>{t('profile.updateId', { defaultValue: 'OTA update ID' })}</Text>
+              <Text selectable style={styles.updateValue} accessibilityLabel={t('profile.updateId', { defaultValue: 'OTA update ID' })}>
+                {Updates.isEmbeddedLaunch
+                  ? t('profile.embeddedUpdate', { defaultValue: 'Built-in version (no OTA update)' })
+                  : (Updates.updateId ?? t('profile.updateUnavailable', { defaultValue: 'Unavailable' }))}
+              </Text>
+              <Text style={styles.updateMeta}>
+                {t('profile.updateChannel', { defaultValue: 'Channel' })}: {Updates.channel ?? '—'} · {t('profile.updateRuntime', { defaultValue: 'Runtime' })}: {Updates.runtimeVersion ?? '—'}
+              </Text>
+            </View>
             <MenuItem
               icon="link"
               label={t('main.profile.referralCode')}
@@ -608,6 +620,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.grey[100],
     paddingVertical: 2,
+  },
+  updateDetails: {
+    paddingHorizontal: theme.spacing[4],
+    paddingVertical: theme.spacing[3],
+    gap: theme.spacing[1],
+  },
+  updateLabel: {
+    ...theme.typography.textStyles.subtitle1,
+    color: theme.colors.grey[900],
+  },
+  updateValue: {
+    ...theme.typography.textStyles.p1,
+    color: theme.colors.grey[700],
+  },
+  updateMeta: {
+    ...theme.typography.textStyles.p1,
+    color: theme.colors.grey[600],
   },
   menuItem: {
     flexDirection: "row",

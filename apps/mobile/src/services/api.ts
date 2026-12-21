@@ -576,7 +576,7 @@ class ApiClient {
   }
 
   async getPDFExtractionStatus(fileId: string): Promise<ApiResponse<{ status: 'processing' | 'completed' | 'failed'; error?: string }>> {
-    return this.request(`/upload/pdf/${encodeURIComponent(fileId)}/status`);
+    return this.request(`/upload/pdf/${encodeURIComponent(fileId)}/status`, {}, true);
   }
 
   async waitForPDFExtraction(fileId: string): Promise<void> {
