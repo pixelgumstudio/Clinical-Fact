@@ -575,14 +575,15 @@ class ApiClient {
     return this.request('/upload/pdf-extract', { method: 'POST', body: formData }, true, 120000);
   }
 
-  async getPDFExtractionStatus(fileId: string): Promise<ApiResponse<{ status: 'processing' | 'completed' | 'failed'; error?: string }>> {
+  async getPDFExtractionStatus(fileId: string): Promise<ApiResponse<{ status: 'processing' | 'completed' | 'failed'; error?: string; ocrPagesCompleted?: number; ocrPagesTotal?: number }>> {
     return this.request(`/upload/pdf/${encodeURIComponent(fileId)}/status`, {}, true);
   }
 
-  async waitForPDFExtraction(fileId: string): Promise<void> {
+  async waitForPDFExtraction(fileId: string, onProgress?: (completed: number, total: number) => void): Promise<void> {
     for (let attempt = 0; attempt < 900; attempt++) {
       const result = await this.getPDFExtractionStatus(fileId);
       if (!result.success || !result.data) throw new Error(result.message || 'Could not check document processing.');
+      if (result.data.ocrPagesTotal && typeof result.data.ocrPagesCompleted === 'number') onProgress?.(result.data.ocrPagesCompleted, result.data.ocrPagesTotal);
       if (result.data.status === 'completed') return;
       if (result.data.status === 'failed') throw new Error(result.data.error || 'Could not extract text from this document.');
       await new Promise(resolve => setTimeout(resolve, 2000));

@@ -37,3 +37,16 @@ it('sends the stored token when polling PDF extraction status', async () => {
     headers: expect.objectContaining({ Authorization: 'Bearer saved-token' }),
   }));
 });
+
+it('reports OCR page progress while waiting for extraction', async () => {
+  jest.useFakeTimers();
+  jest.spyOn(api, 'getPDFExtractionStatus')
+    .mockResolvedValueOnce({ success: true, message: '', data: { status: 'processing', ocrPagesCompleted: 3, ocrPagesTotal: 8 } })
+    .mockResolvedValueOnce({ success: true, message: '', data: { status: 'completed' } });
+  const onProgress = jest.fn();
+  const result = api.waitForPDFExtraction('file-1', onProgress);
+  await jest.advanceTimersByTimeAsync(2000);
+  await expect(result).resolves.toBeUndefined();
+  expect(onProgress).toHaveBeenCalledWith(3, 8);
+  jest.useRealTimers();
+});

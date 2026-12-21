@@ -58,6 +58,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
             </TouchableOpacity>
           )}
           <View style={styles.userMessage}>
+            {!!item.attachmentName && <Text style={styles.attachmentName} numberOfLines={2}>📄 {item.attachmentName}</Text>}
             <Text style={styles.userMessageText}>{item.content}</Text>
           </View>
         </PostHogMaskView>
@@ -146,7 +147,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
             </View>
           )}
 
-          {!isFailed && (
+          {!isFailed && item.status !== 'loading' && !!item.content && (
             <View style={styles.messageActions}>
               <TouchableOpacity
                 style={styles.actionButton}
@@ -199,6 +200,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing[3], // 12
     paddingVertical: theme.spacing[3], // 12
     maxWidth: '80%',
+  },
+  attachmentName: {
+    ...theme.typography.textStyles.subtitle2,
+    color: theme.colors.yale[700],
+    marginBottom: theme.spacing[2],
   },
   userMessageText: {
     ...theme.typography.textStyles.p2,

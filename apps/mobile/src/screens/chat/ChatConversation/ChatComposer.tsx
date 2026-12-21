@@ -20,6 +20,8 @@ interface ChatComposerProps {
   onChangeMessage: (text: string) => void;
   sessionId: string | null;
   embeddingStatus: string;
+  canChatDuringIndexing: boolean;
+  documentProgress: { completed: number; total: number } | null;
   type: ChatSourceType;
   isSendingMessage: boolean;
   isInputFocused: boolean;
@@ -54,6 +56,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onChangeMessage,
   sessionId,
   embeddingStatus,
+  canChatDuringIndexing,
+  documentProgress,
   type,
   isSendingMessage,
   isInputFocused,
@@ -79,10 +83,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   // An attachment's embedding can end in 'completed' or 'failed' — either way the chat should
   // stay usable (a failed embed still leaves the retry card up; it shouldn't also lock the user
   // out of sending a plain-text message). Only 'pending'/'processing' actually block sending.
-  const embeddingBlocking = !!sessionId && embeddingStatus !== 'completed' && embeddingStatus !== 'failed';
+  const embeddingBlocking = !!sessionId && !canChatDuringIndexing && embeddingStatus !== 'completed' && embeddingStatus !== 'failed';
   const sendDisabled =
     !isSendingMessage &&
-    ((!message.trim() && !pendingAttachment?.fileId) || embeddingBlocking || pendingAttachment?.isUploading);
+    ((!message.trim() && !pendingAttachment) || (embeddingBlocking && !pendingAttachment?.fileId && pendingAttachment?.kind !== 'document') || (pendingAttachment?.isUploading && pendingAttachment.kind !== 'document'));
 
   return (
     <View style={[styles.inputContainer, { paddingBottom: Math.max(insetsBottom, spacing[2]) }]}>
@@ -120,29 +124,36 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               </TouchableOpacity>
             </View>
           )}
-          {pendingAttachment?.isUploading && <Text accessibilityLiveRegion="polite" style={styles.characterCount}>{pendingAttachment.kind === 'document' ? t('chat.chatComposer.uploadingDocument', { defaultValue: 'Uploading and extracting your document…' }) : t('chat.chatComposer.uploadingImage', { defaultValue: 'Uploading your image…' })}</Text>}
+          {pendingAttachment?.kind === 'document' && <Text numberOfLines={1} style={styles.attachmentFileName}>{pendingAttachment.fileName}</Text>}
+          {pendingAttachment?.isUploading && <Text accessibilityLiveRegion="polite" style={styles.characterCount}>{pendingAttachment.kind === 'document' ? (documentProgress ? t('chat.chatComposer.readingPages', { defaultValue: 'Reading pages {{completed}} of {{total}}…', ...documentProgress }) : t('chat.chatComposer.uploadingDocument', { defaultValue: 'Preparing your document…' })) : t('chat.chatComposer.uploadingImage', { defaultValue: 'Uploading your image…' })}</Text>}
           <TextInput
             style={styles.textInput}
-            placeholder={getPlaceholder(sessionId, embeddingStatus, type)}
+            placeholder={getPlaceholder(sessionId, canChatDuringIndexing ? 'completed' : embeddingStatus, type)}
             placeholderTextColor={theme.colors.grey[300]}
             value={message}
             onChangeText={onChangeMessage}
             multiline
             maxLength={1000}
-            editable={!embeddingBlocking && !isSendingMessage}
+            editable={(!embeddingBlocking || !!pendingAttachment) && !isSendingMessage}
             onFocus={onFocus}
             onBlur={onBlur}
           />
           <View style={styles.inputActionsRow}>
             <TouchableOpacity
               ref={plusTargetRef}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.chatComposer.attachFile', { defaultValue: 'Attach file' })}
               style={styles.attachButton}
               onPress={onOpenAttachMenu}
+              disabled={isSendingMessage}
               activeOpacity={0.7}
             >
               <Icon name="add" size={20} color={theme.colors.grey[900]} />
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={isSendingMessage ? t('chat.chatComposer.stopGenerating', { defaultValue: 'Stop generating' }) : t('chat.chatComposer.send', { defaultValue: 'Send' })}
+              accessibilityState={{ disabled: !!sendDisabled }}
               style={[
                 styles.sendButton,
                 isSendingMessage && styles.sendButtonStreaming,
@@ -232,6 +243,10 @@ const styles = StyleSheet.create({
     padding: theme.spacing[4], // 16
     gap: theme.spacing[4], // 16
   },
+  attachmentFileName: {
+    ...theme.typography.textStyles.p2,
+    color: theme.colors.grey[700],
+  },
   pendingAttachmentThumb: {
     width: 80,
     height: 80,
@@ -255,7 +270,7 @@ const styles = StyleSheet.create({
   pendingAttachmentUploadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     borderRadius: theme.borderRadius.lg,
-    backgroundColor: 'rgba(28, 28, 28, 0.4)',
+    backgroundColor: 'rgba(28, 28, 28, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },

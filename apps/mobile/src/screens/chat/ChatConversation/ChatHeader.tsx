@@ -103,7 +103,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           {embeddingStatus === 'processing' && (
             <View style={styles.headerStatusBadge}>
               <ActivityIndicator size="small" color={colors.vivid.warning[500]} style={{ marginEnd: 4 }} />
-              <Text style={[styles.headerSubtitle, { color: colors.vivid.warning[500] }]}>{t('chat.chatHeader.processing', { embeddingProgress })}</Text>
+              <Text style={[styles.headerSubtitle, { color: colors.vivid.warning[500] }]}>{embeddingProgress > 0 ? t('chat.chatHeader.processing', { embeddingProgress }) : t('chat.chatHeader.indexingInBackground', { defaultValue: 'Preparing follow-up search…' })}</Text>
             </View>
           )}
         </TouchableOpacity>

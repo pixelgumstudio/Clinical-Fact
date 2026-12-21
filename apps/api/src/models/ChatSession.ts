@@ -9,6 +9,7 @@ interface IChatMessage {
    *  getChatSession) rather than stored, since MinIO presigned URLs expire. */
   attachmentFileId?: mongoose.Types.ObjectId;
   attachmentMimeType?: string;
+  attachmentFileName?: string;
   /** Assistant messages only — the citations/images/grounding sources and follow-up chips
    *  that came with this specific reply (see chat.controller.ts sendMessage). Shapes vary by
    *  chat mode (MedicalCitation[] for medical_live vs the plain {text,score,...} shape for
@@ -82,6 +83,9 @@ const ChatMessageSchema = new Schema<IChatMessage>(
       ref: 'File',
     },
     attachmentMimeType: {
+      type: String,
+    },
+    attachmentFileName: {
       type: String,
     },
     sources: {

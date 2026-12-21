@@ -517,7 +517,12 @@ class UploadController {
           const ocr = includeOcr
             ? import('../services/pdfOcrBatches.service').then(({ extractPdfOcrBatches }) =>
                 extractPdfOcrBatches(file.buffer, {
-                  onProgress: (done, total) => console.log(`📊 PDF OCR: ${done}/${total} pages`),
+                  onProgress: (done, total) => {
+                    void File.updateOne({ _id: fileDoc._id, uploadStatus: 'processing' }, {
+                      $max: { 'metadata.ocrPagesCompleted': done },
+                      $set: { 'metadata.ocrPagesTotal': total },
+                    }).exec().catch(error => console.warn('Could not save PDF progress:', error.message));
+                  },
                 }))
             : Promise.resolve(undefined);
           const [extractionResult, ocrResult] = await Promise.all([nativeText, ocr]);
@@ -597,6 +602,8 @@ class UploadController {
         isScanned: fileDoc.metadata?.isScanned,
         extractedTextPreview: fileDoc.metadata?.ocrText ? fileDoc.metadata.ocrText.substring(0, 200) + '...' : null,
         pageCount: fileDoc.metadata?.pages,
+        ocrPagesCompleted: fileDoc.metadata?.ocrPagesCompleted,
+        ocrPagesTotal: fileDoc.metadata?.ocrPagesTotal,
         error: fileDoc.metadata?.extractionError,
       }, 'PDF status retrieved'));
 

@@ -588,7 +588,7 @@ class ChatController {
         role: 'user',
         content: message,
         timestamp: new Date(),
-        ...(attachmentFile ? { attachmentFileId: attachmentFile._id, attachmentMimeType: attachmentFile.mimeType } : {}),
+        ...(attachmentFile ? { attachmentFileId: attachmentFile._id, attachmentMimeType: attachmentFile.mimeType, attachmentFileName: attachmentFile.originalName } : {}),
       });
       await chatSession.save();
 

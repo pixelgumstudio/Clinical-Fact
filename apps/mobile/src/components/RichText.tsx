@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { theme } from '@clinicalfact/design-system';
 import { renderAnswerText } from '../utils/htmlText';
+import { markdownToRichHtml } from '../utils/markdownRichText';
 
 // ─── Inline parser ────────────────────────────────────────────────────────────
 
@@ -51,7 +52,7 @@ function parseBlocks(raw: string): Block[] {
   const blocks: Block[] = [];
 
   // Flatten br pairs to paragraph breaks, single br to newline
-  let html = raw
+  let html = markdownToRichHtml(raw)
     .replace(/<br\s*\/?>\s*<br\s*\/?>/gi, '</p><p>')
     .replace(/<br\s*\/?>/gi, '\n');
 
@@ -67,7 +68,7 @@ function parseBlocks(raw: string): Block[] {
 
   while ((match = pattern.exec(html)) !== null) {
     // Loose text before this block
-    const before = html.slice(lastIndex, match.index).replace(/<[^>]+>/g, '').trim();
+    const before = html.slice(lastIndex, match.index).trim();
     if (before) blocks.push({ kind: 'paragraph', html: before });
 
     const token = match[1];
@@ -95,7 +96,7 @@ function parseBlocks(raw: string): Block[] {
   }
 
   // Trailing loose text
-  const tail = html.slice(lastIndex).replace(/<[^>]+>/g, '').trim();
+  const tail = html.slice(lastIndex).trim();
   if (tail) blocks.push({ kind: 'paragraph', html: tail });
 
   return blocks;

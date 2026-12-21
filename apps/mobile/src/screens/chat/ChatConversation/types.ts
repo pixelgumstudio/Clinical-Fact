@@ -20,6 +20,7 @@ export interface Message {
   attachedImageUri?: string;
   attachedDocument?: boolean;
   attachmentFileId?: string;
+  attachmentName?: string;
 }
 
 /** An image or document picked via the "+" sheet, uploaded in the background, and shown as a

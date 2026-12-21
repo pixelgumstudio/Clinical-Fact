@@ -490,7 +490,7 @@ ${context}${languageInstruction}`;
     } else if (options.sourceContent?.trim() && attachedChunks.length === 0) {
       citationIndex++;
       citations.push({ index: citationIndex, type: 'attached', title: 'Attached document' });
-      contextBlocks.push(`[${citationIndex}] Attached document (from your attached material)\n${this.truncateText(options.sourceContent, 12000)}`);
+      contextBlocks.push(`[${citationIndex}] Attached document (from your attached material)\n${selectDocumentExcerpts(options.sourceContent, userQuery, 7000)}`);
     }
     for (const chunk of attachedChunks) {
       citationIndex++;
