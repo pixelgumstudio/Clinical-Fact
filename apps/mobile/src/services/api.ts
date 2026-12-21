@@ -1130,6 +1130,7 @@ class ApiClient {
       filters?: MedicalChatFilters;
       excludeImageUrls?: string[];
       attachmentFileId?: string;
+      documentOnly?: boolean;
     },
     callbacks: {
       onMetadata: (metadata: ChatStreamMetadataPayload) => void;
@@ -1164,6 +1165,7 @@ class ApiClient {
           filters: options.filters,
           excludeImageUrls: options.excludeImageUrls,
           attachmentFileId: options.attachmentFileId,
+          documentOnly: options.documentOnly,
         }),
         pollingInterval: 0,
         timeoutBeforeConnection: 0,

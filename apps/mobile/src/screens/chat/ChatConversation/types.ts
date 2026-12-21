@@ -19,6 +19,7 @@ export interface Message {
    *  (presigned) URL — same field either way, since both render identically. */
   attachedImageUri?: string;
   attachedDocument?: boolean;
+  attachmentFileId?: string;
 }
 
 /** An image or document picked via the "+" sheet, uploaded in the background, and shown as a
