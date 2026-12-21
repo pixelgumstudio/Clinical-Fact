@@ -32,7 +32,7 @@ const IMAGE_OCR_PROMPT =
   'If the image also contains non-text visual content that matters for studying — a diagram, labelled anatomy, chart, graph, ECG/rhythm strip, imaging scan, or clinical photograph — add a section starting with "Visual description:" that factually describes what is shown (structures, labels, axes, values, visible findings). Describe what is visible; do not diagnose or add facts that are not in the image. ' +
   'If there is no text and nothing study-relevant to describe, return an empty response.';
 const PDF_OCR_PROMPT =
-  'Extract ALL text from this PDF document exactly as it appears. Preserve paragraphs, headings, and structure. Do NOT summarize or interpret — return only the raw extracted text.';
+  'Extract ALL text from every page of this PDF, including text inside images, exactly as it appears. Preserve paragraphs, headings, and structure. Do NOT summarize or interpret — return only the raw extracted text. If the entire document contains no readable text, return exactly [NO_TEXT].';
 
 const THINKING_LEVELS: Record<string, ThinkingLevel> = {
   minimal: ThinkingLevel.MINIMAL,
@@ -125,13 +125,18 @@ class AiService {
     label: string,
     contents: Content[] | string,
     config: GenerateContentConfig = {},
-    fast = false
+    fast = false,
+    requireComplete = false
   ): Promise<string> {
     const ai = this.getGemini();
     return this.withGeminiFallback(label, async (model) => {
       const result = await ai.models.generateContent({ model, contents, config: this.geminiConfig(model, config) });
       this.logGeminiUsage(label, model, result.usageMetadata);
       const text = String(result.text || '').trim();
+      const ocrFinishReason = result.candidates?.[0]?.finishReason;
+      if (requireComplete && ocrFinishReason && ocrFinishReason !== 'STOP') {
+        throw new Error(`PDF OCR did not finish (${ocrFinishReason}); try again or use a smaller page batch.`);
+      }
       if (!text) {
         // Empty text usually means a safety block or a token-limit cut-off during thinking.
         // Throwing here (inside the fallback wrapper) retries once on the fallback model.
@@ -166,7 +171,9 @@ class AiService {
       return this.geminiGenerate(
         'extractTextFromPdf',
         [{ role: 'user', parts: [{ text: PDF_OCR_PROMPT }, { inlineData: { mimeType: 'application/pdf', data: pdfBuffer.toString('base64') } }] }],
-        config
+        config,
+        false,
+        true
       );
     }
 
@@ -186,7 +193,9 @@ class AiService {
       return await this.geminiGenerate(
         'extractTextFromPdf',
         [{ role: 'user', parts: [{ text: PDF_OCR_PROMPT }, createPartFromUri(file.uri, 'application/pdf')] }],
-        config
+        config,
+        false,
+        true
       );
     } finally {
       ai.files.delete({ name: uploaded.name as string }).catch(() => {});
@@ -577,7 +586,7 @@ class AiService {
             content: [
               {
                 type: 'input_text',
-                text: 'Extract ALL text from this PDF document exactly as it appears. Preserve paragraphs, headings, and structure. Do NOT summarize or interpret — return only the raw extracted text.',
+                text: PDF_OCR_PROMPT,
               },
               {
                 type: 'input_file',
@@ -590,7 +599,9 @@ class AiService {
         max_output_tokens: 8192,
       });
 
+      if (result.status && result.status !== 'completed') throw new Error(`PDF OCR did not finish (${result.status}); try again or use a smaller page batch.`);
       const text = String(result.output_text || '').trim();
+      if (!text) throw new Error('PDF OCR returned an empty response.');
       console.log(`✅ PDF Vision OCR complete — ${text.length} chars extracted`);
       return text;
     } catch (error: any) {

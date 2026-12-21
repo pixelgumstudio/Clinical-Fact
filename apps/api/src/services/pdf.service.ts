@@ -103,38 +103,7 @@ class PdfService {
       if (!pdfLib) throw new Error('pdf-parse library is missing.');
 
       const data = await this.runParser(pdfBuffer);
-      const pageCount = data.pageCount || 0;
-      const extractedText = data.text ? data.text.trim() : '';
-      const textLength = extractedText.length;
-
-      // Calculate text extractability percentage
-      const textExtractability = Math.min(100, (textLength / (pageCount * 500)) * 100);
-
-      // Classification logic
-      let pdfType: 'pure_text' | 'scanned' | 'hybrid';
-      let recommendOCR = false;
-
-      if (textLength === 0 && pageCount > 0) {
-        // No text extracted = scanned/image-based PDF
-        pdfType = 'scanned';
-        recommendOCR = true;
-        console.log('📸 Detected: SCANNED PDF (image-based) - OCR recommended');
-      } else if (textExtractability >= 80) {
-        // High text content = pure text PDF
-        pdfType = 'pure_text';
-        console.log('📄 Detected: PURE TEXT PDF (text-based)');
-      } else {
-        // Some text, some images = hybrid
-        pdfType = 'hybrid';
-        console.log('🔀 Detected: HYBRID PDF (mixed content)');
-      }
-
-      return {
-        pdfType,
-        textExtractability: Math.round(textExtractability),
-        pageCount,
-        recommendOCR,
-      };
+      return this.classifyExtractedPdf(data);
 
     } catch (error: any) {
       console.error('❌ PDF Type Detection Error:', error);
@@ -146,6 +115,42 @@ class PdfService {
         recommendOCR: true,
       };
     }
+  }
+
+  private classifyExtractedPdf(data: { text: string; pageCount: number }): PdfDetectionResult {
+    const pageCount = data.pageCount || 0;
+    const extractedText = data.text ? data.text.trim() : '';
+    const textLength = extractedText.length;
+
+    // Calculate text extractability percentage
+    const textExtractability = pageCount > 0 ? Math.min(100, (textLength / (pageCount * 500)) * 100) : 0;
+
+    // Classification logic
+    let pdfType: 'pure_text' | 'scanned' | 'hybrid';
+    let recommendOCR = false;
+
+    if (textLength === 0 && pageCount > 0) {
+      // No text extracted = scanned/image-based PDF
+      pdfType = 'scanned';
+      recommendOCR = true;
+      console.log('📸 Detected: SCANNED PDF (image-based) - OCR recommended');
+    } else if (textExtractability >= 80) {
+      // High text content = pure text PDF
+      pdfType = 'pure_text';
+      console.log('📄 Detected: PURE TEXT PDF (text-based)');
+    } else {
+      // Some text, some images = hybrid
+      pdfType = 'hybrid';
+      console.log('🔀 Detected: HYBRID PDF (mixed content)');
+    }
+
+    return {
+      pdfType,
+      textExtractability: Math.round(textExtractability),
+      pageCount,
+      recommendOCR,
+    };
+
   }
 
   /**
@@ -161,12 +166,9 @@ class PdfService {
       // Update progress: Detection started
       onProgress?.(10);
 
-      // First, detect PDF type
-      const detection = await this.detectPdfType(pdfBuffer);
-      onProgress?.(30);
-
-      // Parse the PDF
+      // Extract and classify from the same parse; detection previously parsed every PDF twice.
       const data = await this.runParser(pdfBuffer);
+      const detection = this.classifyExtractedPdf(data);
       onProgress?.(60);
 
       // Validation & Cleaning

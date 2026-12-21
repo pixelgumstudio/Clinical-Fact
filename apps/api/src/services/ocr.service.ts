@@ -68,11 +68,8 @@ class OcrService {
     try {
       console.log(`🔍 Starting OCR for image: ${fileKey}...`);
 
-      // Extract filename from fileKey (remove bucket name if present)
-      const fileName = fileKey.includes('/') ? fileKey.split('/').slice(1).join('/') : fileKey;
-
-      // Download image from storage
-      let imageBuffer = await storageService.downloadFile(fileName);
+      // Storage resolves bucket prefixes and preserves keys that contain folders.
+      let imageBuffer = await storageService.downloadFile(fileKey);
       console.log(`✅ Image downloaded, size: ${imageBuffer.length} bytes`);
 
       // Convert HEIC/HEIF (iPhone photos) to JPEG for Tesseract compatibility
@@ -82,7 +79,7 @@ class OcrService {
           imageBuffer = await convertHeicToJpeg(imageBuffer);
           console.log(`✅ HEIC converted to JPEG, size: ${imageBuffer.length} bytes`);
         } catch (err: any) {
-          console.warn('HEIC conversion failed, attempting OCR on original:', err.message);
+          throw new Error(`Could not convert the HEIC image for OCR: ${err.message}`);
         }
       }
 
@@ -92,9 +89,11 @@ class OcrService {
       // gracefully instead of failing outright.
       try {
         const aiService = (await import('./ai.service')).default;
-        const mimeType = isHeic ? 'image/jpeg' : (fileKey.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
+        const extension = fileKey.toLowerCase().split('.').pop();
+        const mimeType = isHeic ? 'image/jpeg' : extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg';
         const text = await aiService.extractTextFromImage(imageBuffer, mimeType);
 
+        if (!text.trim()) throw new Error('Vision OCR returned no text');
         console.log(`✅ OCR completed via Vision, extracted ${text.length} characters`);
 
         return {

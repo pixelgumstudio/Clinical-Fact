@@ -4,13 +4,13 @@ import { AuthRequest } from '../middleware/auth';
 import ChatSession from '../models/ChatSession';
 import Note from '../models/Note';
 import File from '../models/File';
-import chatService, { ChatStreamMetadata } from '../services/chat.service';
+import chatService, { ChatStreamMetadata, WHOLE_DOCUMENT_INTENT } from '../services/chat.service';
 import pdfService from '../services/pdf.service';
 import ocrService from '../services/ocr.service';
 import { checkQuota, incrementQuota, QuotaExceededError } from '../services/quota.service';
 import notificationService from '../services/notification.service';
 import { isGenericTitle } from '../utils/title';
-import { resolveGenerationLanguage, resolveNoteLanguage } from '../services/generationLanguage.service';
+import { resolveGenerationLanguage } from '../services/generationLanguage.service';
 
 /**
  * Saves how far document indexing has got, so the chat screen's "Processing N%" moves instead of
@@ -221,6 +221,11 @@ class ChatController {
         });
       }
 
+      if (file.uploadStatus === 'processing' || file.uploadStatus === 'failed') {
+        const message = file.uploadStatus === 'failed' ? (file.metadata?.extractionError || 'File extraction failed.') : 'File extraction is still in progress.';
+        return res.status(400).json({ success: false, message, error: message });
+      }
+
       console.log(`💬 Creating chat session from file ${fileId}...`);
 
       let documentText = '';
@@ -273,34 +278,8 @@ class ChatController {
         });
       }
 
-      // Enhance raw text with AI structuring (same pipeline as note creation)
-      let enhancedTitle: string | undefined;
-      try {
-        const noteGenerationService = (await import('../services/noteGeneration.service')).default;
-        const enhanced = await noteGenerationService.generateNote(
-          documentText,
-          sourceType,  // 'pdf' | 'image' | 'document'
-          {
-            language: resolveNoteLanguage({
-              studyLanguage: req.user.studyLanguage,
-              preferredLanguage: req.user.preferredLanguage,
-            }),
-          }
-        );
-        if (enhanced && enhanced.content) {
-          documentText = enhanced.content;
-        }
-        if (enhanced && enhanced.title) {
-          enhancedTitle = enhanced.title;
-        }
-      } catch (enhancementErr: any) {
-        // Non-fatal: if AI enhancement fails, continue with raw text
-        console.warn('⚠️ AI enhancement failed for chat document, using raw extraction:', enhancementErr);
-      }
-
-      // originalName is a device-generated filename for images (e.g. iOS's UUID-based temp
-      // photo names) — not something to show a user, so prefer the AI-generated title (from
-      // the actual content) and fall back to a generic label rather than that raw name.
+      // Keep the complete extraction for retrieval and skip synchronous note generation.
+      // A filename provides an immediate title; the first exchange can generate a better one.
       const fallbackTitle = sourceType === 'image' ? 'Chat from image' : `Chat with: ${file.originalName}`;
 
       // Create chat session
@@ -308,7 +287,7 @@ class ChatController {
         userId,
         fileId,
         folderId: folderId || null,
-        title: enhancedTitle || fallbackTitle,
+        title: fallbackTitle,
         sourceType,
         sourceContent: documentText,
         messages: [],
@@ -397,6 +376,11 @@ class ChatController {
         const file = await File.findOne({ _id: fileId, userId });
         if (!file) {
           return res.status(404).json({ success: false, message: 'File not found' });
+        }
+
+        if (file.uploadStatus === 'processing' || file.uploadStatus === 'failed') {
+          const message = file.uploadStatus === 'failed' ? (file.metadata?.extractionError || 'File extraction failed.') : 'File extraction is still in progress.';
+          return res.status(400).json({ success: false, message, error: message });
         }
 
         if (file.fileType === 'pdf') {
@@ -501,9 +485,10 @@ class ChatController {
       }
       const userId = req.user._id;
       const { sessionId } = req.params;
-      const { message, deepResearch = false, mode, filters, excludeImageUrls, attachmentFileId } = req.body;
+      const { deepResearch = false, mode, filters, excludeImageUrls, attachmentFileId } = req.body;
+      let message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
 
-      if (!message || message.trim().length === 0) {
+      if (!message && !attachmentFileId) {
         return res.status(400).json({
           success: false,
           message: 'Message cannot be empty',
@@ -518,6 +503,46 @@ class ChatController {
           success: false,
           message: 'Chat session not found',
           error: 'Chat session not found'
+        });
+      }
+
+      if (!message) message = 'Summarize the attached document and explain its key clinical points.';
+
+      // Verify ownership before storing the attachment or using its extracted text.
+      let attachmentFile: any = null;
+      if (attachmentFileId) {
+        attachmentFile = await File.findOne({ _id: attachmentFileId, userId }).select('mimeType fileType metadata originalName fileKey uploadStatus');
+        if (!attachmentFile) return res.status(404).json({ success: false, message: 'Attached file not found' });
+      }
+
+      const currentAttachmentText = typeof attachmentFile?.metadata?.ocrText === 'string'
+        ? attachmentFile.metadata.ocrText.trim() : '';
+      if (mode === 'medical_live' && attachmentFileId && !currentAttachmentText) {
+        const message = attachmentFile?.uploadStatus === 'failed'
+          ? (attachmentFile.metadata?.extractionError || 'File extraction failed.')
+          : 'The attached file has no extracted text available yet.';
+        return res.status(400).json({ success: false, message, error: message });
+      }
+
+      // Live medical mode bypasses the local Qdrant document store entirely,
+      // so it doesn't need to wait on document embedding to finish.
+      // A document whose text is stored on the session can be chatted with before indexing finishes
+      // (or after it failed): chatService.chatStream answers from that text instead of the vector index.
+      // Sessions with later-attached sources still need the index, since the stored text covers only the first.
+      const hasAttachedSources = (chatSession.attachedSources?.length ?? 0) > 0;
+      const canAnswerFromStoredText = !!chatSession.sourceContent?.trim() && !hasAttachedSources;
+      // The new file is available directly, so its first answer need not wait for indexing.
+      // Older indexed sources can be searched again after indexing completes.
+      const canUseCurrentAttachment = mode === 'medical_live' && !!currentAttachmentText;
+      if (chatSession.embeddingStatus !== 'completed' && !canUseCurrentAttachment && (hasAttachedSources || (mode !== 'medical_live' && !canAnswerFromStoredText))) {
+        return res.status(400).json({
+          success: false,
+          message: 'Document is still being processed. Please wait a moment.',
+          error: 'Document is still being processed. Please wait a moment.',
+          data: {
+            embeddingStatus: chatSession.embeddingStatus,
+            embeddingProgress: chatSession.embeddingProgress,
+          }
         });
       }
 
@@ -539,30 +564,23 @@ class ChatController {
         incrementQuota(userId.toString(), 'medicalChats');
       }
 
-      // Live medical mode bypasses the local Qdrant document store entirely,
-      // so it doesn't need to wait on document embedding to finish.
-      // A document whose text is stored on the session can be chatted with before indexing finishes
-      // (or after it failed): chatService.chatStream answers from that text instead of the vector index.
-      // Sessions with later-attached sources still need the index, since the stored text covers only the first.
-      const hasAttachedSources = (chatSession.attachedSources?.length ?? 0) > 0;
-      const canAnswerFromStoredText = !!chatSession.sourceContent?.trim() && !hasAttachedSources;
-      if (mode !== 'medical_live' && chatSession.embeddingStatus !== 'completed' && !canAnswerFromStoredText) {
-        return res.status(400).json({
-          success: false,
-          message: 'Document is still being processed. Please wait a moment.',
-          error: 'Document is still being processed. Please wait a moment.',
-          data: {
-            embeddingStatus: chatSession.embeddingStatus,
-            embeddingProgress: chatSession.embeddingProgress,
+      // Resolve prior document context only for explicit whole-document requests. Keep it
+      // separate from the current attachment so ordinary follow-ups are not treated as uploads.
+      let documentForSummary: any = null;
+      if (mode === 'medical_live' && !attachmentFile && WHOLE_DOCUMENT_INTENT.test(message)) {
+        const recentAttachment = [...chatSession.messages].reverse().find(
+          msg => msg.role === 'user' && msg.attachmentFileId
+        );
+        const candidateIds = [recentAttachment?.attachmentFileId, chatSession.fileId]
+          .filter((id): id is NonNullable<typeof id> => !!id);
+        for (const id of candidateIds) {
+          const file = await File.findOne({ _id: id, userId, fileType: { $in: ['pdf', 'document'] } })
+            .select('metadata originalName');
+          if (typeof file?.metadata?.ocrText === 'string' && file.metadata.ocrText.trim()) {
+            documentForSummary = file;
+            break;
           }
-        });
-      }
-
-      // Resolve+verify ownership of the attached image (if any) before persisting it on the
-      // message — a bad/foreign fileId is silently dropped rather than failing the whole send.
-      let attachmentFile: any = null;
-      if (attachmentFileId) {
-        attachmentFile = await File.findOne({ _id: attachmentFileId, userId }).select('mimeType');
+        }
       }
 
       // Persist user message synchronously so it is visible if the client refreshes.
@@ -607,6 +625,10 @@ class ChatController {
         abortController.abort();
       });
 
+      // Keep proxies from timing out while long documents are summarized in batches.
+      const heartbeat = setInterval(() => {
+        if (!res.writableEnded && !clientDisconnected) res.write(': keep-alive\n\n');
+      }, 15000);
       const requestStartedAt = performance.now();
 
       try {
@@ -622,6 +644,11 @@ class ChatController {
           preferredLanguage: req.user.preferredLanguage,
         });
 
+        const summaryOptions = documentForSummary ? {
+          documentForSummaryContent: documentForSummary.metadata.ocrText,
+          documentForSummaryTitle: documentForSummary.originalName,
+        } : {};
+
         const eventStream = mode === 'medical_live'
           ? chatService.chatMedicalLiveStream(
               message,
@@ -631,7 +658,7 @@ class ChatController {
               Array.isArray(excludeImageUrls) ? excludeImageUrls : [],
               language,
               abortController.signal,
-              { searchSession: chatSession.sourceType !== 'medical_qa' || hasAttachedSources }
+              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, ...summaryOptions }
             )
           : chatService.chatStream(
               sessionId,
@@ -699,12 +726,12 @@ class ChatController {
           extrasPending: !!updated,
         });
 
-        if (updated) {
+        if (updated && messageIndex !== undefined) {
           const updatedHistory = updated.messages.map(m => ({ role: m.role, content: m.content }));
           const isFirstExchange = updated.messages.length === 2;
           const [titleSettled, followUpsSettled, summarySettled] = await Promise.allSettled([
             isFirstExchange ? chatService.generateChatTitle(message, assistantContent) : Promise.resolve(undefined),
-            chatService.generateFollowUpQuestions(updatedHistory, language),
+            chatService.generateFollowUpQuestions([{ role: 'user', content: message }, { role: 'assistant', content: assistantContent }], language),
             chatService.summarizeChat(updatedHistory),
           ]);
           generatedTitle = titleSettled.status === 'fulfilled' ? titleSettled.value : undefined;
@@ -716,15 +743,19 @@ class ChatController {
           // Targeted update rather than another document save: the user may already have sent
           // their next message, and a whole-document save would overwrite it or fail on version.
           await ChatSession.updateOne(
-            { _id: sessionId },
+            { _id: sessionId, [`messages.${messageIndex}.content`]: assistantContent },
             {
               $set: {
                 ...(generatedTitle ? { title: generatedTitle } : {}),
-                ...(summarySettled.status === 'fulfilled' ? { summary: summarySettled.value } : {}),
+
                 [`messages.${messageIndex}.followUpQuestions`]: followUpQuestions,
               },
             }
           );
+
+          if (summarySettled.status === 'fulfilled') {
+            await ChatSession.updateOne({ _id: sessionId, [`messages.${messageIndex + 1}`]: { $exists: false } }, { $set: { summary: summarySettled.value } });
+          }
 
           sendEvent('extras', { messageIndex, title: generatedTitle, followUpQuestions });
           console.log(`⏱️ Title/follow-ups/summary finished at ${(performance.now() - requestStartedAt).toFixed(0)}ms`);
@@ -753,6 +784,8 @@ class ChatController {
           'chat',
           'failed'
         ).catch(err => console.error('Failed to send chat failure notification:', err));
+      } finally {
+        clearInterval(heartbeat);
       }
 
     } catch (error: any) {

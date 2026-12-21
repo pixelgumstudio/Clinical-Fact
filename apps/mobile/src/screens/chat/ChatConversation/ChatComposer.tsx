@@ -82,7 +82,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const embeddingBlocking = !!sessionId && embeddingStatus !== 'completed' && embeddingStatus !== 'failed';
   const sendDisabled =
     !isSendingMessage &&
-    (!message.trim() || embeddingBlocking || pendingAttachment?.isUploading);
+    ((!message.trim() && !pendingAttachment?.fileId) || embeddingBlocking || pendingAttachment?.isUploading);
 
   return (
     <View style={[styles.inputContainer, { paddingBottom: Math.max(insetsBottom, spacing[2]) }]}>
@@ -120,6 +120,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               </TouchableOpacity>
             </View>
           )}
+          {pendingAttachment?.isUploading && <Text accessibilityLiveRegion="polite" style={styles.characterCount}>{pendingAttachment.kind === 'document' ? t('chat.chatComposer.uploadingDocument', { defaultValue: 'Uploading and extracting your document…' }) : t('chat.chatComposer.uploadingImage', { defaultValue: 'Uploading your image…' })}</Text>}
           <TextInput
             style={styles.textInput}
             placeholder={getPlaceholder(sessionId, embeddingStatus, type)}
