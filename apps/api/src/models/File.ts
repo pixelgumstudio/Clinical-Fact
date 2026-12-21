@@ -17,6 +17,8 @@ export interface IFile extends Document {
     pages?: number;
     ocrText?: string;
     ocrConfidence?: number;
+    ocrPagesCompleted?: number;
+    ocrPagesTotal?: number;
     title?: string;
     author?: string;
     extractionError?: string;
@@ -78,6 +80,8 @@ const FileSchema = new Schema<IFile>(
       pages: Number,
       ocrText: String,
       ocrConfidence: Number,
+      ocrPagesCompleted: Number,
+      ocrPagesTotal: Number,
       title: String,
       author: String,
       extractionError: String,

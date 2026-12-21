@@ -117,6 +117,9 @@ export const ChatConversationScreen = () => {
   const attachMenuTranslateY = useRef(new Animated.Value(400)).current;
   const attachMenuOpacity = useRef(new Animated.Value(0)).current;
   const [pendingAttachment, setPendingAttachment] = useState<PendingAttachment | null>(null);
+  const [documentProgress, setDocumentProgress] = useState<{ completed: number; total: number } | null>(null);
+  const documentUploadRef = useRef<{ uri: string; promise: Promise<string>; submitted: boolean; ignored: boolean } | null>(null);
+  const activeSendRef = useRef<{ cancelled: boolean; onCancel?: () => void } | null>(null);
 
   useEffect(() => {
     if (isAttachMenuVisible) {
@@ -296,6 +299,7 @@ export const ChatConversationScreen = () => {
     initializeChat();
     return () => {
       if (embeddingPollCancelRef.current) embeddingPollCancelRef.current.cancelled = true;
+      if (activeSendRef.current) activeSendRef.current.cancelled = true;
       sseChatCleanupRef.current?.();
     };
   }, [chatId]);
@@ -350,6 +354,7 @@ export const ChatConversationScreen = () => {
               attachedImageUri: msg.attachmentFileId && msg.attachmentMimeType?.startsWith('image/') ? await api.getFileContentUrl(msg.attachmentFileId) : undefined,
               attachedDocument: !!msg.attachmentFileId && !!msg.attachmentMimeType && !msg.attachmentMimeType.startsWith('image/'),
               attachmentFileId: msg.attachmentFileId,
+              attachmentName: msg.attachmentFileName,
               sources: msg.sources,
               images: msg.images,
               groundingSources: msg.groundingSources,
@@ -434,6 +439,7 @@ export const ChatConversationScreen = () => {
           if (response.success && response.data) {
             setEmbeddingStatus(response.data.embeddingStatus);
             setEmbeddingProgress(response.data.embeddingProgress);
+            setAttachedSources(response.data.attachedSources || []);
             if (
               response.data.embeddingStatus === 'completed' ||
               response.data.embeddingStatus === 'failed'
@@ -544,6 +550,7 @@ export const ChatConversationScreen = () => {
     if (result.canceled) return;
 
     const image = result.assets[0];
+    if (documentUploadRef.current && !documentUploadRef.current.submitted) documentUploadRef.current.ignored = true;
     const fileName = image.uri.split('/').pop() || 'image.jpg';
     setPendingAttachment({ uri: image.uri, fileName, kind: 'image', isUploading: true });
 
@@ -582,30 +589,42 @@ export const ChatConversationScreen = () => {
     if (result.canceled) return;
 
     const file = result.assets[0];
+    if (documentUploadRef.current && !documentUploadRef.current.submitted) documentUploadRef.current.ignored = true;
+    setDocumentProgress(null);
+    const task = { uri: file.uri, promise: null as unknown as Promise<string>, submitted: false, ignored: false };
     setPendingAttachment({ uri: file.uri, fileName: file.name, kind: 'document', isUploading: true });
-
-    try {
+    task.promise = (async () => {
       const formData = new FormData();
       formData.append('includeOcr', 'true');
-      formData.append('file', {
-        uri: file.uri,
-        type: file.mimeType || 'application/pdf',
-        name: file.name,
-      } as any);
-      const uploadResponse = await api.uploadPDFWithExtraction(formData);
-      if (uploadResponse.success && uploadResponse.data) {
-        if (uploadResponse.data.status === 'processing') await api.waitForPDFExtraction(uploadResponse.data.fileId);
-        setPendingAttachment(current => current?.uri === file.uri ? { uri: file.uri, fileName: file.name, kind: 'document', fileId: uploadResponse.data!.fileId, isUploading: false } : current);
-      } else {
-        throw new Error(uploadResponse.message || t('chat.chatConversation.failedToUploadDocument'));
+      formData.append('file', { uri: file.uri, type: file.mimeType || 'application/pdf', name: file.name } as any);
+      const response = await api.uploadPDFWithExtraction(formData);
+      if (!response.success || !response.data) throw new Error(response.message || t('chat.chatConversation.failedToUploadDocument'));
+      const fileId = response.data.fileId;
+      if (response.data.status === 'processing') {
+        await api.waitForPDFExtraction(fileId, (completed, total) => {
+          if (!task.ignored && documentUploadRef.current === task) setDocumentProgress({ completed, total });
+        });
       }
+      return fileId;
+    })();
+    documentUploadRef.current = task;
+    try {
+      const fileId = await task.promise;
+      if (documentUploadRef.current === task) setDocumentProgress(null);
+      if (!task.ignored) setPendingAttachment(current => current?.uri === file.uri ? { uri: file.uri, fileName: file.name, kind: 'document', fileId, isUploading: false } : current);
     } catch (error: any) {
-      setPendingAttachment(null);
-      showAlert(t('chat.chatConversation.uploadFailed'), error.message || t('chat.chatConversation.failedToUploadDocument'));
+      if (!task.ignored && !task.submitted) {
+        setPendingAttachment(current => current?.uri === file.uri ? null : current);
+        showAlert(t('chat.chatConversation.uploadFailed'), error.message || t('chat.chatConversation.failedToUploadDocument'));
+      }
     }
   };
 
-  const handleRemovePendingAttachment = () => setPendingAttachment(null);
+  const handleRemovePendingAttachment = () => {
+    if (documentUploadRef.current && documentUploadRef.current.uri === pendingAttachment?.uri) documentUploadRef.current.ignored = true;
+    setPendingAttachment(null);
+    setDocumentProgress(null);
+  };
 
   const handleSaveRename = async () => {
     const trimmed = renameValue.trim();
@@ -630,9 +649,13 @@ export const ChatConversationScreen = () => {
    *  cleanup in the chatId effect above, which already calls sseChatCleanupRef.current()). The
    *  backend detects the dropped connection and aborts the LLM call server-side. */
   const handleStopGenerating = () => {
+    const active = activeSendRef.current;
+    if (active) { active.cancelled = true; active.onCancel?.(); activeSendRef.current = null; }
     sseChatCleanupRef.current?.();
     sseChatCleanupRef.current = null;
+    isSendingRef.current = false;
     setIsSendingMessage(false);
+    setProcessingDocument(false);
   };
 
   /**
@@ -800,14 +823,17 @@ export const ChatConversationScreen = () => {
   };
 
   const handleSendMessage = async () => {
-    if (!message.trim() && !pendingAttachment?.fileId) return;
-    if (pendingAttachment?.isUploading) return; // Send button is disabled for this too — belt and suspenders.
+    if (!message.trim() && !pendingAttachment) return;
+    if (pendingAttachment?.isUploading && pendingAttachment.kind !== 'document') return;
+    if (pendingAttachment?.kind === 'document' && pendingAttachment.isUploading && documentUploadRef.current?.uri !== pendingAttachment.uri) return;
     if (isSendingRef.current) return; // A repeated tap while the first send is still in flight — ignore it.
     if (!useAIConsentStore.getState().hasConsented) {
       useAIConsentStore.getState().requestConsent(() => handleSendMessage());
       return;
     }
     isSendingRef.current = true;
+    const sendAttempt = { cancelled: false, onCancel: undefined as (() => void) | undefined };
+    activeSendRef.current = sendAttempt;
 
     // React state updates are async, so if this call auto-creates a session below, `sessionId`
     // and `isMedical` state won't reflect it until the next render — these locals are what the
@@ -818,9 +844,12 @@ export const ChatConversationScreen = () => {
     // Captured up front, before the optimistic bubble below clears pendingAttachment — so the
     // bubble shows the thumbnail the caption was written alongside, and the create/attach calls
     // further down still have the fileId to work with.
-    const stagedAttachment = pendingAttachment;
+    let stagedAttachment = pendingAttachment;
+    const uploadTask = stagedAttachment?.kind === 'document' && stagedAttachment.isUploading && documentUploadRef.current?.uri === stagedAttachment.uri
+      ? documentUploadRef.current : null;
+    if (uploadTask) uploadTask.submitted = true;
     const attachmentUriForBubble = stagedAttachment?.kind === 'image' ? stagedAttachment.uri : undefined;
-    const attachmentFileIdForMessage = stagedAttachment?.fileId;
+    let attachmentFileIdForMessage = stagedAttachment?.fileId;
 
     // Optimistic UI: the message (with its attachment thumbnail) and the typing indicator show
     // immediately, exactly like a normal chat send — session creation/embedding all happen in
@@ -838,6 +867,7 @@ export const ChatConversationScreen = () => {
       timestamp: new Date(),
       attachedImageUri: attachmentUriForBubble,
       attachedDocument: stagedAttachment?.kind === 'document',
+      attachmentName: stagedAttachment?.kind === 'document' ? stagedAttachment.fileName : undefined,
       attachmentFileId: attachmentFileIdForMessage,
     };
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -847,11 +877,27 @@ export const ChatConversationScreen = () => {
     setPendingAttachment(null);
     setIsSendingMessage(true);
     setProcessingDocument(stagedAttachment?.kind === 'document');
+    sendAttempt.onCancel = () => {
+      if (uploadTask) uploadTask.submitted = false;
+      setMessages(prev => prev.filter(item => item.id !== tempId));
+      setMessage(message);
+      if (stagedAttachment) setPendingAttachment(stagedAttachment);
+    };
 
     try {
+      if (uploadTask) {
+        const fileId = await uploadTask.promise;
+        if (sendAttempt.cancelled) return;
+        stagedAttachment = { ...stagedAttachment!, fileId, isUploading: false };
+        setDocumentProgress(null);
+        attachmentFileIdForMessage = fileId;
+        setMessages(prev => prev.map(item => item.id === tempId ? { ...item, attachmentFileId: fileId } : item));
+      }
+      if (sendAttempt.cancelled) return;
       if (!activeSessionId && stagedAttachment?.fileId) {
         // Starting a brand new chat from an image/document staged via the "+" sheet.
         const createResponse = await api.createChatSessionFromDocument(stagedAttachment.fileId);
+        if (sendAttempt.cancelled) return;
         if (!createResponse.success || !createResponse.data) {
           if (createResponse.quotaExceeded) {
             await showInAppPaywall();
@@ -859,6 +905,7 @@ export const ChatConversationScreen = () => {
             showAlert(t('common.error'), createResponse.message || t('chat.chatConversation.failedToStartChatFromThis'));
           }
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
+          setMessage(message);
           if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
@@ -884,6 +931,7 @@ export const ChatConversationScreen = () => {
         // Typing directly into the welcome screen, no chat started yet — start a medical Q&A
         // session on the fly rather than making the user open the sidebar first.
         const createResponse = await api.createMedicalChatSession();
+        if (sendAttempt.cancelled) return;
         if (!createResponse.success || !createResponse.data) {
           if (createResponse.quotaExceeded) {
             await showInAppPaywall();
@@ -891,6 +939,7 @@ export const ChatConversationScreen = () => {
             showAlert(t('common.error'), createResponse.message || t('chat.chatConversation.failedToStartANewQuestion'));
           }
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
+          setMessage(message);
           if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
@@ -904,22 +953,26 @@ export const ChatConversationScreen = () => {
       } else if (stagedAttachment?.fileId) {
         // Already in a chat — attach the staged file before sending the caption.
         const attachResponse = await api.attachSourceToSession(activeSessionId, { fileId: stagedAttachment.fileId });
+        if (sendAttempt.cancelled) return;
         if (!attachResponse.success) {
           showAlert(t('common.error'), attachResponse.message || t('chat.chatConversation.failedToAttachFile'));
           setMessages((prev) => prev.filter((m) => m.id !== tempId));
+          setMessage(message);
           if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
+        setAttachedSources(attachResponse.data?.attachedSources || []);
         setEmbeddingStatus('processing');
         if (stagedAttachment.kind === 'document') void pollEmbeddingStatus(activeSessionId);
         else await pollEmbeddingStatus(activeSessionId);
-      } else if (!activeIsMedical && embeddingStatus === 'processing') {
+      } else if (!activeIsMedical && embeddingStatus === 'processing' && attachedSources.length > 0) {
         // Plain follow-up message in an existing document chat whose embedding (from however
         // it was originally created) hadn't finished yet.
         await pollEmbeddingStatus(activeSessionId);
       }
 
-      if (!activeSessionId) return;
+      if (!activeSessionId || sendAttempt.cancelled) return;
+      sendAttempt.onCancel = undefined;
 
       // Live search blends in for medical_qa sessions unconditionally, and for any other chat
       // type when the drawer's "Live medical search" switch is on — chatMedicalLive already
@@ -934,12 +987,14 @@ export const ChatConversationScreen = () => {
         isMedicalQuery: activeIsMedical,
       });
     } catch (error: any) {
+      if (sendAttempt.cancelled) return;
       console.error('Failed to send message:', error);
       if (error?.quotaExceeded) {
         // The free-tier medical-question limit was hit on this specific message (checked
         // server-side per query, not per session) — nothing was persisted, so drop the
         // optimistic user bubble too and let the paywall be the only next step.
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        setMessage(message);
         if (stagedAttachment) setPendingAttachment(stagedAttachment);
         await showInAppPaywall();
       } else if (!error?.isStreamFailure) {
@@ -949,12 +1004,16 @@ export const ChatConversationScreen = () => {
         // throwing unexpectedly instead of returning success:false) falls through here.
         showAlert(t('common.error'), error.message || t('chat.chatConversation.failedToSendMessage'));
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
-        if (stagedAttachment) setPendingAttachment(stagedAttachment);
+        if (stagedAttachment?.fileId) setPendingAttachment(stagedAttachment);
+        else if (uploadTask) setMessage(message);
       }
     } finally {
-      setIsSendingMessage(false);
-      setProcessingDocument(false);
-      isSendingRef.current = false;
+      if (activeSendRef.current === sendAttempt) {
+        activeSendRef.current = null;
+        setIsSendingMessage(false);
+        setProcessingDocument(false);
+        isSendingRef.current = false;
+      }
     }
   };
 
@@ -1182,7 +1241,7 @@ export const ChatConversationScreen = () => {
   // is only useful for the brief window before the first chunk arrives — once real text is
   // showing, a separate "typing" indicator below it would just be redundant.
   const lastMessage = messages[messages.length - 1];
-  const showTypingIndicator = isSendingMessage && (!lastMessage || lastMessage.role !== 'assistant' || !lastMessage.content);
+  const showTypingIndicator = isSendingMessage && (!lastMessage || lastMessage.role !== 'assistant');
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -1258,7 +1317,7 @@ export const ChatConversationScreen = () => {
           ListFooterComponent={
             <>
               {sessionId && <ChatGeneratedContentSection chatSessionId={sessionId} />}
-              {showTypingIndicator && (processingDocument ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700], margin: spacing[2] }}>{t('chat.chatConversation.readingDocument', { defaultValue: 'Reading your document…' })}</Text> : <TypingIndicator />)}
+              {showTypingIndicator && (processingDocument ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700], margin: spacing[2] }}>{documentProgress ? t('chat.chatConversation.readingPages', { defaultValue: 'Reading pages {{completed}} of {{total}}…', ...documentProgress }) : t('chat.chatConversation.readingDocument', { defaultValue: 'Preparing your document…' })}</Text> : <TypingIndicator />)}
             </>
           }
         />
@@ -1277,6 +1336,8 @@ export const ChatConversationScreen = () => {
           onChangeMessage={setMessage}
           sessionId={sessionId}
           embeddingStatus={embeddingStatus}
+          canChatDuringIndexing={!isMedical && attachedSources.length === 0 && (type === 'pdf' || type === 'document' || type === 'image')}
+          documentProgress={documentProgress}
           type={type}
           isSendingMessage={isSendingMessage}
           isInputFocused={isInputFocused}

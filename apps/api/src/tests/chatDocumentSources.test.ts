@@ -98,3 +98,12 @@ test('a document in an ongoing conversation uses the earlier question for passag
   expect(prompt).toContain('Insulin safety requires careful monitoring');
   expect(aiService.chat).not.toHaveBeenCalled();
 });
+
+test('a follow-up can use relevant stored passages while indexing is unavailable', async () => {
+  const text = 'unrelated '.repeat(900) + 'Insulin dosage is 5 units.' + ' other '.repeat(400);
+  for await (const _ of chatService.chatMedicalLiveStream('What is the insulin dosage?', [], undefined, 'session', [], 'en', undefined, {
+    sourceContent: text, searchSession: false,
+  })) { /* consume */ }
+  const prompt = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1];
+  expect(prompt).toContain('Insulin dosage is 5 units.');
+});
