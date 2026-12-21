@@ -10,6 +10,7 @@ import { WikimediaImageResult } from './wikimediaImageSearch.service';
 import chatImagesService from './chatImages.service';
 import openFdaService from './openFda.service';
 import { languageInstruction as buildLanguageInstruction } from '../utils/language';
+import { summarizeDocumentInBatches } from './documentSummary.service';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -357,6 +358,8 @@ ${context}${languageInstruction}`;
       sourceContent?: string;
       currentAttachmentContent?: string;
       currentAttachmentTitle?: string;
+      documentForSummaryContent?: string;
+      documentForSummaryTitle?: string;
     } = {}
   ): AsyncGenerator<ChatStreamEvent, void, unknown> {
     console.log(`🩺 Streaming live medical chat for query: "${userQuery}"...`);
@@ -374,6 +377,12 @@ ${context}${languageInstruction}`;
     const searchQuery = summaryRequest && options.currentAttachmentTitle
       ? options.currentAttachmentTitle.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120) : userQuery;
     const webPromise = aiService.searchWebWithin(searchQuery, SOURCES_BUDGET_MS);
+    // Start summarizing all sections while external sources and indexed passages are fetched.
+    const summaryDocument = options.currentAttachmentContent || options.documentForSummaryContent
+      || (WHOLE_DOCUMENT_INTENT.test(userQuery) ? options.sourceContent : undefined);
+    const documentSummaryPromise = summaryDocument?.trim()
+      ? summarizeDocumentInBatches(summaryDocument, language, signal)
+      : Promise.resolve(undefined);
 
     const attachedChunksPromise = sessionId && options.searchSession !== false
       ? (async () => {
@@ -395,14 +404,16 @@ ${context}${languageInstruction}`;
     // CHAT_IMAGES_ENABLED=true.
     const imagesPromise = chatImagesService.find(userQuery, excludeImageUrls);
 
-    const [europePmcSettled, semanticScholarSettled, pubmedSettled, attachedSettled, drugLabelsSettled] = await Promise.allSettled([
+    const [europePmcSettled, semanticScholarSettled, pubmedSettled, attachedSettled, drugLabelsSettled, documentSummarySettled] = await Promise.allSettled([
       withinBudget(europePmcService.search(searchQuery, 5, filters), []),
       withinBudget(includeSemanticScholar ? semanticScholarService.search(searchQuery, 5) : Promise.resolve([]), []),
       withinBudget(includePubMed ? pubmedService.search(searchQuery, 5) : Promise.resolve([]), []),
       // The user's own material is the point of attaching it, so it gets a much longer allowance.
       withinBudget(attachedChunksPromise, [], ATTACHED_BUDGET_MS),
       withinBudget(includeOpenFda ? openFdaService.search(searchQuery, 3) : Promise.resolve([]), []),
+      documentSummaryPromise,
     ]);
+    if (documentSummarySettled.status === 'rejected') throw documentSummarySettled.reason;
     const webResults = await webPromise;
 
     console.log(`⏱️ Retrieval duration (literature + attached + drug labels): ${(performance.now() - retrievalStartedAt).toFixed(0)}ms`);
@@ -443,11 +454,12 @@ ${context}${languageInstruction}`;
     const citations: MedicalCitation[] = [];
     const contextBlocks: string[] = [];
 
-    if (options.currentAttachmentContent?.trim()) {
+    if (summaryDocument?.trim()) {
       citationIndex++;
-      const title = options.currentAttachmentTitle || 'Attached document';
+      const title = options.currentAttachmentTitle || options.documentForSummaryTitle || 'Attached document';
       citations.push({ index: citationIndex, type: 'attached', title });
-      contextBlocks.push(`[${citationIndex}] ${title} (document just uploaded${options.currentAttachmentContent.length > 7000 ? ', excerpt only' : ''})\n${this.truncateText(options.currentAttachmentContent, 7000)}`);
+      const isBatchSummary = summaryDocument.trim().length > 7000;
+      contextBlocks.push(`[${citationIndex}] ${title} (${isBatchSummary ? 'summaries covering every section of the uploaded document' : 'document just uploaded'})\n${documentSummarySettled.value}`);
     } else if (options.sourceContent?.trim() && attachedChunks.length === 0) {
       citationIndex++;
       citations.push({ index: citationIndex, type: 'attached', title: 'Attached document' });
@@ -511,7 +523,7 @@ ${context}${languageInstruction}`;
       context = `${context.slice(0, MAX_CONTEXT_CHARS)}…`;
     }
 
-    const systemInstruction = `${options.currentAttachmentContent ? 'First summarize the document just uploaded using only its provided text, including its key points. If the text is incomplete, do not imply that the summary covers unseen pages. Then answer any specific question the user asked, clearly distinguishing external information from the document.\n\n' : ''}You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
+    const systemInstruction = `${summaryDocument ? 'First summarize the uploaded document using only its provided text or section summaries, including key points from across all sections. Do not invent details. Then answer any specific question the user asked, clearly distinguishing external information from the document.\n\n' : ''}You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
 
 HOW DEEP TO GO — match the question:
 - A simple fact, definition, normal value or yes/no question: answer directly in a few sentences.

@@ -1,4 +1,4 @@
-jest.mock('../services/ai.service.ts', () => ({ __esModule: true, default: { searchWebWithin: jest.fn(), chatWithGroundingStream: jest.fn() } }));
+jest.mock('../services/ai.service.ts', () => ({ __esModule: true, default: { searchWebWithin: jest.fn(), chatWithGroundingStream: jest.fn(), chat: jest.fn() } }));
 jest.mock('../services/embedding.vertexai.service', () => ({ __esModule: true, default: { generateQueryEmbedding: jest.fn().mockResolvedValue([1]) } }));
 jest.mock('../services/vectorDb.service', () => ({ __esModule: true, default: { searchSimilar: jest.fn().mockResolvedValue([]) } }));
 jest.mock('../services/europePmc.service', () => ({ __esModule: true, default: { search: jest.fn().mockResolvedValue([]) } }));
@@ -40,4 +40,28 @@ test('searches the current question rather than the previous conversation', asyn
   for await (const _ of chatService.chatMedicalLiveStream('What causes asthma?', [{ role: 'user', content: 'What is diabetes?' }], undefined, undefined, [], 'en')) { /* consume */ }
   expect(europePmc.search).toHaveBeenCalledWith('What causes asthma?', 5, undefined);
   expect((aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][0].at(-1).content).toBe('What causes asthma?');
+});
+
+
+test('includes batches from both ends of a long uploaded document in the answer context', async () => {
+  (aiService.chat as jest.Mock).mockImplementation(async (messages: any[]) => `summary ${messages[0].content[0]}`);
+  const source = 'A'.repeat(8000) + 'B'.repeat(8000);
+  for await (const _ of chatService.chatMedicalLiveStream('Summarize the attached document', [], undefined, undefined, [], 'en', undefined, {
+    currentAttachmentContent: source, currentAttachmentTitle: 'Guide.pdf',
+  })) { /* consume */ }
+  const prompt = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1];
+  expect(prompt).toContain('summary A');
+  expect(prompt).toContain('summary B');
+  expect(prompt).toContain('covering every section');
+});
+
+test('uses the selected previous document for a later summary request', async () => {
+  (aiService.chat as jest.Mock).mockImplementation(async (messages: any[]) => `summary ${messages[0].content[0]}`);
+  for await (const _ of chatService.chatMedicalLiveStream('Summarize this document', [], undefined, undefined, [], 'en', undefined, {
+    sourceContent: 'Old source', documentForSummaryContent: 'A'.repeat(8000) + 'B'.repeat(8000), documentForSummaryTitle: 'Latest.pdf',
+  })) { /* consume */ }
+  const prompt = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1];
+  expect(prompt).toContain('summary A');
+  expect(prompt).toContain('summary B');
+  expect(prompt).not.toContain('Old source');
 });

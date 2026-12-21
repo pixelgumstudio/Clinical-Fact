@@ -580,7 +580,7 @@ class ApiClient {
   }
 
   async waitForPDFExtraction(fileId: string): Promise<void> {
-    for (let attempt = 0; attempt < 120; attempt++) {
+    for (let attempt = 0; attempt < 600; attempt++) {
       const result = await this.getPDFExtractionStatus(fileId);
       if (!result.success || !result.data) throw new Error(result.message || 'Could not check document processing.');
       if (result.data.status === 'completed') return;

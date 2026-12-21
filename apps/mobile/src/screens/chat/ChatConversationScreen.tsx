@@ -871,10 +871,9 @@ export const ChatConversationScreen = () => {
         navigation.setParams({ type: createResponse.data.sourceType, fileName: stagedAttachment.fileName });
 
         if (createResponse.data.embeddingStatus === 'processing') {
-          // Wait right here instead of bailing out and asking the user to hit Send again — the
-          // typing indicator already shown communicates "still working", and since this is all
-          // one continuous async call there's no stale-closure risk once it's ready.
-          await pollEmbeddingStatus(activeSessionId);
+          // The first document response uses extracted text directly while indexing continues.
+          if (stagedAttachment.kind === 'document') void pollEmbeddingStatus(activeSessionId);
+          else await pollEmbeddingStatus(activeSessionId);
         }
       } else if (!activeSessionId) {
         // Typing directly into the welcome screen, no chat started yet — start a medical Q&A
@@ -906,10 +905,9 @@ export const ChatConversationScreen = () => {
           if (stagedAttachment) setPendingAttachment(stagedAttachment);
           return;
         }
-        // Medical sessions bypass the local embedding store for the actual answer (see
-        // chatService.chatMedicalLive) — only non-medical (document/RAG) chats need to wait.
         setEmbeddingStatus('processing');
-        await pollEmbeddingStatus(activeSessionId);
+        if (stagedAttachment.kind === 'document') void pollEmbeddingStatus(activeSessionId);
+        else await pollEmbeddingStatus(activeSessionId);
       } else if (!activeIsMedical && embeddingStatus === 'processing') {
         // Plain follow-up message in an existing document chat whose embedding (from however
         // it was originally created) hadn't finished yet.
