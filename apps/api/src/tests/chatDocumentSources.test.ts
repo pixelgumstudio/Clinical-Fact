@@ -1,4 +1,4 @@
-jest.mock('../services/ai.service.ts', () => ({ __esModule: true, default: { searchWebWithin: jest.fn(), chatWithGroundingStream: jest.fn(), chat: jest.fn() } }));
+jest.mock('../services/ai.service.ts', () => ({ __esModule: true, default: { searchWebWithin: jest.fn(), chatWithGroundingStream: jest.fn(), chatStream: jest.fn(), chat: jest.fn() } }));
 jest.mock('../services/embedding.vertexai.service', () => ({ __esModule: true, default: { generateQueryEmbedding: jest.fn().mockResolvedValue([1]) } }));
 jest.mock('../services/vectorDb.service', () => ({ __esModule: true, default: { searchSimilar: jest.fn().mockResolvedValue([]) } }));
 jest.mock('../services/europePmc.service', () => ({ __esModule: true, default: { search: jest.fn().mockResolvedValue([]) } }));
@@ -106,4 +106,17 @@ test('a follow-up can use relevant stored passages while indexing is unavailable
   })) { /* consume */ }
   const prompt = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1];
   expect(prompt).toContain('Insulin dosage is 5 units.');
+});
+
+test('document-only chat summarizes sections past the old 100,000-character cutoff', async () => {
+  const source = 'A'.repeat(104000) + 'Z'.repeat(8000);
+  (aiService.chat as jest.Mock).mockImplementation(async (messages: any[]) => `summary-${messages[0].content[0]}`);
+  (aiService.chatStream as jest.Mock).mockImplementation(async function* () { yield 'Answer'; });
+  for await (const _ of chatService.chatStream('session', 'Summarize the attached document', [], false, 'en', undefined, {
+    sourceContent: source, forceStoredText: true,
+  })) { /* consume */ }
+  const prompt = (aiService.chatStream as jest.Mock).mock.calls.at(-1)[1];
+  expect(prompt).toContain('summary-A');
+  expect(prompt).toContain('summary-Z');
+  expect((aiService.chat as jest.Mock).mock.calls.some((args: any[]) => args[0][0].content.includes('Z'.repeat(8000)))).toBe(true);
 });
