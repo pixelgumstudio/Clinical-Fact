@@ -537,6 +537,15 @@ class UploadController {
             : extractionResult.text;
           if (!extractedText?.trim()) throw new Error('No text could be extracted from this PDF.');
 
+          // Only assign page numbers when extraction produced an ordered entry for every page.
+          // Keep native and OCR text on the same page, so indexed excerpts cannot cross pages.
+          const nativePages = extractionResult.pageTexts?.length === extractionResult.pages ? extractionResult.pageTexts : undefined;
+          const pageTexts = ocrResult?.pageTexts?.map((ocrPage, index) => {
+            const native = nativePages?.[index]?.trim() || '';
+            const vision = ocrPage.trim();
+            return native && vision && native !== vision ? `${native}\n\n${vision}` : native || vision;
+          }) ?? nativePages;
+
           // Detect if PDF is scanned
           const isScanned = extractionResult.pdfType === 'scanned';
 
@@ -546,6 +555,7 @@ class UploadController {
             ...fileDoc.metadata,
             pages: extractionResult.pages,
             ocrText: extractedText,
+            pageTexts,
             title: extractionResult.metadata.title,
             author: extractionResult.metadata.author,
             pdfType: extractionResult.pdfType,

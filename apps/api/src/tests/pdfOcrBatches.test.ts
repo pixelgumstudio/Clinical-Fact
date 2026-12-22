@@ -30,12 +30,12 @@ test('processes every page in order despite delays with at most two concurrent c
   expect(seen.sort()).toEqual([1, 2, 3]);
   expect(finished.indexOf(2)).toBeLessThan(finished.indexOf(1));
   expect(maximum).toBe(2);
-  expect(result).toEqual({ pages: 3, text: ' page 1 \n\n page 2 \n\n page 3 ' });
+  expect(result).toEqual({ pages: 3, text: ' page 1 \n\n page 2 \n\n page 3 ', pageTexts: [' page 1 ', ' page 2 ', ' page 3 '] });
 });
 test('accepts the blank sentinel and rejects genuinely empty responses', async () => {
   const pdf = await pdf3();
   ocr.mockImplementation(async (buffer: Buffer) => (await pageNo(buffer)) === 2 ? ' [NO_TEXT] ' : 'text');
-  await expect(extractPdfOcrBatches(pdf)).resolves.toEqual({ pages: 3, text: 'text\n\n\n\ntext' });
+  await expect(extractPdfOcrBatches(pdf)).resolves.toEqual({ pages: 3, text: 'text\n\n\n\ntext', pageTexts: ['text', '', 'text'] });
   ocr.mockImplementation(async (buffer: Buffer) => (await pageNo(buffer)) === 2 ? '  ' : 'text');
   await expect(extractPdfOcrBatches(pdf)).rejects.toThrow('PDF OCR failed on page 2: OCR returned empty text');
 });

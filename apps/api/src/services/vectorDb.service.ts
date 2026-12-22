@@ -87,7 +87,8 @@ class VectorDbService {
     sessionId: string,
     chunks: string[],
     embeddings: number[][],
-    metadata: any = {}
+    metadata: any = {},
+    chunkMetadata?: Array<Record<string, unknown>>
   ): Promise<void> {
     try {
       console.log(`💾 Storing ${chunks.length} embeddings for session ${sessionId}...`);
@@ -100,6 +101,7 @@ class VectorDbService {
           sessionId,
           chunkIndex: i,
           ...metadata,
+          ...chunkMetadata?.[i],
         },
       }));
 

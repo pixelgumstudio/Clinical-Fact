@@ -1,8 +1,8 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Linking, Modal, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, Linking, Modal, StyleSheet, Alert } from 'react-native';
 import { theme } from '@clinicalfact/design-system';
 import { Icon } from '@clinicalfact/design-system';
-import { MedicalChatGroundingSource, MedicalChatSource } from '../../../services/api';
+import api, { MedicalChatGroundingSource, MedicalChatSource } from '../../../services/api';
 import { formatSourceMeta, hostnameOf } from './citationHelpers';
 import { sheetChromeStyles } from './sheetChromeStyles';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,18 @@ interface ChatCitationsSheetProps {
  *  disclosure row on an assistant message. */
 export const ChatCitationsSheet: React.FC<ChatCitationsSheetProps> = ({ sources, webSources = [], onClose }) => {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState<number | null>(null);
+  useEffect(() => { setExpanded(null); }, [sources]);
+  const openPage = async (source: MedicalChatSource) => {
+    if (!source.fileId || !source.page) return;
+    try {
+      const result = await api.getUploadedFileUrl(source.fileId);
+      if (!result.success || !result.data?.url) throw new Error('File unavailable');
+      await Linking.openURL(`${result.data.url}#page=${source.page}`);
+    } catch {
+      Alert.alert('Unable to open document', 'Please try again.');
+    }
+  };
   // Headings only help when there are two groups to tell apart.
   const showHeadings = !!sources?.length && webSources.length > 0;
 
@@ -45,14 +57,19 @@ export const ChatCitationsSheet: React.FC<ChatCitationsSheetProps> = ({ sources,
               <TouchableOpacity
                 key={source.index}
                 style={styles.citationCard}
-                onPress={() => source.doi && Linking.openURL(source.doi)}
-                activeOpacity={source.doi ? 0.7 : 1}
+                onPress={() => source.page ? setExpanded(expanded === source.index ? null : source.index) : source.doi && Linking.openURL(source.doi)}
+                activeOpacity={source.page || source.doi ? 0.7 : 1}
               >
                 <View style={styles.citationCardText}>
                   <Text style={styles.citationCardMeta} numberOfLines={1}>
                     {formatSourceMeta(source)}
                   </Text>
                   <Text style={styles.citationCardTitle} numberOfLines={2}>{source.title}</Text>
+                  {!!source.page && <Text style={styles.citationCardMeta}>Page {source.page}</Text>}
+                  {expanded === source.index && !!source.excerpt && <Text selectable style={styles.citationCardMeta}>{source.excerpt}</Text>}
+                  {expanded === source.index && !!source.fileId && !!source.page && (
+                    <Text accessibilityRole="link" onPress={() => void openPage(source)} style={{ color: theme.colors.yale[700] }}>Open PDF · page {source.page}</Text>
+                  )}
                 </View>
                 <Icon name="foward" size={16} color={theme.colors.grey[300]} />
               </TouchableOpacity>

@@ -77,6 +77,9 @@ export interface MedicalChatSource {
   index: number;
   type: 'attached' | 'literature' | 'drug_label';
   title: string;
+  fileId?: string;
+  page?: number;
+  excerpt?: string;
   // literature only
   authors?: string;
   journal?: string;
@@ -577,6 +580,10 @@ class ApiClient {
 
   async getPDFExtractionStatus(fileId: string): Promise<ApiResponse<{ status: 'processing' | 'completed' | 'failed'; error?: string; ocrPagesCompleted?: number; ocrPagesTotal?: number }>> {
     return this.request(`/upload/pdf/${encodeURIComponent(fileId)}/status`, {}, true);
+  }
+
+  async getUploadedFileUrl(fileId: string): Promise<ApiResponse<{ url: string }>> {
+    return this.request(`/upload/${encodeURIComponent(fileId)}/url`, {}, true);
   }
 
   async waitForPDFExtraction(fileId: string, onProgress?: (completed: number, total: number) => void): Promise<void> {
