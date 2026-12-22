@@ -301,7 +301,7 @@ class ChatController {
       chatService.embedDocument(documentText, chatSession._id.toString(), {
         fileId,
         fileName: file.originalName,
-      }, embeddingProgressSaver(chatSession._id.toString()))
+      }, embeddingProgressSaver(chatSession._id.toString()), file.fileType === 'pdf' ? file.metadata?.pageTexts : undefined)
         .then(async () => {
           await ChatSession.findByIdAndUpdate(chatSession._id, {
             embeddingStatus: 'completed',
@@ -361,6 +361,7 @@ class ChatController {
       let sourceType: 'note' | 'file';
       let refId: string;
       let isImageSource = false;
+      let pageTexts: string[] | undefined;
 
       if (noteId) {
         const note = await Note.findOne({ _id: noteId, userId });
@@ -384,6 +385,7 @@ class ChatController {
         }
 
         if (file.fileType === 'pdf') {
+          pageTexts = file.metadata?.pageTexts;
           if (file.metadata?.ocrText) {
             content = file.metadata.ocrText;
           } else {
@@ -438,7 +440,7 @@ class ChatController {
 
       // Embed in background — client polls GET /chat/:sessionId, same mechanism used for the
       // session's initial source (see pollEmbeddingStatus on the mobile side).
-      chatService.embedDocument(content, sessionId, { attachedTitle: title, attachedType: sourceType }, embeddingProgressSaver(sessionId))
+      chatService.embedDocument(content, sessionId, { attachedTitle: title, attachedType: sourceType, ...(sourceType === 'file' ? { fileId: refId } : {}) }, embeddingProgressSaver(sessionId), pageTexts)
         .then(async (result) => {
           await ChatSession.findByIdAndUpdate(sessionId, {
             embeddingStatus: 'completed',
@@ -658,7 +660,7 @@ class ChatController {
               Array.isArray(excludeImageUrls) ? excludeImageUrls : [],
               language,
               abortController.signal,
-              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, includeInternetSources: documentOnly !== true, ...summaryOptions }
+              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, currentAttachmentPages: attachmentFile?.metadata?.pageTexts, currentAttachmentFileId: attachmentFile?._id?.toString(), includeInternetSources: documentOnly !== true, ...summaryOptions }
             )
           : chatService.chatStream(
               sessionId,

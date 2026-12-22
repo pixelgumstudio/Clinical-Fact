@@ -16,6 +16,7 @@ export interface PdfOcrBatchesOptions {
 export interface PdfOcrBatchesResult {
   text: string;
   pages: number;
+  pageTexts: string[];
 }
 
 /**
@@ -91,7 +92,7 @@ export async function extractPdfOcrBatches(
   // Wait for in-flight calls even after a failure, avoiding orphaned provider requests.
   await Promise.all(Array.from({ length: Math.min(concurrency, pages) }, () => worker()));
   if (failure) throw failure;
-  return { text: results.join('\n\n'), pages };
+  return { text: results.join('\n\n'), pages, pageTexts: results };
 }
 
 export default { extractPdfOcrBatches };

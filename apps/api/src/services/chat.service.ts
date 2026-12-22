@@ -27,6 +27,9 @@ export interface MedicalCitation {
   index: number;
   type: 'attached' | 'literature' | 'drug_label';
   title: string;
+  fileId?: string;
+  page?: number;
+  excerpt?: string;
   // literature only
   authors?: string;
   journal?: string;
@@ -102,6 +105,17 @@ export function selectDocumentExcerpts(text: string, query: string, maxChars = 7
     .sort((a, b) => a.index - b.index).map(chunk => chunk.text).join('\n…\n');
 }
 
+/** Pick page-scoped excerpts; page numbers are tied to extraction, never inferred by the model. */
+export function selectPageExcerpts(pages: string[], query: string, limit = 5): Array<{ page: number; text: string }> {
+  const terms = [...new Set((query.toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || [])
+    .filter(word => !['attached', 'document', 'conversation', 'context', 'about', 'using', 'with', 'what', 'from', 'this', 'that', 'have', 'your', 'does', 'please'].includes(word)))];
+  const ranked = pages.map((text, index) => ({ page: index + 1, text, score: terms.reduce((n, word) => n + (text.toLocaleLowerCase().includes(word) ? 1 : 0), 0) }))
+    .filter(item => item.text.trim()).sort((a, b) => b.score - a.score || a.page - b.page);
+  // If some pages match, avoid presenting unrelated pages as evidence.
+  return (ranked[0]?.score ? ranked.filter(item => item.score > 0) : ranked).slice(0, limit)
+    .map(({ page, text }) => ({ page, text: selectDocumentExcerpts(text, query, 1400) }));
+}
+
 class ChatService {
   /**
    * Embed document for RAG chat
@@ -111,7 +125,8 @@ class ChatService {
     sessionId: string,
     metadata: any = {},
     /** Percent done (0-100), reported as chunks are embedded; stays below 100 until stored. */
-    onProgress?: (percent: number) => void
+    onProgress?: (percent: number) => void,
+    pageTexts?: string[]
   ): Promise<{
     chunksCount: number;
     sessionId: string;
@@ -126,7 +141,19 @@ class ChatService {
         separators: ['\n\n', '\n', '. ', ' ', ''],
       });
 
-      const chunks = await textSplitter.splitText(documentText);
+      const chunks: string[] = [];
+      const chunkMetadata: Array<Record<string, unknown>> = [];
+      if (pageTexts?.length && metadata.fileId) {
+        for (let index = 0; index < pageTexts.length; index++) {
+          const pageChunks = await textSplitter.splitText(pageTexts[index] || '');
+          for (const chunk of pageChunks) {
+            chunks.push(chunk);
+            chunkMetadata.push({ page: index + 1 });
+          }
+        }
+      } else {
+        chunks.push(...await textSplitter.splitText(documentText));
+      }
       console.log(`✂️ Split document into ${chunks.length} chunks (1500 char size, 300 overlap)`);
 
       // Generate embeddings for all chunks
@@ -136,7 +163,7 @@ class ChatService {
       console.log(`✅ Generated ${embeddings.length} embeddings`);
 
       // Store in vector database
-      await vectorDbService.storeEmbeddings(sessionId, chunks, embeddings, metadata);
+      await vectorDbService.storeEmbeddings(sessionId, chunks, embeddings, metadata, chunkMetadata);
 
       return {
         chunksCount: chunks.length,
@@ -156,7 +183,7 @@ class ChatService {
     sessionId: string,
     userMessage: string,
     retrievalStartedAt: number
-  ): Promise<{ context: string; count: number } | null> {
+  ): Promise<{ context: string; count: number; sources: MedicalCitation[] } | null> {
     // Generate embedding for user question
     const queryEmbedding = await embeddingService.generateQueryEmbedding(userMessage);
 
@@ -213,7 +240,11 @@ class ChatService {
       })
       .join('\n\n---\n\n');
 
-    return { context, count: uniqueChunks.length };
+    const sources: MedicalCitation[] = contextChunks.flatMap((chunk, i) =>
+      typeof chunk.metadata?.fileId === 'string' && Number.isInteger(chunk.metadata?.page)
+        ? [{ index: i + 1, type: 'attached' as const, title: chunk.metadata.fileName || chunk.metadata.attachedTitle || 'Attached document', fileId: chunk.metadata.fileId, page: chunk.metadata.page, excerpt: this.truncateText(chunk.text, 800) }]
+        : []);
+    return { context, count: uniqueChunks.length, sources };
   }
 
   /**
@@ -246,6 +277,7 @@ class ChatService {
     const canUseStoredText = sourceText.length > 0 && !options.hasAttachedSources;
     let context = '';
     let chunkCount = 0;
+    let documentSources: MedicalCitation[] = [];
 
     if (canUseStoredText && WHOLE_DOCUMENT_INTENT.test(userMessage)) {
       context = await summarizeDocumentInBatches(sourceText, language, signal);
@@ -253,7 +285,7 @@ class ChatService {
     } else if (canUseStoredText && options.forceStoredText) {
       context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
     } else {
-      let local: { context: string; count: number } | null = null;
+      let local: { context: string; count: number; sources: MedicalCitation[] } | null = null;
       try {
         local = await this.retrieveLocalContext(sessionId, userMessage, retrievalStartedAt);
       } catch (error: any) {
@@ -267,6 +299,7 @@ class ChatService {
       if (local) {
         context = local.context;
         chunkCount = local.count;
+        documentSources = local.sources;
       } else if (!context) {
         if (canUseStoredText) {
           context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
@@ -329,9 +362,8 @@ ${context}${languageInstruction}`;
       { role: 'user' as const, content: userMessage },
     ];
 
-    // Sources stay hardcoded empty here, matching the pre-streaming behavior — the real
-    // per-chunk source data is computed above but not surfaced to the client on this path.
-    yield { type: 'metadata', metadata: { sources: [] } };
+    // Expose only page references whose provenance was stored with an indexed chunk.
+    yield { type: 'metadata', metadata: { sources: documentSources } };
 
     const upstream = deepResearch
       ? await aiService.chatWithSearchStream(messages, systemInstruction, signal)
@@ -367,6 +399,8 @@ ${context}${languageInstruction}`;
       sourceContent?: string;
       currentAttachmentContent?: string;
       currentAttachmentTitle?: string;
+      currentAttachmentPages?: string[];
+      currentAttachmentFileId?: string;
       documentForSummaryContent?: string;
       documentForSummaryTitle?: string;
       includeInternetSources?: boolean;
@@ -473,13 +507,23 @@ ${context}${languageInstruction}`;
       const isBatchSummary = summaryDocument.trim().length > 7000;
       contextBlocks.push(`[${citationIndex}] ${title} (${isBatchSummary ? 'summaries covering every section of the uploaded document' : 'document just uploaded'})\n${documentSummarySettled.value}`);
     } else if (options.currentAttachmentContent?.trim()) {
-      citationIndex++;
       const title = options.currentAttachmentTitle || 'Attached document';
       const latestQuestion = [...history].reverse().find(item => item.role === 'user')?.content || '';
       const query = /^Use the attached document in the context of our conversation\.?$/i.test(userQuery)
         ? latestQuestion : userQuery;
-      citations.push({ index: citationIndex, type: 'attached', title });
-      contextBlocks.push(`[${citationIndex}] ${title} (relevant excerpts from the uploaded document)\n${selectDocumentExcerpts(options.currentAttachmentContent, query)}`);
+      const pages = options.currentAttachmentFileId && options.currentAttachmentPages?.length
+        ? selectPageExcerpts(options.currentAttachmentPages, query) : [];
+      if (pages.length) {
+        for (const page of pages) {
+          citationIndex++;
+          citations.push({ index: citationIndex, type: 'attached', title, fileId: options.currentAttachmentFileId, page: page.page, excerpt: page.text });
+          contextBlocks.push(`[${citationIndex}] ${title}, page ${page.page} (from your uploaded document)\n${page.text}`);
+        }
+      } else {
+        citationIndex++;
+        citations.push({ index: citationIndex, type: 'attached', title });
+        contextBlocks.push(`[${citationIndex}] ${title} (relevant excerpts from the uploaded document)\n${selectDocumentExcerpts(options.currentAttachmentContent, query)}`);
+      }
     } else if (options.sourceContent?.trim() && attachedChunks.length === 0) {
       citationIndex++;
       citations.push({ index: citationIndex, type: 'attached', title: 'Attached document' });
@@ -487,8 +531,8 @@ ${context}${languageInstruction}`;
     }
     for (const chunk of attachedChunks) {
       citationIndex++;
-      const title = chunk.metadata?.attachedTitle || chunk.metadata?.noteTitle || 'Attached document';
-      citations.push({ index: citationIndex, type: 'attached', title });
+      const title = chunk.metadata?.attachedTitle || chunk.metadata?.fileName || chunk.metadata?.noteTitle || 'Attached document';
+      citations.push({ index: citationIndex, type: 'attached', title, ...(typeof chunk.metadata?.fileId === 'string' && Number.isInteger(chunk.metadata?.page) ? { fileId: chunk.metadata.fileId, page: chunk.metadata.page, excerpt: this.truncateText(chunk.text, 800) } : {}) });
       contextBlocks.push(`[${citationIndex}] "${title}" (from your attached material)\n${this.truncateText(chunk.text, 800)}`);
     }
 

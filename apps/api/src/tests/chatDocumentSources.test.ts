@@ -1,6 +1,6 @@
 jest.mock('../services/ai.service.ts', () => ({ __esModule: true, default: { searchWebWithin: jest.fn(), chatWithGroundingStream: jest.fn(), chatStream: jest.fn(), chat: jest.fn() } }));
-jest.mock('../services/embedding.vertexai.service', () => ({ __esModule: true, default: { generateQueryEmbedding: jest.fn().mockResolvedValue([1]) } }));
-jest.mock('../services/vectorDb.service', () => ({ __esModule: true, default: { searchSimilar: jest.fn().mockResolvedValue([]) } }));
+jest.mock('../services/embedding.vertexai.service', () => ({ __esModule: true, default: { generateQueryEmbedding: jest.fn().mockResolvedValue([1]), generateEmbeddings: jest.fn() } }));
+jest.mock('../services/vectorDb.service', () => ({ __esModule: true, default: { searchSimilar: jest.fn().mockResolvedValue([]), storeEmbeddings: jest.fn() } }));
 jest.mock('../services/europePmc.service', () => ({ __esModule: true, default: { search: jest.fn().mockResolvedValue([]) } }));
 jest.mock('../services/semanticScholar.service', () => ({ __esModule: true, default: { search: jest.fn().mockResolvedValue([]) } }));
 jest.mock('../services/pubmed.service', () => ({ __esModule: true, default: { search: jest.fn().mockResolvedValue([]) } }));
@@ -8,6 +8,8 @@ jest.mock('../services/openFda.service', () => ({ __esModule: true, default: { s
 jest.mock('../services/chatImages.service', () => ({ __esModule: true, default: { find: jest.fn().mockResolvedValue([]) } }));
 
 import chatService from '../services/chat.service';
+import vectorDb from '../services/vectorDb.service';
+import embedding from '../services/embedding.vertexai.service';
 const aiService = require('../services/ai.service.ts').default;
 import europePmc from '../services/europePmc.service';
 import semanticScholar from '../services/semanticScholar.service';
@@ -119,4 +121,31 @@ test('document-only chat summarizes sections past the old 100,000-character cuto
   expect(prompt).toContain('summary-A');
   expect(prompt).toContain('summary-Z');
   expect((aiService.chat as jest.Mock).mock.calls.some((args: any[]) => args[0][0].content.includes('Z'.repeat(8000)))).toBe(true);
+});
+
+test('a newly uploaded PDF returns the actual page and excerpt used for a question', async () => {
+  const events = [];
+  for await (const event of chatService.chatMedicalLiveStream('What does it say about insulin?', [], undefined, undefined, [], 'en', undefined, {
+    currentAttachmentContent: 'cover\nInsulin needs careful monitoring', currentAttachmentTitle: 'guide.pdf',
+    currentAttachmentFileId: 'file-1', currentAttachmentPages: ['Cover', 'Insulin needs careful monitoring'], includeInternetSources: false,
+  })) events.push(event);
+  expect(events[0]).toMatchObject({ metadata: { sources: [expect.objectContaining({ page: 2, fileId: 'file-1', excerpt: 'Insulin needs careful monitoring' })] } });
+  expect((aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1]).toContain('guide.pdf, page 2');
+});
+
+test('a retrieved PDF chunk keeps its original file and page in citations', async () => {
+  (vectorDb.searchSimilar as jest.Mock).mockResolvedValue([{ text: 'Page five finding', score: 0.9, metadata: { fileId: 'file-1', page: 5, fileName: 'guide.pdf' } }]);
+  const events = [];
+  for await (const event of chatService.chatMedicalLiveStream('What finding?', [], undefined, 'session', [], 'en', undefined, { searchSession: true, includeInternetSources: false })) events.push(event);
+  expect(events[0]).toMatchObject({ metadata: { sources: [expect.objectContaining({ page: 5, fileId: 'file-1', title: 'guide.pdf', excerpt: 'Page five finding' })] } });
+});
+
+test('indexing keeps chunks within their PDF page, including blank pages', async () => {
+  (embedding.generateEmbeddings as jest.Mock).mockImplementation(async (chunks: string[]) => chunks.map(() => [1]));
+  (vectorDb.storeEmbeddings as jest.Mock).mockResolvedValue(undefined);
+  await chatService.embedDocument('legacy text', 'session', { fileId: 'file-1' }, undefined, ['First page content', '', 'Third page content']);
+  const [, chunks, , metadata, pageMetadata] = (vectorDb.storeEmbeddings as jest.Mock).mock.calls[0];
+  expect(chunks).toEqual(['First page content', 'Third page content']);
+  expect(metadata.fileId).toBe('file-1');
+  expect(pageMetadata).toEqual([{ page: 1 }, { page: 3 }]);
 });

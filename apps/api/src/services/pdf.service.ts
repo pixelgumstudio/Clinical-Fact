@@ -13,6 +13,7 @@ try {
 interface PdfExtractionResult {
   text: string;
   pages: number;
+  pageTexts?: string[];
   info: any;
   metadata: any;
   pdfType?: 'pure_text' | 'scanned' | 'hybrid';
@@ -60,7 +61,7 @@ class PdfService {
    * getText() returns a TextResult (`{ text, total, pages[] }`) — there is no
    * `.numpages` field, which is what previously made page counts always read 0.
    */
-  private async runParser(buffer: Buffer): Promise<{ text: string; pageCount: number; info: any }> {
+  private async runParser(buffer: Buffer): Promise<{ text: string; pageCount: number; info: any; pageTexts?: string[] }> {
     const parser = this.getParser();
     const data = new Uint8Array(buffer);
 
@@ -75,6 +76,7 @@ class PdfService {
         const infoResult = await instance.getInfo();
         return {
           text: textResult.text || '',
+          pageTexts: Array.isArray(textResult.pages) ? textResult.pages.map((page: any) => page.text || '') : undefined,
           pageCount: textResult.total ?? infoResult.total ?? 0,
           info: infoResult.info || {},
         };
@@ -187,6 +189,7 @@ class PdfService {
       return {
         text: cleanText,
         pages: pageCount,
+        pageTexts: data.pageTexts,
         info: data.info || {},
         pdfType: detection.pdfType,
         textExtractability: detection.textExtractability,
@@ -264,4 +267,4 @@ class PdfService {
   }
 }
 
-export default new PdfService(); 
+export default new PdfService();
