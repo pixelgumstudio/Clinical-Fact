@@ -14,6 +14,7 @@ import {
   LayoutAnimation,
   UIManager,
   Easing,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
@@ -118,6 +119,7 @@ export const ChatConversationScreen = () => {
   const attachMenuOpacity = useRef(new Animated.Value(0)).current;
   const [pendingAttachment, setPendingAttachment] = useState<PendingAttachment | null>(null);
   const [documentProgress, setDocumentProgress] = useState<{ completed: number; total: number } | null>(null);
+  const [documentStage, setDocumentStage] = useState<'uploading' | 'reading' | 'ready' | null>(null);
   const documentUploadRef = useRef<{ uri: string; promise: Promise<string>; submitted: boolean; ignored: boolean } | null>(null);
   const activeSendRef = useRef<{ cancelled: boolean; onCancel?: () => void } | null>(null);
 
@@ -591,6 +593,7 @@ export const ChatConversationScreen = () => {
     const file = result.assets[0];
     if (documentUploadRef.current && !documentUploadRef.current.submitted) documentUploadRef.current.ignored = true;
     setDocumentProgress(null);
+    setDocumentStage('uploading');
     const task = { uri: file.uri, promise: null as unknown as Promise<string>, submitted: false, ignored: false };
     setPendingAttachment({ uri: file.uri, fileName: file.name, kind: 'document', isUploading: true });
     task.promise = (async () => {
@@ -601,6 +604,7 @@ export const ChatConversationScreen = () => {
       if (!response.success || !response.data) throw new Error(response.message || t('chat.chatConversation.failedToUploadDocument'));
       const fileId = response.data.fileId;
       if (response.data.status === 'processing') {
+        if (!task.ignored && documentUploadRef.current === task) setDocumentStage('reading');
         await api.waitForPDFExtraction(fileId, (completed, total) => {
           if (!task.ignored && documentUploadRef.current === task) setDocumentProgress({ completed, total });
         });
@@ -610,11 +614,12 @@ export const ChatConversationScreen = () => {
     documentUploadRef.current = task;
     try {
       const fileId = await task.promise;
-      if (documentUploadRef.current === task) setDocumentProgress(null);
+      if (documentUploadRef.current === task) { setDocumentProgress(null); setDocumentStage('ready'); }
       if (!task.ignored) setPendingAttachment(current => current?.uri === file.uri ? { uri: file.uri, fileName: file.name, kind: 'document', fileId, isUploading: false } : current);
     } catch (error: any) {
       if (!task.ignored && !task.submitted) {
         setPendingAttachment(current => current?.uri === file.uri ? null : current);
+        if (documentUploadRef.current === task) { setDocumentStage(null); setDocumentProgress(null); }
         showAlert(t('chat.chatConversation.uploadFailed'), error.message || t('chat.chatConversation.failedToUploadDocument'));
       }
     }
@@ -624,6 +629,7 @@ export const ChatConversationScreen = () => {
     if (documentUploadRef.current && documentUploadRef.current.uri === pendingAttachment?.uri) documentUploadRef.current.ignored = true;
     setPendingAttachment(null);
     setDocumentProgress(null);
+    setDocumentStage(null);
   };
 
   const handleSaveRename = async () => {
@@ -1317,7 +1323,21 @@ export const ChatConversationScreen = () => {
           ListFooterComponent={
             <>
               {sessionId && <ChatGeneratedContentSection chatSessionId={sessionId} />}
-              {showTypingIndicator && (processingDocument ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700], margin: spacing[2] }}>{documentProgress ? t('chat.chatConversation.readingPages', { defaultValue: 'Reading pages {{completed}} of {{total}}…', ...documentProgress }) : t('chat.chatConversation.readingDocument', { defaultValue: 'Preparing your document…' })}</Text> : <TypingIndicator />)}
+              {showTypingIndicator && (processingDocument ? (
+                <View style={{ margin: spacing[2], gap: spacing[2] }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
+                    <ActivityIndicator size="small" color={theme.colors.yale[700]} />
+                    <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.grey[700] }}>
+                      {documentStage === 'uploading' ? t('chat.chatConversation.uploadingFile', { defaultValue: 'Uploading your document…' }) : documentStage === 'reading' && documentProgress ? t('chat.chatConversation.readingPages', { defaultValue: 'Read {{completed}} of {{total}} pages…', ...documentProgress }) : documentStage === 'reading' ? t('chat.chatConversation.readingDocument', { defaultValue: 'Reading your document…' }) : t('chat.chatConversation.preparingAnswer', { defaultValue: 'Preparing your answer…' })}
+                    </Text>
+                  </View>
+                  {documentStage === 'reading' && documentProgress && documentProgress.total > 0 && (
+                    <View accessible accessibilityLabel={t('chat.chatConversation.documentProgress', { defaultValue: 'Document reading progress' })} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: documentProgress.total, now: Math.min(documentProgress.completed, documentProgress.total) }} style={{ height: 3, backgroundColor: theme.colors.grey[100], borderRadius: 2, overflow: 'hidden' }}>
+                      <View style={{ height: '100%', width: `${Math.min(100, Math.max(0, documentProgress.completed / documentProgress.total * 100))}%`, backgroundColor: theme.colors.yale[700] }} />
+                    </View>
+                  )}
+                </View>
+              ) : <TypingIndicator />)}
             </>
           }
         />
@@ -1338,6 +1358,7 @@ export const ChatConversationScreen = () => {
           embeddingStatus={embeddingStatus}
           canChatDuringIndexing={!isMedical && attachedSources.length === 0 && (type === 'pdf' || type === 'document' || type === 'image')}
           documentProgress={documentProgress}
+          documentStage={documentStage}
           type={type}
           isSendingMessage={isSendingMessage}
           isInputFocused={isInputFocused}

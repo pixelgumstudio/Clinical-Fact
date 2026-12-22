@@ -22,6 +22,7 @@ interface ChatComposerProps {
   embeddingStatus: string;
   canChatDuringIndexing: boolean;
   documentProgress: { completed: number; total: number } | null;
+  documentStage: 'uploading' | 'reading' | 'ready' | null;
   type: ChatSourceType;
   isSendingMessage: boolean;
   isInputFocused: boolean;
@@ -58,6 +59,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   embeddingStatus,
   canChatDuringIndexing,
   documentProgress,
+  documentStage,
   type,
   isSendingMessage,
   isInputFocused,
@@ -101,34 +103,45 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           </View>
         )}
         <View style={styles.inputBody}>
-          {pendingAttachment && (
-            <View style={styles.pendingAttachmentThumb}>
-              {pendingAttachment.kind === 'image' ? (
-                <Image source={{ uri: pendingAttachment.uri }} style={styles.pendingAttachmentImage} />
-              ) : (
-                <View style={styles.pendingAttachmentFileIcon}>
-                  <Icon name="files" size={28} color={theme.colors.yale[900]} />
+          {pendingAttachment?.kind === 'document' && (
+            <View style={styles.documentCard}>
+              <View style={styles.documentIcon}><Icon name="files" size={22} color={theme.colors.yale[900]} /></View>
+              <View style={styles.documentDetails}>
+                <Text numberOfLines={1} style={styles.documentName}>{pendingAttachment.fileName}</Text>
+                <View style={styles.documentStatusRow}>
+                  <Text style={styles.documentType}>{pendingAttachment.fileName.includes('.') ? (pendingAttachment.fileName.split('.').pop()?.slice(0, 6).toUpperCase() || 'FILE') : 'FILE'}</Text>
+                  <Text accessibilityLiveRegion="polite" style={styles.documentStatus}>
+                  {pendingAttachment.isUploading
+                    ? documentStage === 'uploading'
+                      ? t('chat.chatComposer.uploadingFile', { defaultValue: 'Uploading…' })
+                      : documentProgress
+                        ? t('chat.chatComposer.readingPages', { defaultValue: 'Read {{completed}} of {{total}} pages…', ...documentProgress })
+                        : t('chat.chatComposer.readingFile', { defaultValue: 'Reading document…' })
+                    : t('chat.chatComposer.readyToSend', { defaultValue: 'Ready to send' })}
+                  </Text>
                 </View>
-              )}
-              {pendingAttachment.isUploading && (
-                <View style={styles.pendingAttachmentUploadingOverlay}>
-                  <ActivityIndicator size="small" color={colors.white} />
-                </View>
-              )}
-              <TouchableOpacity
-                style={styles.pendingAttachmentClose}
-                onPress={onRemovePendingAttachment}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Icon name="close" size={14} color={theme.colors.grey[900]} />
+                {pendingAttachment.isUploading && documentProgress && documentProgress.total > 0 && (
+                  <View accessible accessibilityLabel={t('chat.chatComposer.documentProgress', { defaultValue: 'Document reading progress' })} style={styles.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: documentProgress.total, now: Math.min(documentProgress.completed, documentProgress.total) }}>
+                    <View style={[styles.progressFill, { width: `${Math.min(100, Math.max(0, documentProgress.completed / documentProgress.total * 100))}%` }]} />
+                  </View>
+                )}
+              </View>
+              {pendingAttachment.isUploading && !documentProgress && <ActivityIndicator size="small" color={theme.colors.yale[700]} />}
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('chat.chatComposer.removeAttachment', { defaultValue: 'Remove attachment' })} onPress={onRemovePendingAttachment} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <Icon name="close" size={16} color={theme.colors.grey[900]} />
               </TouchableOpacity>
             </View>
           )}
-          {pendingAttachment?.kind === 'document' && <Text numberOfLines={1} style={styles.attachmentFileName}>{pendingAttachment.fileName}</Text>}
-          {pendingAttachment?.isUploading && <Text accessibilityLiveRegion="polite" style={styles.characterCount}>{pendingAttachment.kind === 'document' ? (documentProgress ? t('chat.chatComposer.readingPages', { defaultValue: 'Reading pages {{completed}} of {{total}}…', ...documentProgress }) : t('chat.chatComposer.uploadingDocument', { defaultValue: 'Preparing your document…' })) : t('chat.chatComposer.uploadingImage', { defaultValue: 'Uploading your image…' })}</Text>}
+          {pendingAttachment?.kind === 'image' && (
+            <View style={styles.pendingAttachmentThumb}>
+              <Image source={{ uri: pendingAttachment.uri }} style={styles.pendingAttachmentImage} />
+              {pendingAttachment.isUploading && <View style={styles.pendingAttachmentUploadingOverlay}><ActivityIndicator size="small" color={colors.white} /></View>}
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('chat.chatComposer.removeAttachment', { defaultValue: 'Remove attachment' })} style={styles.pendingAttachmentClose} onPress={onRemovePendingAttachment} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}><Icon name="close" size={14} color={theme.colors.grey[900]} /></TouchableOpacity>
+            </View>
+          )}
           <TextInput
             style={styles.textInput}
-            placeholder={getPlaceholder(sessionId, canChatDuringIndexing ? 'completed' : embeddingStatus, type)}
+            placeholder={pendingAttachment?.kind === 'document' ? t('chat.chatComposer.askAboutFile', { defaultValue: 'Ask about this file (optional)' }) : getPlaceholder(sessionId, canChatDuringIndexing ? 'completed' : embeddingStatus, type)}
             placeholderTextColor={theme.colors.grey[300]}
             value={message}
             onChangeText={onChangeMessage}
@@ -243,10 +256,30 @@ const styles = StyleSheet.create({
     padding: theme.spacing[4], // 16
     gap: theme.spacing[4], // 16
   },
-  attachmentFileName: {
-    ...theme.typography.textStyles.p2,
-    color: theme.colors.grey[700],
+  documentCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    width: 290,
+    gap: theme.spacing[2],
+    padding: theme.spacing[2],
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.grey[100],
+    backgroundColor: theme.colors.linen[100],
   },
+  documentIcon: {
+    width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
+    borderRadius: theme.borderRadius.md, backgroundColor: colors.white,
+  },
+  documentDetails: { flex: 1, minWidth: 0, gap: 2 },
+  documentName: { ...theme.typography.textStyles.subtitle2, color: theme.colors.grey[900] },
+  documentStatusRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing[2] },
+  documentType: { ...theme.typography.textStyles.label2, color: theme.colors.yale[700] },
+  documentStatus: { ...theme.typography.textStyles.p3, color: theme.colors.grey[600], flexShrink: 1 },
+  progressTrack: { height: 3, borderRadius: 2, backgroundColor: theme.colors.grey[100], overflow: 'hidden', marginTop: 2 },
+  progressFill: { height: '100%', backgroundColor: theme.colors.yale[700], borderRadius: 2 },
   pendingAttachmentThumb: {
     width: 80,
     height: 80,
