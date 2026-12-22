@@ -83,8 +83,6 @@ const ATTACHED_BUDGET_MS = 10000;
 
 export const WHOLE_DOCUMENT_INTENT =
   /\b(summari[sz]e|summary|overview|outline|key (points|takeaways|ideas|concepts)|main (points|ideas|topics)|tl;?dr|recap|what('?s| is) (this|the) (note|document|file|pdf|lecture|material|text) (about|covering)|explain (this|the) (whole |entire )?(note|document|file|pdf|lecture|material))\b/i;
-// ~25,000 tokens: a long lecture fits, and a message stays affordable.
-const WHOLE_DOCUMENT_MAX_CHARS = 100000;
 // When retrieval fails and we fall back to the stored text, send a smaller slice.
 const FALLBACK_DOCUMENT_MAX_CHARS = 40000;
 
@@ -218,11 +216,6 @@ class ChatService {
     return { context, count: uniqueChunks.length };
   }
 
-  /** The stored document text as a context block, capped so very long documents stay affordable. */
-  private storedTextContext(text: string, maxChars: number): string {
-    return text.length > maxChars ? `${text.slice(0, maxChars)}\n\n[The rest of the document is not shown.]` : text;
-  }
-
   /**
    * Chat with document using RAG — streaming. Yields one `metadata` event (after retrieval,
    * before generation starts), then one `chunk` event per text delta from the LLM. The caller
@@ -248,17 +241,17 @@ class ChatService {
 
     const retrievalStartedAt = performance.now();
 
-    // Whole-document mode. "Summarize this note" doesn't resemble any one passage, so retrieving the few
-    // passages closest to the question gives a poor summary — send the document itself (up to a cap).
-    // Also used while indexing is still running, and as the fallback when retrieval fails or finds nothing.
+    // Summaries process every section; targeted questions use retrieval or bounded relevant excerpts.
     const sourceText = (options.sourceContent || '').trim();
     const canUseStoredText = sourceText.length > 0 && !options.hasAttachedSources;
     let context = '';
     let chunkCount = 0;
 
-    if (canUseStoredText && (options.forceStoredText || WHOLE_DOCUMENT_INTENT.test(userMessage))) {
-      context = this.storedTextContext(sourceText, WHOLE_DOCUMENT_MAX_CHARS);
-      console.log(`📖 Answering from the whole document (${Math.min(sourceText.length, WHOLE_DOCUMENT_MAX_CHARS)} chars)`);
+    if (canUseStoredText && WHOLE_DOCUMENT_INTENT.test(userMessage)) {
+      context = await summarizeDocumentInBatches(sourceText, language, signal);
+      console.log('📖 Answering from section summaries of the complete extracted document');
+    } else if (canUseStoredText && options.forceStoredText) {
+      context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
     } else {
       let local: { context: string; count: number } | null = null;
       try {
@@ -268,7 +261,7 @@ class ChatService {
         // e.g. the embedding quota is exhausted or the vector database is down — the document text
         // is stored on the session, so the chat can still answer from it.
         console.warn(`⚠️ Document retrieval failed (${error.message}) — answering from the stored document text instead`);
-        context = this.storedTextContext(sourceText, FALLBACK_DOCUMENT_MAX_CHARS);
+        context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
       }
 
       if (local) {
@@ -276,7 +269,7 @@ class ChatService {
         chunkCount = local.count;
       } else if (!context) {
         if (canUseStoredText) {
-          context = this.storedTextContext(sourceText, FALLBACK_DOCUMENT_MAX_CHARS);
+          context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
         } else {
           yield { type: 'metadata', metadata: { sources: [] } };
           yield {
