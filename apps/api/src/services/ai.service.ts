@@ -278,7 +278,8 @@ class AiService {
   private async *geminiChatStream(
     messages: ChatMessage[],
     systemInstruction?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    verbatimLookup = false
   ): AsyncGenerator<string, void, unknown> {
     const ai = this.getGemini();
     const contents = this.toGeminiContents(messages);
@@ -291,11 +292,14 @@ class AiService {
         const stream = await ai.models.generateContentStream({
           model,
           contents,
-          config: this.geminiConfig(model, {
-            systemInstruction: systemInstruction || undefined,
-            maxOutputTokens: GEMINI_CHAT_MAX_OUTPUT_TOKENS,
-            abortSignal: signal,
-          }),
+          config: {
+            ...this.geminiConfig(model, {
+              systemInstruction: systemInstruction || undefined,
+              maxOutputTokens: GEMINI_CHAT_MAX_OUTPUT_TOKENS,
+              abortSignal: signal,
+            }),
+            ...(verbatimLookup && /^gemini-3.*flash/i.test(model) ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
+          },
         });
         let usage: Parameters<typeof this.logGeminiUsage>[2];
         let finishReason: string | undefined;
@@ -710,13 +714,14 @@ class AiService {
   async *chatStream(
     messages: ChatMessage[],
     systemInstruction?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    verbatimLookup = false
   ): AsyncGenerator<string, void, unknown> {
     const startedAt = performance.now();
     let emittedAny = false;
 
     if (this.useGemini) {
-      for await (const piece of this.geminiChatStream(messages, systemInstruction, signal)) {
+      for await (const piece of this.geminiChatStream(messages, systemInstruction, signal, verbatimLookup)) {
         if (!emittedAny) {
           console.log(`⏱️ TTFT (Gemini): ${(performance.now() - startedAt).toFixed(0)}ms`);
         }
@@ -940,7 +945,8 @@ class AiService {
     systemInstruction?: string,
     signal?: AbortSignal,
     /** Web results already fetched by the caller (so the search could run in parallel with other work). */
-    prefetchedWebResults?: { uri: string; title: string; content: string }[]
+    prefetchedWebResults?: { uri: string; title: string; content: string }[],
+    verbatimLookup = false
   ): Promise<{ stream: AsyncGenerator<string, void, unknown>; groundingSources: { uri: string; title: string }[] }> {
     const lastMessage = messages[messages.length - 1];
     const webResults = prefetchedWebResults ?? (await this.searchWeb(lastMessage.content));
@@ -955,7 +961,7 @@ class AiService {
     console.log(`🔎 Grounded chat stream starting, ${groundingSources.length} grounding sources`);
 
     return {
-      stream: this.chatStream(messages, `${systemInstruction || ''}${webContext}`, signal),
+      stream: this.chatStream(messages, `${systemInstruction || ''}${webContext}`, signal, verbatimLookup),
       groundingSources,
     };
   }

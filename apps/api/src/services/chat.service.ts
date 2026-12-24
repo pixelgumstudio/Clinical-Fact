@@ -451,7 +451,14 @@ ${context}${languageInstruction}`;
     // Search with the document title rather than sending its raw contents to public search providers.
     const searchQuery = summaryRequest && options.currentAttachmentTitle
       ? options.currentAttachmentTitle.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120) : userQuery;
-    const includeInternetSources = options.includeInternetSources !== false;
+    const requestsQuotation = /\b(?:quote|verbatim)\b/i.test(userQuery)
+      && !/\b(?:explain|why|compare|interpret|recommend|diagnos\w*|dose|dosage|treat\w*)\b/i.test(userQuery);
+    // Typed mobile follow-ups normally enable live search. A request for exact wording
+    // from the uploaded file can be satisfied by that file alone.
+    const requestsAttachedQuote = requestsQuotation && !!options.fallbackSources?.length
+      && /\b(?:attached|uploaded)\b/i.test(userQuery) && /\b(?:pdf|document|file)\b/i.test(userQuery)
+      && !/\b(?:also|and then|web|internet|online|external|literature|guidelines?|studies|pubmed|research|latest|verify|fact.check)\b/i.test(userQuery);
+    const includeInternetSources = options.includeInternetSources !== false && !requestsAttachedQuote;
     const webPromise = includeInternetSources ? aiService.searchWebWithin(searchQuery, SOURCES_BUDGET_MS) : Promise.resolve([]);
     // A full summary is needed only when requested; specific questions can use relevant passages.
     const summaryDocument = WHOLE_DOCUMENT_INTENT.test(userQuery)
@@ -463,10 +470,12 @@ ${context}${languageInstruction}`;
 
     // All pages of a short PDF fit in the prompt alongside the external references.
     const soleSource = options.fallbackSources?.length === 1 ? options.fallbackSources[0] : undefined;
+    // A PDF-only turn has no external results competing for the prompt budget.
+    const pageTextBudget = includeInternetSources ? 6000 : 16000;
     const directPages = !options.fallbackIncomplete && !summaryDocument && !options.currentAttachmentContent
       && !options.sourceContent?.trim() && soleSource?.fileId && soleSource.pageTexts?.length
-      && soleSource.pageTexts.length <= 8 && soleSource.text.length <= 6000
-      && soleSource.pageTexts.reduce((length, page) => length + page.length, 0) <= 6000
+      && soleSource.pageTexts.length <= 8 && soleSource.text.length <= pageTextBudget
+      && soleSource.pageTexts.reduce((length, page) => length + page.length, 0) <= pageTextBudget
       && soleSource.pageTexts.some(page => page.trim())
       ? soleSource.pageTexts : undefined;
 
@@ -645,10 +654,9 @@ ${context}${languageInstruction}`;
     // Groq sees never blows the account's 8000 TPM cap regardless of combination. Truncated
     // from the end so it keeps attached material and the earliest (highest-relevance) results,
     // matching the priority the system instruction below already tells the model to use.
-    const MAX_CONTEXT_CHARS = 12000;
     let context = contextBlocks.join('\n\n---\n\n');
-    if (context.length > MAX_CONTEXT_CHARS) {
-      context = `${context.slice(0, MAX_CONTEXT_CHARS)}…`;
+    if (!(directPages && !includeInternetSources) && context.length > 12000) {
+      context = `${context.slice(0, 12000)}…`;
     }
 
     const systemInstruction = `${summaryDocument ? 'Summarize the uploaded document using only its provided text or section summaries, including key points from across all sections. Do not invent details. Then answer any specific question the user asked.\n\n' : options.currentAttachmentContent ? 'Answer the user’s question using the uploaded document and the preceding conversation. If the excerpts do not answer it, say so. Do not generate an unsolicited full summary.\n\n' : ''}${includeInternetSources ? '' : 'Use only the provided document and conversation; do not add outside information.\n\n'}You are Clinical Fact, an expert clinical tutor for nursing and medical students — think of a sharp senior clinician who teaches well. Answer from your own medical knowledge, reason carefully, and be accurate: this is exam and practice preparation, so correctness matters more than anything else.
@@ -699,7 +707,8 @@ ${context || 'No sources found — answer from your own medical knowledge.'}\n\n
     // Note: EuropePmcFilters (date range/source categories) only ever apply to the Europe PMC
     // search above — Tavily web grounding has no equivalent filter API and always searches
     // the trusted-domain web unfiltered.
-    const { stream, groundingSources } = await aiService.chatWithGroundingStream(messages, systemInstruction, signal, webResults);
+    const verbatimLookup = requestsQuotation && !includeInternetSources && citations.some(source => source.type === 'attached');
+    const { stream, groundingSources } = await aiService.chatWithGroundingStream(messages, systemInstruction, signal, webResults, verbatimLookup);
 
     // First metadata event goes out immediately, without images, so citations show right away.
     yield {

@@ -206,3 +206,36 @@ test('a longer PDF still uses indexed retrieval', async () => {
   })) { /* consume */ }
   expect(vectorDb.searchSimilar).toHaveBeenCalled();
 });
+
+test('a document-only quote lookup can cite the last page beyond the normal search context limit', async () => {
+  const pages = ['a'.repeat(6500), '', 'b'.repeat(6500) + ' Last page marker.'];
+  const events = [];
+  for await (const event of chatService.chatMedicalLiveStream('Quote one phrase verbatim.', [], undefined, 'session', [], 'en', undefined, {
+    searchSession: true, includeInternetSources: false,
+    fallbackSources: [{ title: 'Guide.pdf', fileId: 'f1', text: pages.join('\n'), pageTexts: pages }],
+  })) events.push(event);
+  expect(embedding.generateQueryEmbedding).not.toHaveBeenCalled();
+  expect(events[0]).toMatchObject({ metadata: { sources: [{ page: 1 }, { page: 3 }] } });
+  const [, prompt, , , verbatimLookup] = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0];
+  expect(prompt).toContain('Last page marker.');
+  expect(verbatimLookup).toBe(true);
+});
+
+test('a request to explain a quotation keeps normal reasoning', async () => {
+  for await (const _ of chatService.chatMedicalLiveStream('Quote the PDF and explain why.', [], undefined, 'session', [], 'en', undefined, {
+    includeInternetSources: false, fallbackSources: [{ title: 'Guide.pdf', fileId: 'f1', text: 'Material', pageTexts: ['Material'] }],
+  })) { /* consume */ }
+  expect((aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][4]).toBe(false);
+});
+
+test.each([
+  ['Quote one phrase from the attached PDF.', false],
+  ['Quote the attached PDF and compare it with current guidelines.', true],
+  ['Quote the uploaded file and find external sources.', true],
+  ['Explain evaluation in the attached PDF.', true],
+])('chooses sources for the mobile follow-up "%s"', async (question, externalSearch) => {
+  for await (const _ of chatService.chatMedicalLiveStream(question, [], undefined, 'session', [], 'en', undefined, {
+    includeInternetSources: true, fallbackSources: [{ title: 'Guide.pdf', fileId: 'f1', text: 'Material', pageTexts: ['Material'] }],
+  })) { /* consume */ }
+  expect((europePmc.search as jest.Mock).mock.calls.length > 0).toBe(externalSearch);
+});
