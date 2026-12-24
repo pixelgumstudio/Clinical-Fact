@@ -45,3 +45,30 @@ test('does not answer as if an unavailable attachment was read', async () => {
   expect(response.status).toHaveBeenCalledWith(409);
   expect(chatService.chatMedicalLiveStream).not.toHaveBeenCalled();
 });
+
+test('delivers follow-up suggestions while the chat-list summary is still pending', async () => {
+  const session: any = {
+    sourceType: 'pdf', embeddingStatus: 'completed', sourceContent: 'Original document',
+    attachedSources: [], messages: [{ role: 'assistant', content: 'Earlier reply' }], save: jest.fn(),
+  };
+  jest.spyOn(ChatSession, 'findOne').mockResolvedValue(session);
+  jest.spyOn(ChatSession, 'findById').mockResolvedValue(session);
+  jest.spyOn(ChatSession, 'updateOne').mockResolvedValue({} as any);
+  (chatService.chatMedicalLiveStream as jest.Mock).mockImplementation(async function* () { yield { type: 'chunk', text: 'Answer' }; });
+  (notificationService.sendJobCompletionNotification as jest.Mock).mockResolvedValue(undefined);
+  let finishSummary!: (summary: string) => void;
+  chatService.summarizeChat = jest.fn(() => new Promise(resolve => { finishSummary = resolve; }));
+  chatService.generateFollowUpQuestions = jest.fn().mockResolvedValue(['What happens next?']);
+  const request: any = { user: { _id: 'user-1' }, params: { sessionId: 'chat-1' }, body: { mode: 'medical_live', message: 'Explain the finding' } };
+  const response: any = { writableEnded: false, setHeader: jest.fn(), flushHeaders: jest.fn(), on: jest.fn(), write: jest.fn(), end: jest.fn() };
+  const sending = controller.sendMessage(request, response);
+  await new Promise(resolve => setImmediate(resolve));
+  try {
+    expect(response.write).toHaveBeenCalledWith(expect.stringContaining('What happens next?'));
+    expect(ChatSession.updateOne).not.toHaveBeenCalledWith(expect.anything(), { $set: { summary: expect.any(String) } });
+  } finally {
+    finishSummary('Updated summary');
+    await sending;
+  }
+  expect(ChatSession.updateOne).toHaveBeenCalledWith(expect.anything(), { $set: { summary: 'Updated summary' } });
+});
