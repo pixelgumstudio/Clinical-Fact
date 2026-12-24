@@ -23,19 +23,19 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SLIDES = [
   {
     key: 'slide1',
-    image: require('../../../assets/splashScreenImage.png'),
+    image: require('../../../assets/nurse-tablet-clinical.png'),
     headlineKey: 'auth.intro.slide1.headline',
     descriptionKey: 'auth.intro.slide1.description',
   },
   {
     key: 'slide2',
-    image: require('../../../assets/splashScreenImage2.png'),
+    image: require('../../../assets/doctor-medical-library.png'),
     headlineKey: 'auth.intro.slide2.headline',
     descriptionKey: 'auth.intro.slide2.description',
   },
   {
     key: 'slide3',
-    image: require('../../../assets/splashScreenImage3.png'),
+    image: require('../../../assets/student-study-tablet.png'),
     headlineKey: 'auth.intro.slide3.headline',
     descriptionKey: 'auth.intro.slide3.description',
   },

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image, ImageSourcePropType, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { theme } from '@clinicalfact/design-system';
 
@@ -19,6 +20,12 @@ export const IntroSlide = ({ image, headline, description, children }: IntroSlid
   return (
     <View style={styles.container}>
       <Image source={image} style={styles.heroImage} resizeMode="cover" />
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(2, 26, 39, 0)', 'rgba(2, 26, 39, 0.88)', theme.colors.yale[900]]}
+        locations={[0, 0.6, 1]}
+        style={styles.scrim}
+      />
       <SafeAreaView style={styles.content} edges={['bottom']}>
         <View style={styles.textBlock}>
           <Text style={styles.headline}>{headline}</Text>
@@ -46,7 +53,7 @@ const styles = StyleSheet.create({
     start: 0,
     end: 0,
     bottom: 0,
-    height: '45%',
+    height: '60%',
   },
   content: {
     flex: 1,
