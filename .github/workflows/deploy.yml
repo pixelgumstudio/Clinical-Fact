@@ -63,6 +63,10 @@ jobs:
             set -e
             cd "${{ secrets.DEPLOY_PATH }}"
             git pull --ff-only
+            # The API runs as UID 1001. Preserve root ownership and grant only that UID read access.
+            test -f google-credentials.json
+            command -v setfacl >/dev/null
+            setfacl -m u:1001:r-- google-credentials.json
             docker compose -f docker-compose.prod.yml pull clinicalfact-api
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
             docker image prune -f

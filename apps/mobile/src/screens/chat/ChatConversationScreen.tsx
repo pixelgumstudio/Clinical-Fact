@@ -46,6 +46,7 @@ import { ChatImagePreviewModal } from './ChatConversation/ChatImagePreviewModal'
 import { ChatRenameModal } from './ChatConversation/ChatRenameModal';
 import { ChatAttachSheet } from './ChatConversation/ChatAttachSheet';
 import { ChatComposer } from './ChatConversation/ChatComposer';
+import { lastFollowupMessageId } from './ChatConversation/followUps';
 import { Message, PendingAttachment } from './ChatConversation/types';
 import { Toast } from '../../components/Toast';
 import { MedicalFilterModal } from '../../components/MedicalFilterModal';
@@ -256,6 +257,7 @@ export const ChatConversationScreen = () => {
   // makes FlatList treat it as "the list changed" and re-evaluate everything, which for a chat
   // full of rich content (markdown, citation images) reads as the screen visibly reloading.
   const invertedMessages = useMemo(() => [...messages], [messages]);
+  const visibleFollowupMessageId = useMemo(() => lastFollowupMessageId(messages), [messages]);
   // Mirrors invertedMessages so scrollToMessageTop (called from inside a requestAnimationFrame,
   // after this render has already finished) always reads the current array instead of closing
   // over a stale one from whichever render scheduled the callback.
@@ -320,6 +322,7 @@ export const ChatConversationScreen = () => {
       if (chatId) {
         api.getChatSession(chatId).then((response) => {
           if (response.success && response.data) {
+            if (response.data.sourceType) setIsMedical(response.data.sourceType === 'medical_qa');
             setEmbeddingStatus(response.data.embeddingStatus);
             setEmbeddingProgress(response.data.embeddingProgress);
             setAttachedSources(response.data.attachedSources || []);
@@ -341,6 +344,7 @@ export const ChatConversationScreen = () => {
 
         if (response.success && response.data) {
           setSessionId(response.data._id);
+          if (response.data.sourceType) setIsMedical(response.data.sourceType === 'medical_qa');
           setEmbeddingStatus(response.data.embeddingStatus);
           setEmbeddingProgress(response.data.embeddingProgress);
           setAttachedSources(response.data.attachedSources || []);
@@ -969,12 +973,7 @@ export const ChatConversationScreen = () => {
         }
         setAttachedSources(attachResponse.data?.attachedSources || []);
         setEmbeddingStatus('processing');
-        if (stagedAttachment.kind === 'document') void pollEmbeddingStatus(activeSessionId);
-        else await pollEmbeddingStatus(activeSessionId);
-      } else if (!activeIsMedical && embeddingStatus === 'processing' && attachedSources.length > 0) {
-        // Plain follow-up message in an existing document chat whose embedding (from however
-        // it was originally created) hadn't finished yet.
-        await pollEmbeddingStatus(activeSessionId);
+        void pollEmbeddingStatus(activeSessionId);
       }
 
       if (!activeSessionId || sendAttempt.cancelled) return;
@@ -1215,7 +1214,7 @@ export const ChatConversationScreen = () => {
   const renderMessage = ({ item, index }: { item: Message; index: number }) => (
     <ChatMessageBubble
       item={item}
-      showFollowUps={index === invertedMessages.length - 1}
+      showFollowUps={item.id === visibleFollowupMessageId}
       index={index}
       isSendingMessage={isSendingMessage}
       onPreviewImage={setPreviewImage}
@@ -1356,7 +1355,7 @@ export const ChatConversationScreen = () => {
           onChangeMessage={setMessage}
           sessionId={sessionId}
           embeddingStatus={embeddingStatus}
-          canChatDuringIndexing={!isMedical && attachedSources.length === 0 && (type === 'pdf' || type === 'document' || type === 'image')}
+          canChatDuringIndexing={!!sessionId && (isMedical || attachedSources.length > 0 || type === 'pdf' || type === 'document' || type === 'image' || type === 'note' || type === 'audio')}
           documentProgress={documentProgress}
           documentStage={documentStage}
           type={type}

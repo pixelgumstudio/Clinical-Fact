@@ -102,7 +102,9 @@ class VertexAIEmbeddingService {
       } catch (error: any) {
         lastError = error;
         const status = error.response?.status;
-        const retryable = !status || status === 429 || status >= 500;
+        // Local credential and filesystem errors cannot improve by waiting for a network retry.
+        const permanentLocalError = ['EACCES', 'EPERM', 'ENOENT', 'EISDIR'].includes(error.code);
+        const retryable = !permanentLocalError && (!status || status === 429 || status >= 500);
         if (!retryable || attempt === MAX_ATTEMPTS) break;
 
         const retryAfter = Number(error.response?.headers?.['retry-after']) * 1000;
