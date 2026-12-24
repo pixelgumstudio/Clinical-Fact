@@ -526,17 +526,33 @@ class ChatController {
         return res.status(400).json({ success: false, message, error: message });
       }
 
-      // Live medical mode bypasses the local Qdrant document store entirely,
-      // so it doesn't need to wait on document embedding to finish.
-      // A document whose text is stored on the session can be chatted with before indexing finishes
-      // (or after it failed): chatService.chatStream answers from that text instead of the vector index.
-      // Sessions with later-attached sources still need the index, since the stored text covers only the first.
+      // Keep owned source text available while indexing is pending or unavailable, including
+      // documents attached later to a medical chat. Do not answer as if a missing source was read.
       const hasAttachedSources = (chatSession.attachedSources?.length ?? 0) > 0;
-      const canAnswerFromStoredText = !!chatSession.sourceContent?.trim() && !hasAttachedSources;
-      // The new file is available directly, so its first answer need not wait for indexing.
-      // Older indexed sources can be searched again after indexing completes.
+      const fallbackSources: Array<{ title: string; text: string; fileId?: string; pageTexts?: string[] }> = [];
+      let fallbackIncomplete = false;
+      for (const source of chatSession.attachedSources || []) {
+        if (source.type === 'file') {
+          const file = await File.findOne({ _id: source.refId, userId }).select('originalName metadata.ocrText metadata.pageTexts').lean();
+          const text = file?.metadata?.ocrText?.trim();
+          if (!file || !text) {
+            if (chatSession.embeddingStatus === 'completed') { fallbackIncomplete = true; continue; }
+            return res.status(409).json({ success: false, message: `The attached source ${source.title} is unavailable. Please attach it again.` });
+          }
+          fallbackSources.push({ title: source.title || file.originalName, text, fileId: String(source.refId), pageTexts: file.metadata.pageTexts });
+        } else {
+          const note = await Note.findOne({ _id: source.refId, userId }).select('title extractedContent transcriptText content').lean();
+          const text = (note?.extractedContent || note?.transcriptText || note?.content || '').trim();
+          if (!text) {
+            if (chatSession.embeddingStatus === 'completed') { fallbackIncomplete = true; continue; }
+            return res.status(409).json({ success: false, message: `The attached source ${source.title} is unavailable. Please attach it again.` });
+          }
+          fallbackSources.push({ title: source.title || note?.title || 'Attached note', text });
+        }
+      }
+      const canAnswerFromStoredText = !!chatSession.sourceContent?.trim() || fallbackSources.length > 0;
       const canUseCurrentAttachment = mode === 'medical_live' && !!currentAttachmentText;
-      if (chatSession.embeddingStatus !== 'completed' && !canUseCurrentAttachment && (hasAttachedSources || (mode !== 'medical_live' && !canAnswerFromStoredText))) {
+      if (chatSession.embeddingStatus !== 'completed' && !canUseCurrentAttachment && mode !== 'medical_live' && !canAnswerFromStoredText) {
         return res.status(400).json({
           success: false,
           message: 'Document is still being processed. Please wait a moment.',
@@ -660,7 +676,7 @@ class ChatController {
               Array.isArray(excludeImageUrls) ? excludeImageUrls : [],
               language,
               abortController.signal,
-              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, currentAttachmentPages: attachmentFile?.metadata?.pageTexts, currentAttachmentFileId: attachmentFile?._id?.toString(), includeInternetSources: documentOnly !== true, ...summaryOptions }
+              { searchSession: (chatSession.sourceType !== 'medical_qa' || hasAttachedSources) && chatSession.embeddingStatus === 'completed', sourceContent: chatSession.sourceContent, fallbackSources, fallbackIncomplete, currentAttachmentContent: attachmentFile?.metadata?.ocrText, currentAttachmentTitle: attachmentFile?.originalName, currentAttachmentPages: attachmentFile?.metadata?.pageTexts, currentAttachmentFileId: attachmentFile?._id?.toString(), includeInternetSources: documentOnly !== true, ...summaryOptions }
             )
           : chatService.chatStream(
               sessionId,
@@ -672,6 +688,8 @@ class ChatController {
               {
                 sourceContent: chatSession.sourceContent,
                 hasAttachedSources,
+                fallbackSources,
+                fallbackIncomplete,
                 forceStoredText: chatSession.embeddingStatus !== 'completed',
               }
             );

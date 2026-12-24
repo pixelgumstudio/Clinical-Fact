@@ -54,6 +54,10 @@ avoid colliding with the other project. See step 5.
      (`scp` it up; never commit it — it's already in `.gitignore` and
      `.dockerignore`). `docker-compose.prod.yml` mounts this path
      read-only into the container, since it can't be baked into the image.
+     The API runs as UID 1001. Install `acl` on the host and grant that UID
+     read access with `setfacl -m u:1001:r-- google-credentials.json` in the
+     API deployment directory. The deployment workflow reapplies this ACL
+     after key replacement; keep the file owned by root and never make it public.
    - Note the **Project ID** shown on the console dashboard (not the
      project number, and not necessarily the display name) — that's the
      value for `GOOGLE_PROJECT_ID` below.

@@ -86,9 +86,6 @@ const ATTACHED_BUDGET_MS = 10000;
 
 export const WHOLE_DOCUMENT_INTENT =
   /\b(summari[sz]e|summary|overview|outline|key (points|takeaways|ideas|concepts)|main (points|ideas|topics)|tl;?dr|recap|what('?s| is) (this|the) (note|document|file|pdf|lecture|material|text) (about|covering)|explain (this|the) (whole |entire )?(note|document|file|pdf|lecture|material))\b/i;
-// When retrieval fails and we fall back to the stored text, send a smaller slice.
-const FALLBACK_DOCUMENT_MAX_CHARS = 40000;
-
 /** Pick relevant passages without waiting for a newly attached document to be indexed. */
 export function selectDocumentExcerpts(text: string, query: string, maxChars = 7000): string {
   if (text.length <= maxChars) return text;
@@ -114,6 +111,28 @@ export function selectPageExcerpts(pages: string[], query: string, limit = 5): A
   // If some pages match, avoid presenting unrelated pages as evidence.
   return (ranked[0]?.score ? ranked.filter(item => item.score > 0) : ranked).slice(0, limit)
     .map(({ page, text }) => ({ page, text: selectDocumentExcerpts(text, query, 1400) }));
+}
+
+export interface FallbackChatSource {
+  title: string;
+  text: string;
+  fileId?: string;
+  pageTexts?: string[];
+}
+
+/** Bounded source excerpts keep chat usable when vector indexing or retrieval is unavailable. */
+function fallbackSourceContext(sources: FallbackChatSource[], query: string, startIndex = 0): { context: string; citations: MedicalCitation[] } {
+  const usable = sources.filter(source => source.text.trim());
+  const perSource = Math.max(200, Math.floor(7000 / Math.max(1, usable.length)));
+  const citations: MedicalCitation[] = [];
+  const blocks = usable.map((source, i) => {
+    const selected = source.fileId && source.pageTexts?.length ? selectPageExcerpts(source.pageTexts, query, 1)[0] : undefined;
+    const excerpt = (selected?.text || selectDocumentExcerpts(source.text, query, perSource)).slice(0, perSource);
+    citations.push({ index: startIndex + i + 1, type: 'attached', title: source.title,
+      ...(selected && source.fileId ? { fileId: source.fileId, page: selected.page, excerpt } : {}) });
+    return `[${startIndex + i + 1}] ${source.title}${selected ? `, page ${selected.page}` : ''}\n${excerpt}`;
+  });
+  return { context: blocks.join('\n\n---\n\n'), citations };
 }
 
 class ChatService {
@@ -262,6 +281,8 @@ class ChatService {
     options: {
       /** The session's stored document text. */
       sourceContent?: string;
+      fallbackSources?: FallbackChatSource[];
+      fallbackIncomplete?: boolean;
       /** More documents were attached later; the stored text covers only the first, so it isn't used. */
       hasAttachedSources?: boolean;
       /** Answer from the stored text (indexing not finished). */
@@ -274,7 +295,15 @@ class ChatService {
 
     // Summaries process every section; targeted questions use retrieval or bounded relevant excerpts.
     const sourceText = (options.sourceContent || '').trim();
+    const fallbackSources: FallbackChatSource[] = [
+      ...(sourceText ? [{ title: 'Original document', text: sourceText }] : []),
+      ...(options.fallbackSources || []),
+    ];
     const canUseStoredText = sourceText.length > 0 && !options.hasAttachedSources;
+    const fallback = () => {
+      if (options.fallbackIncomplete) throw new Error('An attached source is temporarily unavailable. Please try again or attach it again.');
+      return fallbackSourceContext(fallbackSources, userMessage);
+    };
     let context = '';
     let chunkCount = 0;
     let documentSources: MedicalCitation[] = [];
@@ -282,18 +311,18 @@ class ChatService {
     if (canUseStoredText && WHOLE_DOCUMENT_INTENT.test(userMessage)) {
       context = await summarizeDocumentInBatches(sourceText, language, signal);
       console.log('📖 Answering from section summaries of the complete extracted document');
-    } else if (canUseStoredText && options.forceStoredText) {
-      context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
+    } else if (fallbackSources.length && options.forceStoredText) {
+      const result = fallback(); context = result.context; documentSources = result.citations;
     } else {
       let local: { context: string; count: number; sources: MedicalCitation[] } | null = null;
       try {
         local = await this.retrieveLocalContext(sessionId, userMessage, retrievalStartedAt);
       } catch (error: any) {
-        if (!canUseStoredText) throw error;
+        if (!fallbackSources.length) throw error;
         // e.g. the embedding quota is exhausted or the vector database is down — the document text
         // is stored on the session, so the chat can still answer from it.
         console.warn(`⚠️ Document retrieval failed (${error.message}) — answering from the stored document text instead`);
-        context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
+        const result = fallback(); context = result.context; documentSources = result.citations;
       }
 
       if (local) {
@@ -301,8 +330,8 @@ class ChatService {
         chunkCount = local.count;
         documentSources = local.sources;
       } else if (!context) {
-        if (canUseStoredText) {
-          context = selectDocumentExcerpts(sourceText, userMessage, FALLBACK_DOCUMENT_MAX_CHARS);
+        if (fallbackSources.length) {
+          const result = fallback(); context = result.context; documentSources = result.citations;
         } else {
           yield { type: 'metadata', metadata: { sources: [] } };
           yield {
@@ -397,6 +426,8 @@ ${context}${languageInstruction}`;
        *  plain medical chat with nothing attached, which saves an embedding call and a vector search. */
       searchSession?: boolean;
       sourceContent?: string;
+      fallbackSources?: FallbackChatSource[];
+      fallbackIncomplete?: boolean;
       currentAttachmentContent?: string;
       currentAttachmentTitle?: string;
       currentAttachmentPages?: string[];
@@ -468,6 +499,9 @@ ${context}${languageInstruction}`;
     const semanticScholarResults = semanticScholarSettled.status === 'fulfilled' ? semanticScholarSettled.value : [];
     const pubmedResults = pubmedSettled.status === 'fulfilled' ? pubmedSettled.value : [];
     const attachedChunks = attachedSettled.status === 'fulfilled' ? attachedSettled.value : [];
+    if (options.fallbackIncomplete && attachedChunks.length === 0 && !summaryDocument) {
+      throw new Error('An attached source is temporarily unavailable. Please try again or attach it again.');
+    }
     const drugLabelResults = drugLabelsSettled.status === 'fulfilled' ? drugLabelsSettled.value : [];
 
     if (europePmcSettled.status === 'rejected') {
@@ -534,6 +568,19 @@ ${context}${languageInstruction}`;
       const title = chunk.metadata?.attachedTitle || chunk.metadata?.fileName || chunk.metadata?.noteTitle || 'Attached document';
       citations.push({ index: citationIndex, type: 'attached', title, ...(typeof chunk.metadata?.fileId === 'string' && Number.isInteger(chunk.metadata?.page) ? { fileId: chunk.metadata.fileId, page: chunk.metadata.page, excerpt: this.truncateText(chunk.text, 800) } : {}) });
       contextBlocks.push(`[${citationIndex}] "${title}" (from your attached material)\n${this.truncateText(chunk.text, 800)}`);
+    }
+
+    if (!summaryDocument && attachedChunks.length === 0 && options.fallbackSources?.length) {
+      const sources = options.fallbackSources.filter(source => !options.currentAttachmentFileId || source.fileId !== options.currentAttachmentFileId);
+      if (options.currentAttachmentContent && options.sourceContent?.trim() && options.sourceContent !== options.currentAttachmentContent) {
+        sources.unshift({ title: 'Original document', text: options.sourceContent });
+      }
+      const fallback = fallbackSourceContext(sources, userQuery, citationIndex);
+      for (const source of fallback.citations) {
+        citationIndex++;
+        citations.push(source);
+      }
+      if (fallback.context) contextBlocks.push(`Additional attached material:\n${fallback.context}`);
     }
 
     for (const r of literatureResults) {

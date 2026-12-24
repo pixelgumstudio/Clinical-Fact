@@ -149,3 +149,36 @@ test('indexing keeps chunks within their PDF page, including blank pages', async
   expect(metadata.fileId).toBe('file-1');
   expect(pageMetadata).toEqual([{ page: 1 }, { page: 3 }]);
 });
+
+test('medical follow-up uses all attached sources when indexing is unavailable', async () => {
+  const events = [];
+  for await (const event of chatService.chatMedicalLiveStream('How should insulin be monitored?', [], undefined, 'session', [], 'en', undefined, {
+    searchSession: false, includeInternetSources: false,
+    fallbackSources: [
+      { title: 'Safety.pdf', text: 'Insulin monitoring requires checking glucose.', fileId: 'file-1', pageTexts: ['Insulin monitoring requires checking glucose.'] },
+      { title: 'Checklist', text: 'Review insulin administration records.' },
+    ],
+  })) events.push(event);
+  const prompt = (aiService.chatWithGroundingStream as jest.Mock).mock.calls[0][1];
+  expect(prompt).toContain('Insulin monitoring requires checking glucose.');
+  expect(prompt).toContain('Review insulin administration records.');
+  expect(events[0]).toMatchObject({ metadata: { sources: [expect.objectContaining({ title: 'Safety.pdf', page: 1 }), expect.objectContaining({ title: 'Checklist' })] } });
+});
+
+test('document follow-up uses original and attached text without waiting for indexing', async () => {
+  (aiService.chatStream as jest.Mock).mockImplementation(async function* () { yield 'Answer'; });
+  const events = [];
+  for await (const event of chatService.chatStream('session', 'How is insulin monitored?', [], false, 'en', undefined, {
+    sourceContent: 'Original document about diabetes.', hasAttachedSources: true, forceStoredText: true,
+    fallbackSources: [{ title: 'Safety.pdf', text: 'Insulin monitoring requires checking glucose.', fileId: 'file-1', pageTexts: ['Insulin monitoring requires checking glucose.'] }],
+  })) events.push(event);
+  const prompt = (aiService.chatStream as jest.Mock).mock.calls[0][1];
+  expect(prompt).toContain('Original document about diabetes.');
+  expect(prompt).toContain('Insulin monitoring requires checking glucose.');
+  expect(events[0]).toMatchObject({ metadata: { sources: [expect.objectContaining({ title: 'Original document' }), expect.objectContaining({ title: 'Safety.pdf', page: 1 })] } });
+});
+
+test('does not silently answer from incomplete sources if retrieval fails', async () => {
+  const run = async () => { for await (const _ of chatService.chatMedicalLiveStream('What does it say?', [], undefined, 'session', [], 'en', undefined, { searchSession: false, fallbackIncomplete: true })) { /* consume */ } };
+  await expect(run()).rejects.toThrow(/attached source is temporarily unavailable/i);
+});

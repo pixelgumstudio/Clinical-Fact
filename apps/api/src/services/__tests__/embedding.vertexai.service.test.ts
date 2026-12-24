@@ -77,6 +77,12 @@ describe('VertexAIEmbeddingService', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  test('does not repeatedly retry an unreadable local credentials file', async () => {
+    post.mockRejectedValue(Object.assign(new Error('permission denied'), { code: 'EACCES' }));
+    await expect(embeddingService.generateEmbeddings(['a'])).rejects.toThrow(/permission denied/i);
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
   test('gives up with a clear message when the quota never recovers', async () => {
     post.mockRejectedValue(httpError(429));
 
