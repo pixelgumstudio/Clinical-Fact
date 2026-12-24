@@ -182,3 +182,27 @@ test('does not silently answer from incomplete sources if retrieval fails', asyn
   const run = async () => { for await (const _ of chatService.chatMedicalLiveStream('What does it say?', [], undefined, 'session', [], 'en', undefined, { searchSession: false, fallbackIncomplete: true })) { /* consume */ } };
   await expect(run()).rejects.toThrow(/attached source is temporarily unavailable/i);
 });
+
+test('a short attached PDF includes every nonblank page without a vector lookup', async () => {
+  const pages = ['First finding', '', 'Last finding'];
+  const events = [];
+  for await (const event of chatService.chatMedicalLiveStream('Explain the findings', [], undefined, 'session', [], 'en', undefined, {
+    searchSession: true, fallbackSources: [{ title: 'Report.pdf', text: pages.join('\n'), fileId: 'f1', pageTexts: pages }],
+  })) events.push(event);
+  expect(embedding.generateQueryEmbedding).not.toHaveBeenCalled();
+  expect(vectorDb.searchSimilar).not.toHaveBeenCalled();
+  expect(europePmc.search).toHaveBeenCalled();
+  expect(events[0]).toMatchObject({ metadata: { sources: [
+    { fileId: 'f1', page: 1, excerpt: 'First finding' },
+    { fileId: 'f1', page: 3, excerpt: 'Last finding' },
+  ] } });
+});
+
+test('a longer PDF still uses indexed retrieval', async () => {
+  (vectorDb.searchSimilar as jest.Mock).mockResolvedValue([]);
+  const text = 'A'.repeat(7000);
+  for await (const _ of chatService.chatMedicalLiveStream('Explain the findings', [], undefined, 'session', [], 'en', undefined, {
+    searchSession: true, fallbackSources: [{ title: 'Report.pdf', text, fileId: 'f1', pageTexts: [text] }],
+  })) { /* consume */ }
+  expect(vectorDb.searchSimilar).toHaveBeenCalled();
+});

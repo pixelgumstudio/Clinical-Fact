@@ -749,17 +749,13 @@ class ChatController {
         if (updated && messageIndex !== undefined) {
           const updatedHistory = updated.messages.map(m => ({ role: m.role, content: m.content }));
           const isFirstExchange = updated.messages.length === 2;
-          const [titleSettled, followUpsSettled, summarySettled] = await Promise.allSettled([
+          const summaryResult = Promise.allSettled([chatService.summarizeChat(updatedHistory)]);
+          const [titleSettled, followUpsSettled] = await Promise.allSettled([
             isFirstExchange ? chatService.generateChatTitle(message, assistantContent) : Promise.resolve(undefined),
             chatService.generateFollowUpQuestions([{ role: 'user', content: message }, { role: 'assistant', content: assistantContent }], language),
-            chatService.summarizeChat(updatedHistory),
           ]);
           generatedTitle = titleSettled.status === 'fulfilled' ? titleSettled.value : undefined;
           followUpQuestions = followUpsSettled.status === 'fulfilled' ? followUpsSettled.value : [];
-          if (summarySettled.status === 'rejected') {
-            console.error('❌ Failed to update chat summary:', summarySettled.reason);
-          }
-
           // Targeted update rather than another document save: the user may already have sent
           // their next message, and a whole-document save would overwrite it or fail on version.
           await ChatSession.updateOne(
@@ -773,11 +769,14 @@ class ChatController {
             }
           );
 
+          sendEvent('extras', { messageIndex, title: generatedTitle, followUpQuestions });
+
+          const [summarySettled] = await summaryResult;
           if (summarySettled.status === 'fulfilled') {
             await ChatSession.updateOne({ _id: sessionId, [`messages.${messageIndex + 1}`]: { $exists: false } }, { $set: { summary: summarySettled.value } });
+          } else {
+            console.error('Failed to update chat summary:', summarySettled.reason);
           }
-
-          sendEvent('extras', { messageIndex, title: generatedTitle, followUpQuestions });
           console.log(`⏱️ Title/follow-ups/summary finished at ${(performance.now() - requestStartedAt).toFixed(0)}ms`);
         }
         res.end();

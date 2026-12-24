@@ -461,7 +461,16 @@ ${context}${languageInstruction}`;
       ? summarizeDocumentInBatches(summaryDocument, language, signal)
       : Promise.resolve(undefined);
 
-    const attachedChunksPromise = sessionId && options.searchSession !== false
+    // All pages of a short PDF fit in the prompt alongside the external references.
+    const soleSource = options.fallbackSources?.length === 1 ? options.fallbackSources[0] : undefined;
+    const directPages = !options.fallbackIncomplete && !summaryDocument && !options.currentAttachmentContent
+      && !options.sourceContent?.trim() && soleSource?.fileId && soleSource.pageTexts?.length
+      && soleSource.pageTexts.length <= 8 && soleSource.text.length <= 6000
+      && soleSource.pageTexts.reduce((length, page) => length + page.length, 0) <= 6000
+      && soleSource.pageTexts.some(page => page.trim())
+      ? soleSource.pageTexts : undefined;
+
+    const attachedChunksPromise = sessionId && !directPages && options.searchSession !== false
       ? (async () => {
           const queryEmbedding = await embeddingService.generateQueryEmbedding(userQuery);
           return vectorDbService.searchSimilar(queryEmbedding, sessionId, 5, 0.15);
@@ -570,7 +579,15 @@ ${context}${languageInstruction}`;
       contextBlocks.push(`[${citationIndex}] "${title}" (from your attached material)\n${this.truncateText(chunk.text, 800)}`);
     }
 
-    if (!summaryDocument && attachedChunks.length === 0 && options.fallbackSources?.length) {
+    if (directPages && soleSource) {
+      for (const [index, text] of directPages.entries()) {
+        if (!text.trim()) continue;
+        const page = index + 1;
+        citationIndex++;
+        citations.push({ index: citationIndex, type: 'attached', title: soleSource.title, fileId: soleSource.fileId, page, excerpt: this.truncateText(text, 800) });
+        contextBlocks.push(`[${citationIndex}] ${soleSource.title}, page ${page} (from your attached material)\n${text}`);
+      }
+    } else if (!summaryDocument && attachedChunks.length === 0 && options.fallbackSources?.length) {
       const sources = options.fallbackSources.filter(source => !options.currentAttachmentFileId || source.fileId !== options.currentAttachmentFileId);
       if (options.currentAttachmentContent && options.sourceContent?.trim() && options.sourceContent !== options.currentAttachmentContent) {
         sources.unshift({ title: 'Original document', text: options.sourceContent });
