@@ -22,8 +22,8 @@ export const IntroSlide = ({ image, headline, description, children }: IntroSlid
       <Image source={image} style={styles.heroImage} resizeMode="cover" />
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(2, 26, 39, 0)', 'rgba(2, 26, 39, 0.88)', theme.colors.yale[900]]}
-        locations={[0, 0.6, 1]}
+        colors={['rgba(2, 26, 39, 0)', 'rgba(2, 22, 39, 0.94)', theme.colors.yale[900]]}
+        locations={[0, 0.55, 1]}
         style={styles.scrim}
       />
       <SafeAreaView style={styles.content} edges={['bottom']}>
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     start: 0,
     end: 0,
     bottom: 0,
-    height: '60%',
+    height: '66%',
   },
   content: {
     flex: 1,
