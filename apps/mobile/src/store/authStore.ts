@@ -51,6 +51,7 @@ export interface User {
   studyLanguage?: string | null;
   notesCount?: number;
   freeUsage?: FreeUsage;
+  bonusCredits?: Partial<Record<keyof FreeUsage, number>>;
   reviewStatus?: ReviewStatus;
   createdAt?: string;
   referral_code?: string;
@@ -117,6 +118,7 @@ function mapUser(u: any): User {
     isPro: subscription === 'PRO',
     notesCount: u.notesCount ?? 0,
     freeUsage: u.freeUsage,
+    bonusCredits: u.bonusCredits,
     reviewStatus: u.reviewStatus ?? { promptsThisYear: 0, hasOptedOut: false },
     createdAt: u.createdAt,
     referral_code: u.referral_code,

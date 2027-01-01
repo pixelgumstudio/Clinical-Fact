@@ -125,6 +125,7 @@ export interface ChatStreamMetadataPayload {
  *  message's position in the session's `messages` array — chat messages have no persisted
  *  document id (see chat.controller.ts), so this is a position, not a real id. */
 export interface ChatStreamDonePayload {
+  queryUsage?: { count: number; bonus: number };
   messageIndex?: number;
   messageCount: number;
   title?: string;
@@ -1241,20 +1242,15 @@ class ApiClient {
       es.addEventListener('error', (event: any) => {
         if (closed) return;
         let errorMessage = i18n.t('services.api.connectionErrorPleaseTryAgain');
-        let quotaExceeded = false;
-        if (event?.data) {
+        let quotaExceeded = Number(event?.xhrStatus) === 402;
+        const body = event?.data || event?.message;
+        if (body) {
           try {
-            errorMessage = localizeServerMessage(JSON.parse(event.data).message) || errorMessage;
-          } catch {
-            // keep default
-          }
-        } else if (event?.message) {
-          try {
-            const parsed = JSON.parse(event.message);
+            const parsed = JSON.parse(body);
             errorMessage = localizeServerMessage(parsed.message) || errorMessage;
-            quotaExceeded = parsed.quotaExceeded === true;
+            quotaExceeded = quotaExceeded || parsed.quotaExceeded === true;
           } catch {
-            errorMessage = event.message;
+            errorMessage = body;
           }
         }
         callbacks.onError(errorMessage, quotaExceeded);

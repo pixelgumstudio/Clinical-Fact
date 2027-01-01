@@ -7,7 +7,7 @@ import File from '../models/File';
 import chatService, { ChatStreamMetadata, WHOLE_DOCUMENT_INTENT } from '../services/chat.service';
 import pdfService from '../services/pdf.service';
 import ocrService from '../services/ocr.service';
-import { checkQuota, incrementQuota, QuotaExceededError } from '../services/quota.service';
+import { checkQuota, incrementQuota, reserveChatQuery, QuotaExceededError } from '../services/quota.service';
 import notificationService from '../services/notification.service';
 import { isGenericTitle } from '../utils/title';
 import { resolveGenerationLanguage } from '../services/generationLanguage.service';
@@ -564,24 +564,6 @@ class ChatController {
         });
       }
 
-      // Standalone "Ask Anything" medical Q&A sessions are metered per query (message sent),
-      // not per session — creating one is free, but each question asked in it counts against
-      // the FREE tier's medicalChats limit. Scoped to sourceType, not the per-message `mode`
-      // flag, so a document/note chat with the "Live medical search" switch on (which also
-      // sends mode: 'medical_live') is unaffected — that's still governed by the `chats` quota
-      // at session-creation time, unchanged.
-      if (chatSession.sourceType === 'medical_qa') {
-        try {
-          checkQuota(req.user, 'medicalChats');
-        } catch (e) {
-          if (e instanceof QuotaExceededError) {
-            return res.status(402).json({ success: false, quotaExceeded: true, feature: e.feature, message: e.message });
-          }
-          throw e;
-        }
-        incrementQuota(userId.toString(), 'medicalChats');
-      }
-
       // Resolve prior document context only for explicit whole-document requests. Keep it
       // separate from the current attachment so ordinary follow-ups are not treated as uploads.
       let documentForSummary: any = null;
@@ -598,6 +580,18 @@ class ChatController {
             documentForSummary = file;
             break;
           }
+        }
+      }
+
+      let queryUsage;
+      if (req.user.subscription !== 'PRO') {
+        try {
+          queryUsage = await reserveChatQuery(userId.toString());
+        } catch (error) {
+          if (error instanceof QuotaExceededError) {
+            return res.status(402).json({ success: false, quotaExceeded: true, feature: error.feature, message: error.message });
+          }
+          throw error;
         }
       }
 
@@ -739,6 +733,7 @@ class ChatController {
         // this event, adding several seconds to every message); they follow as an `extras` event
         // on the same connection and are saved either way.
         sendEvent('done', {
+          queryUsage,
           messageIndex,
           messageCount: updated?.messages.length ?? 0,
           followUpQuestions,
