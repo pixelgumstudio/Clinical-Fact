@@ -28,6 +28,35 @@ export function checkQuota(
   throw new QuotaExceededError(feature);
 }
 
+/** Reserve one question before generation. Each conditional write claims at most one slot,
+ * including when two chats reach the limit at the same time. */
+export async function reserveChatQuery(userId: string) {
+  const limit = FREE_TIER_LIMITS.medicalChats;
+  const fields = 'freeUsage.medicalChats bonusCredits.medicalChats';
+  const freeUser = { _id: userId, subscription: { $ne: 'PRO' } };
+  const trial = await User.findOneAndUpdate(
+    { ...freeUser, $or: [
+      { 'freeUsage.medicalChats.count': { $lt: limit } },
+      { 'freeUsage.medicalChats.count': { $exists: false } },
+    ] },
+    { $inc: { 'freeUsage.medicalChats.count': 1 } },
+    { new: true }
+  ).select(fields).lean();
+  const charged = trial ?? await User.findOneAndUpdate(
+    { ...freeUser, 'bonusCredits.medicalChats': { $gt: 0 } },
+    { $inc: { 'bonusCredits.medicalChats': -1 } },
+    { new: true }
+  ).select(fields).lean();
+  if (!charged) {
+    if (await User.exists({ _id: userId, subscription: 'PRO' })) return undefined;
+    throw new QuotaExceededError('medicalChats');
+  }
+  return {
+    count: charged.freeUsage?.medicalChats?.count ?? 0,
+    bonus: charged.bonusCredits?.medicalChats ?? 0,
+  };
+}
+
 /**
  * Persist the quota deduction after a successful generation.
  * - If the lifetime trial slot is not yet consumed, increment freeUsage.count.

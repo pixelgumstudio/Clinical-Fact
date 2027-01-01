@@ -107,9 +107,6 @@ export const ChatConversationScreen = () => {
   // flips this to true — route params alone would stay stuck at whatever the screen mounted
   // with, which would silently misroute the very first message to the wrong chat mode.
   const [isMedical, setIsMedical] = useState(type === 'medical_qa');
-  // ⚠️ DEV MODE: raised to match the temporarily-unlimited server quota (quota.config.ts).
-  // Revert to `>= 1` before going live.
-  const isLocked = !isMedical && !hasAccess && (user?.freeUsage?.chats?.count ?? 0) >= 999;
   const [medicalFilters, setMedicalFilters] = useState<MedicalChatFilters>({});
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   // "Add to chat" sheet — full-screen-style bottom sheet (slide up), replacing the old
@@ -225,13 +222,9 @@ export const ChatConversationScreen = () => {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(chatId || null);
-  // Mirrors the server's real launch limit for medicalChats (quota.config.ts). Shown for the
-  // blank Chat-tab entry point (no session/note/attachment yet) and for an ongoing medical
-  // Q&A session; hidden once the user has Pro access.
-  const isMedicalContext = isMedical || (!sessionId && !noteId && !fileName && !type);
-  const queriesRemaining = !hasAccess && isMedicalContext
-    ? Math.max(0, MEDICAL_CHAT_FREE_LIMIT - (user?.freeUsage?.medicalChats?.count ?? 0))
-    : null;
+  const queriesRemaining = hasAccess ? null :
+    Math.max(0, MEDICAL_CHAT_FREE_LIMIT - (user?.freeUsage?.medicalChats?.count ?? 0)) +
+    (user?.bonusCredits?.medicalChats ?? 0);
   const currentLanguage = getLanguageInfo(user?.preferredLanguage || 'en');
   const [chatTitle, setChatTitle] = useState(fileName || title || 'Chat');
   const [isLoadingSession, setIsLoadingSession] = useState(true);
@@ -691,13 +684,6 @@ export const ChatConversationScreen = () => {
       /** Reuse an existing (failed) assistant message's id instead of pushing a new placeholder
        *  — used by handleRetryMessage so a retry updates the same bubble in place. */
       reuseMessageId?: string;
-      /** True only for a genuine standalone medical Q&A session (sourceType 'medical_qa' on the
-       *  backend) — passed explicitly rather than read from the `isMedical`/`isMedicalContext`
-       *  closure, since those can be stale here: this function can run moments after
-       *  setIsMedical(true) on the very first message, before React has re-rendered. Used to
-       *  optimistically bump the local freeUsage.medicalChats count so the "X QUERY REMAINING"
-       *  pill updates immediately instead of waiting for a full app reload. */
-      isMedicalQuery?: boolean;
     } = {}
   ): Promise<void> => {
     return new Promise<void>((resolve, reject) => {
@@ -768,20 +754,12 @@ export const ChatConversationScreen = () => {
             if (data.title) {
               setChatTitle(data.title);
             }
-            // The backend increments freeUsage.medicalChats.count per query for a medical_qa
-            // session (see chat.controller.ts), but that only updates the DB — bump the local
-            // copy too so the "X QUERY REMAINING" pill reflects it on this same screen without
-            // needing a full app reload. Pro users are unmetered, so skip it for them.
-            if (options.isMedicalQuery && !hasAccess) {
-              const current = useAuthStore.getState().user;
-              if (current) {
-                useAuthStore.getState().updateUser({
-                  freeUsage: {
-                    ...current.freeUsage,
-                    medicalChats: { count: (current.freeUsage?.medicalChats?.count ?? 0) + 1 },
-                  },
-                });
-              }
+            const current = useAuthStore.getState().user;
+            if (data.queryUsage && current && current.id === user?.id) {
+              useAuthStore.getState().updateUser({
+                freeUsage: { ...current.freeUsage, medicalChats: { count: data.queryUsage.count } },
+                bonusCredits: { ...current.bonusCredits, medicalChats: data.queryUsage.bonus },
+              });
             }
             resolve();
           },
@@ -799,6 +777,13 @@ export const ChatConversationScreen = () => {
             sseChatCleanupRef.current = null;
             captureEvent('chat_answer_failed', { quotaExceeded: !!quotaExceeded });
             if (quotaExceeded) {
+              const current = useAuthStore.getState().user;
+              if (current && current.id === user?.id) {
+                useAuthStore.getState().updateUser({
+                  freeUsage: { ...current.freeUsage, medicalChats: { count: MEDICAL_CHAT_FREE_LIMIT } },
+                  bonusCredits: { ...current.bonusCredits, medicalChats: 0 },
+                });
+              }
               // Not a retry-able failure — the caller handles showing the paywall and removing
               // its own optimistic user-message bubble, so just drop the empty placeholder here.
               setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
@@ -989,7 +974,6 @@ export const ChatConversationScreen = () => {
         excludeImageUrls: getShownImageUrls(),
         attachmentFileId: attachmentFileIdForMessage,
         documentOnly: !!stagedAttachment && !hasQuestion,
-        isMedicalQuery: activeIsMedical,
       });
     } catch (error: any) {
       if (sendAttempt.cancelled) return;
@@ -1143,7 +1127,6 @@ export const ChatConversationScreen = () => {
         documentOnly: !!userMessage.attachmentFileId && ['Summarize the attached document.', 'Use the attached document in the context of our conversation.'].includes(userMessage.content),
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(priorMessages),
-        isMedicalQuery: isMedical,
       });
     } catch (error: any) {
       if (error?.quotaExceeded) {
@@ -1193,7 +1176,6 @@ export const ChatConversationScreen = () => {
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(messages.slice(0, failedMessageIndex)),
         reuseMessageId: failedMessage.id,
-        isMedicalQuery: isMedical,
       });
     } catch (error: any) {
       if (error?.quotaExceeded) {
@@ -1343,7 +1325,6 @@ export const ChatConversationScreen = () => {
 
         {/* Input area */}
         <ChatComposer
-          isLocked={isLocked}
           onUpgrade={() => showInAppPaywall()}
           queriesRemaining={queriesRemaining}
           // Inside the tab bar (which already clears the home indicator) the composer must not add the

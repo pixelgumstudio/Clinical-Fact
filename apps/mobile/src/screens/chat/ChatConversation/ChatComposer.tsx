@@ -9,7 +9,6 @@ import i18n from '../../../i18n';
 type ChatSourceType = 'note' | 'image' | 'document' | 'pdf' | 'audio' | 'medical_qa' | undefined;
 
 interface ChatComposerProps {
-  isLocked: boolean;
   onUpgrade: () => void;
   /** Free-tier medical queries left; null hides the "X QUERY REMAINING" header entirely. */
   queriesRemaining: number | null;
@@ -47,7 +46,6 @@ const getPlaceholder = (sessionId: string | null, embeddingStatus: string, type:
 /** The bottom input bar — a paywall prompt when the free-tier chat limit is hit, otherwise
  *  the text field + pending-attachment thumbnail + attach/send buttons. */
 export const ChatComposer: React.FC<ChatComposerProps> = ({
-  isLocked,
   onUpgrade,
   queriesRemaining,
   insetsBottom,
@@ -72,14 +70,6 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const { t } = useTranslation();
   const inputTargetRef = useWalkthroughTarget('chatInput');
   const plusTargetRef = useWalkthroughTarget('chatPlus');
-  if (isLocked) {
-    return (
-      <Pressable onPress={onUpgrade} style={[styles.lockedContainer, { marginBottom: insetsBottom > 0 ? insetsBottom : 16 }]}>
-        <Text style={styles.lockedText}>{t('chat.chatComposer.upgradeToProToContinueChatting')}</Text>
-      </Pressable>
-    );
-  }
-
   // While a response is streaming, the same button becomes "Stop Generating" instead of being
   // disabled — it stays enabled specifically so the user can tap it to cancel.
   // An attachment's embedding can end in 'completed' or 'failed' — either way the chat should
@@ -97,7 +87,11 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           no chat open yet, it starts a new one; inside an open chat, it attaches to that
           chat instead. */}
       <View ref={inputTargetRef} collapsable={false} style={[styles.inputRow]}>
-        {queriesRemaining !== null && (
+        {queriesRemaining === 0 ? (
+          <Pressable accessibilityRole="button" onPress={onUpgrade} style={styles.creditsHeader}>
+            <Text style={styles.creditsHeaderText}>{t('chat.chatComposer.upgradeToProToContinueChatting')}</Text>
+          </Pressable>
+        ) : queriesRemaining !== null && (
           <View style={styles.creditsHeader}>
             <Text style={styles.creditsHeaderText}>{t('chat.chatComposer.queryremaining', { queriesRemaining })}</Text>
           </View>
@@ -197,21 +191,6 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 };
 
 const styles = StyleSheet.create({
-  lockedContainer: {
-    marginHorizontal: 16,
-    padding: 16,
-    backgroundColor: colors.oneOff.lockedBannerBg,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.oneOff.lockedBannerGold,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockedText: {
-    color: colors.oneOff.lockedBannerGold,
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
   inputActionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

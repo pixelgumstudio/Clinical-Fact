@@ -7,7 +7,7 @@ jest.mock('../../../../i18n', () => ({ __esModule: true, default: { t: (key: str
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_key: string, options?: any) => (options?.defaultValue || _key).replace(/\{\{(\w+)\}\}/g, (_: string, key: string) => String(options?.[key] ?? '')) }) }));
 
 const props: React.ComponentProps<typeof ChatComposer> = {
-  isLocked: false, onUpgrade: jest.fn(), queriesRemaining: null, insetsBottom: 0,
+  onUpgrade: jest.fn(), queriesRemaining: null, insetsBottom: 0,
   pendingAttachment: null, onRemovePendingAttachment: jest.fn(), message: '', onChangeMessage: jest.fn(),
   sessionId: null, embeddingStatus: 'pending', canChatDuringIndexing: false, documentProgress: null, documentStage: null,
   type: undefined, isSendingMessage: false, isInputFocused: false, onFocus: jest.fn(), onBlur: jest.fn(),
@@ -59,4 +59,11 @@ test('shows upload state without a made-up percentage', async () => {
   const screen = await render(<ChatComposer {...props} pendingAttachment={{ uri: 'file:///guide.pdf', fileName: 'guide.pdf', kind: 'document', isUploading: true }} documentStage="uploading" />);
   expect(screen.getByText('Uploading…')).toBeTruthy();
   expect(screen.queryByRole('progressbar')).toBeNull();
+});
+
+test('opens the upgrade flow from an exhausted PDF chat', async () => {
+  const onUpgrade = jest.fn();
+  const screen = await render(<ChatComposer {...props} type="pdf" queriesRemaining={0} onUpgrade={onUpgrade} />);
+  fireEvent.press(screen.getByText('chat.chatComposer.upgradeToProToContinueChatting'));
+  expect(onUpgrade).toHaveBeenCalledTimes(1);
 });
