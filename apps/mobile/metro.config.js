@@ -24,7 +24,7 @@ config.resolver.nodeModulesPaths = [
 
 // 2b. Handle workspace package resolution for @clinicalfact/*
 const extraNodeModules = {};
-const packages = ['design-system', 'types', 'shared', 'validation'];
+const packages = ['design-system'];
 packages.forEach(pkg => {
   extraNodeModules[`@clinicalfact/${pkg}`] = path.resolve(workspaceRoot, `packages/${pkg}`);
 });

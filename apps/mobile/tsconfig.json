@@ -16,15 +16,6 @@
     "paths": {
       "@clinicalfact/design-system": [
         "../../packages/design-system/src"
-      ],
-      "@clinicalfact/types": [
-        "../../packages/types/src"
-      ],
-      "@clinicalfact/validation": [
-        "../../packages/validation/src"
-      ],
-      "@clinicalfact/shared": [
-        "../../packages/shared/src"
       ]
     }
   },

@@ -14,7 +14,7 @@
  * result is checked before it is written: same keys back, no empty values, and exactly the
  * same {{placeholders}} as the English. Anything that fails twice is reported and skipped.
  *
- * Needs GEMINI_API_KEY (environment, or apps/api/.env).
+ * Needs GEMINI_API_KEY (environment).
  */
 const fs = require('fs');
 const path = require('path');
@@ -41,18 +41,6 @@ const REVERSE = flag('reverse'); // start from the last language, so two runs ca
 const THINKING = option('thinking', 'low');
 const CONCURRENCY = Number(option('concurrency', '4'));
 const BATCH_SIZE = Number(option('batch', '60'));
-
-function loadApiKey() {
-  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
-  try {
-    const env = fs.readFileSync(path.join(__dirname, '../../api/.env'), 'utf8');
-    const match = env.match(/^GEMINI_API_KEY=(.+)$/m);
-    if (match) return match[1].trim();
-  } catch {
-    /* fall through */
-  }
-  return null;
-}
 
 // ── json helpers (files are 2-space JSON; keep each file's own line endings) ────────────
 const readLocale = (file) => {
@@ -172,9 +160,9 @@ async function translateBatch(ai, languageName, entries) {
 }
 
 async function main() {
-  const apiKey = loadApiKey();
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey && !DRY_RUN) {
-    console.error('GEMINI_API_KEY is not set (environment or apps/api/.env).');
+    console.error('GEMINI_API_KEY is not set (environment).');
     process.exit(1);
   }
   const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
