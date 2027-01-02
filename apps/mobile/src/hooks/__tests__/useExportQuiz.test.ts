@@ -1,30 +1,31 @@
 // @ts-nocheck
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { renderHook, act, waitFor, cleanup } from '@testing-library/react-native/pure';
+afterEach(cleanup);
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import { Alert } from 'react-native';
 import { useExportQuiz } from '../useExportQuiz';
 import { api } from '../../services/api';
 
 // Mock dependencies
-jest.mock('expo-file-system/legacy');
-jest.mock('expo-sharing');
-jest.mock('../../services/api');
-jest.mock('react-native', () => ({
-  ...jest.requireActual('react-native'),
-  Alert: {
-    alert: jest.fn(),
-  },
+jest.mock('expo-file-system/legacy', () => ({
+  documentDirectory: '/mock/documents/', EncodingType: { Base64: 'base64' }, writeAsStringAsync: jest.fn(),
 }));
-
+jest.mock('expo-sharing');
+jest.mock('../../services/api', () => {
+  const api = { getQuizExport: jest.fn() };
+  return { __esModule: true, default: api, api };
+});
+import '../../i18n';
 describe('useExportQuiz Hook', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    Object.defineProperty(FileSystem, 'documentDirectory', { value: '/mock/documents/', configurable: true });
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
   describe('Hook Initialization', () => {
-    test('initializes with correct state', () => {
-      const { result } = renderHook(() => useExportQuiz()) as any;
+    test('initializes with correct state', async () => {
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       expect(result.current.isLoading).toBe(false);
       expect(result.current.error).toBeNull();
@@ -36,7 +37,7 @@ describe('useExportQuiz Hook', () => {
       const mockBuffer = Buffer.from('PDF content');
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'Math Quiz', 'pdf', false, false);
@@ -49,7 +50,7 @@ describe('useExportQuiz Hook', () => {
       const mockBuffer = Buffer.from('PDF content');
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'Math Quiz', 'pdf', true, false);
@@ -63,7 +64,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'My Quiz', 'pdf', false, false);
@@ -79,7 +80,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'Quiz', 'pdf', false, false);
@@ -96,7 +97,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'Math Quiz', 'docx', false, false);
@@ -110,7 +111,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'Math Quiz', 'docx', true, false);
@@ -124,7 +125,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz123', 'My Quiz', 'docx', false, false);
@@ -142,7 +143,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz!@#$%^&*()', 'pdf', false, false);
@@ -159,7 +160,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'UPPERCASE QUIZ', 'pdf', false, false);
@@ -174,7 +175,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Test', 'docx', false, false);
@@ -192,7 +193,7 @@ describe('useExportQuiz Hook', () => {
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
       (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, true);
@@ -206,7 +207,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -221,7 +222,7 @@ describe('useExportQuiz Hook', () => {
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
       (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, true);
@@ -237,7 +238,7 @@ describe('useExportQuiz Hook', () => {
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
       (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'docx', false, true);
@@ -253,7 +254,7 @@ describe('useExportQuiz Hook', () => {
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
       (Sharing.shareAsync as jest.Mock).mockRejectedValue(new Error('Share cancelled'));
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, true);
@@ -272,7 +273,7 @@ describe('useExportQuiz Hook', () => {
       );
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       expect(result.current.isLoading).toBe(false);
 
@@ -294,7 +295,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -306,7 +307,7 @@ describe('useExportQuiz Hook', () => {
     test('sets isLoading=false after failed export', async () => {
       (api.getQuizExport as jest.Mock).mockRejectedValue(new Error('Network error'));
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -320,7 +321,7 @@ describe('useExportQuiz Hook', () => {
     test('sets error state on network failure', async () => {
       (api.getQuizExport as jest.Mock).mockRejectedValue(new Error('Network timeout'));
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -337,7 +338,7 @@ describe('useExportQuiz Hook', () => {
         new Error('ENOENT: file not found')
       );
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -350,7 +351,7 @@ describe('useExportQuiz Hook', () => {
     test('sets generic error message for unknown failures', async () => {
       (api.getQuizExport as jest.Mock).mockRejectedValue(new Error('Unknown error'));
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -365,7 +366,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValueOnce(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       // First export fails
       await act(async () => {
@@ -386,7 +387,7 @@ describe('useExportQuiz Hook', () => {
       const mockBuffer = Buffer.from('');
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -399,7 +400,7 @@ describe('useExportQuiz Hook', () => {
     test('handles null buffer response', async () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(null);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       await act(async () => {
         await result.current.exportQuiz('quiz1', 'Quiz', 'pdf', false, false);
@@ -413,7 +414,7 @@ describe('useExportQuiz Hook', () => {
       (api.getQuizExport as jest.Mock).mockResolvedValue(mockBuffer.buffer);
       (FileSystem.writeAsStringAsync as jest.Mock).mockResolvedValue(undefined);
 
-      const { result } = renderHook(() => useExportQuiz()) as any;
+      const { result } = await renderHook(() => useExportQuiz()) as any;
 
       const longTitle = 'A'.repeat(300);
       await act(async () => {

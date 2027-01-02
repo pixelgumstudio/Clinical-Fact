@@ -16,7 +16,10 @@
     "search": "Search",
     "filter": "Filter",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Note",
+    "tryAgain": "Try again",
+    "pleaseTryAgain": "Please try again."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Report a bug",
     "studyLanguage": "Language for AI content",
     "studyLanguageUpdated": "AI content language updated",
-    "studyLanguageUpdateFailed": "Failed to update the AI content language"
+    "studyLanguageUpdateFailed": "Failed to update the AI content language",
+    "updateId": "OTA update ID",
+    "embeddedUpdate": "Built-in version (no OTA update)",
+    "updateUnavailable": "Unavailable",
+    "updateChannel": "Channel",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -283,7 +291,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Turn on notifications",
-      "thisHelpsUsStayOnTrack": "This helps us stay on track to personalise your account and help you find medical answers better"
+      "thisHelpsUsStayOnTrack": "This helps us stay on track to personalise your account and help you find medical answers better",
+      "enableNotifications": "Enable notifications",
+      "saveErrorTitle": "Could not save notification settings",
+      "saveErrorBody": "Try again, or continue and enable notifications later in Settings.",
+      "retry": "Try again",
+      "notNow": "Not now"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Invalid verification code. Please try again.",
@@ -383,7 +396,8 @@
         "otherExams": "Other Exams",
         "staySharp": "Just want to stay sharp"
       }
-    }
+    },
+    "restoreSessionError": "We couldn’t restore your session. Check your connection or wait a moment, then try again."
   },
   "notes": {
     "noteTranscript": {
@@ -817,7 +831,17 @@
       "extractingText": "Extracting text...",
       "processingPDF": "Processing PDF...",
       "upgradeToProToContinueChatting": "Upgrade to Pro to continue chatting",
-      "queryremaining": "{{queriesRemaining}} QUERY REMAINING"
+      "queryremaining": "{{queriesRemaining}} QUERY REMAINING",
+      "uploadingFile": "Uploading…",
+      "readingPages": "Read {{completed}} of {{total}} pages…",
+      "readingFile": "Reading document…",
+      "readyToSend": "Ready to send",
+      "documentProgress": "Document reading progress",
+      "removeAttachment": "Remove attachment",
+      "askAboutFile": "Ask about this file (optional)",
+      "attachFile": "Attach file",
+      "stopGenerating": "Stop generating",
+      "send": "Send"
     },
     "chatEmptyState": {
       "initializingChat": "Initializing chat...",
@@ -856,7 +880,8 @@
       "couldnTGenerateAResponse": "Couldn't generate a response.",
       "retry": "Retry",
       "alsoReferencedFromTheWeb": "Also referenced from the web",
-      "followUpQuestions": "Follow up questions"
+      "followUpQuestions": "Follow up questions",
+      "thinking": "Thinking…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Ask anything medical, Get the Cited fact backed by real sources",
@@ -909,7 +934,12 @@
       "chatABitMoreBeforeGenerating2": "Chat a bit more before generating flashcards (minimum 100 characters).",
       "failedToGenerateFlashcards": "Failed to generate flashcards",
       "failedToRegenerateResponse": "Failed to regenerate response",
-      "failedToRetryResponse": "Failed to retry response"
+      "failedToRetryResponse": "Failed to retry response",
+      "uploadingFile": "Uploading your document…",
+      "readingPages": "Read {{completed}} of {{total}} pages…",
+      "readingDocument": "Reading your document…",
+      "preparingAnswer": "Preparing your answer…",
+      "documentProgress": "Document reading progress"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Failed to attach note",
@@ -983,7 +1013,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Ready · tap to rename",
-      "processing": "Processing {{embeddingProgress}}%"
+      "processing": "Processing {{embeddingProgress}}%",
+      "indexingInBackground": "Preparing follow-up search…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -994,6 +1025,15 @@
     },
     "sourcesRow": {
       "viewSources": "View sources ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Unable to open document",
+      "page": "Page {{page}}",
+      "openPage": "Open PDF · page {{page}}"
+    },
+    "attachment": {
+      "summarize": "Summarize the attached document.",
+      "useContext": "Use the attached document in the context of our conversation."
     }
   },
   "languages": {
@@ -1439,7 +1479,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server returned non-JSON response ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Network error. Please check your connection.",
-      "connectionErrorPleaseTryAgain": "Connection error. Please try again."
+      "connectionErrorPleaseTryAgain": "Connection error. Please try again.",
+      "restoreSessionFailed": "Unable to restore your session. Please try again.",
+      "processingCheckFailed": "Could not check document processing.",
+      "extractionFailed": "Could not extract text from this document."
     }
   },
   "utils": {
@@ -1603,5 +1646,61 @@
       "title": "Flashcards",
       "description": "Create flashcards from a chat, document, image, or audio file."
     }
+  },
+  "notificationPreferences": {
+    "title": "Notification preferences",
+    "back": "Back to profile",
+    "categories": "Categories",
+    "results": "Results",
+    "studyReminders": "Study reminders",
+    "learningSuggestions": "Learning suggestions",
+    "account": "Account",
+    "productUpdates": "Product updates",
+    "promotions": "Promotions",
+    "quietHours": "Quiet hours",
+    "quietHelp": "Quiet hours apply to reminders, learning suggestions, product updates and promotions. Results and account notifications can arrive at any time if enabled.",
+    "quietEnabled": "Enable quiet hours",
+    "start": "Start time",
+    "end": "End time",
+    "timeZone": "Time zone for quiet hours and reminders (IANA)",
+    "useDevice": "Use device time zone: {{zone}}",
+    "invalidZone": "Enter a valid IANA time zone, such as Africa/Lagos.",
+    "reminderTiming": "Study reminder preferences",
+    "notScheduled": "When study reminders are enabled, we'll use your selected days, time and time zone.",
+    "preferredTime": "Preferred time",
+    "days": "Preferred days",
+    "dayNames": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "permission": "Device notification permission",
+    "permissionGranted": "Allowed",
+    "permissionDenied": "Blocked",
+    "permissionUndetermined": "Not requested",
+    "permissionUnknown": "Unavailable",
+    "requestPermission": "Allow notifications",
+    "openSettings": "Open device settings",
+    "permissionHelp": "Device permission is separate from your notification preferences.",
+    "save": "Save preferences",
+    "saving": "Saving…",
+    "saved": "Preferences saved.",
+    "loadError": "Could not load preferences. Check your connection and try again.",
+    "saveError": "Could not save preferences. Your changes are still here; try again.",
+    "retry": "Try again",
+    "unsaved": "Unsaved changes",
+    "cancel": "Cancel",
+    "done": "Done",
+    "loading": "Loading preferences…",
+    "settingsError": "Could not open device settings.",
+    "permissionError": "Could not check notification permission.",
+    "discardTitle": "Discard changes?",
+    "discardBody": "Your changes have not been saved.",
+    "discard": "Discard changes",
+    "equalTimes": "When start and end are the same, quiet hours do not suppress notifications."
   }
 }

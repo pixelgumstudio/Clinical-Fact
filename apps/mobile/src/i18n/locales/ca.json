@@ -16,7 +16,10 @@
     "search": "Cerca",
     "filter": "Filtre",
     "ok": "D'acord",
-    "info": "Info"
+    "info": "Info",
+    "note": "Nota",
+    "tryAgain": "Torna-ho a provar",
+    "pleaseTryAgain": "Si us plau, torna-ho a provar."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Informa d'un error",
     "studyLanguage": "Idioma del contingut d'AI",
     "studyLanguageUpdated": "S'ha actualitzat l'idioma del contingut d'AI",
-    "studyLanguageUpdateFailed": "No s'ha pogut actualitzar l'idioma del contingut d'AI"
+    "studyLanguageUpdateFailed": "No s'ha pogut actualitzar l'idioma del contingut d'AI",
+    "updateId": "ID d'actualització OTA",
+    "embeddedUpdate": "Versió integrada (sense actualització OTA)",
+    "updateUnavailable": "No disponible",
+    "updateChannel": "Canal",
+    "updateRuntime": "Entorn d'execució"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Activa les notificacions",
-      "thisHelpsUsStayOnTrack": "Això ens ajuda a personalitzar el teu compte i a trobar millor respostes clíniques"
+      "thisHelpsUsStayOnTrack": "Això ens ajuda a personalitzar el teu compte i a trobar millor respostes clíniques",
+      "enableNotifications": "Activa les notificacions",
+      "saveErrorTitle": "No s'ha pogut desar la configuració de notificacions",
+      "saveErrorBody": "Torna-ho a provar o continua i activa les notificacions més tard a Configuració.",
+      "retry": "Torna-ho a provar",
+      "notNow": "Ara no"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "El codi de verificació no és vàlid. Torna-ho a provar.",
@@ -402,7 +415,8 @@
         "otherExams": "Altres exàmens",
         "staySharp": "Només vull mantenir-me al dia"
       }
-    }
+    },
+    "restoreSessionError": "No hem pogut restablir la sessió. Comprova la connexió o espera un moment i torna-ho a provar."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "S'està extraient el text...",
       "processingPDF": "S'està processant el PDF...",
       "upgradeToProToContinueChatting": "Actualitza a PRO per continuar xatejant",
-      "queryremaining": "{{queriesRemaining}} CONSULTA RESTANT"
+      "queryremaining": "{{queriesRemaining}} CONSULTA RESTANT",
+      "uploadingFile": "Penjant…",
+      "readingPages": "S'han llegit {{completed}} de {{total}} pàgines…",
+      "readingFile": "Llegint el document…",
+      "readyToSend": "A punt per enviar",
+      "documentProgress": "Progrés de lectura del document",
+      "removeAttachment": "Elimina el fitxer adjunt",
+      "askAboutFile": "Pregunta sobre aquest fitxer (opcional)",
+      "attachFile": "Adjunta un fitxer",
+      "stopGenerating": "Atura la generació",
+      "send": "Envia"
     },
     "chatEmptyState": {
       "initializingChat": "S'està iniciant el xat...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "No s'ha pogut generar una resposta.",
       "retry": "Reintenta",
       "alsoReferencedFromTheWeb": "També referenciat des de la web",
-      "followUpQuestions": "Preguntes de seguiment"
+      "followUpQuestions": "Preguntes de seguiment",
+      "thinking": "Pensant…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Fes qualsevol pregunta mèdica i obtén respostes contrastades amb fonts reals",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Xateja una mica més abans de generar flashcards (mínim 100 caràcters).",
       "failedToGenerateFlashcards": "No s'han pogut generar les flashcards",
       "failedToRegenerateResponse": "No s'ha pogut regenerar la resposta",
-      "failedToRetryResponse": "No s'ha pogut reintentar la resposta"
+      "failedToRetryResponse": "No s'ha pogut reintentar la resposta",
+      "uploadingFile": "Penjant el document…",
+      "readingPages": "S'han llegit {{completed}} de {{total}} pàgines…",
+      "readingDocument": "Llegint el document…",
+      "preparingAnswer": "Preparant la resposta…",
+      "documentProgress": "Progrés de lectura del document"
     },
     "chatFileSelect": {
       "failedToAttachNote": "No s'ha pogut adjuntar la nota",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "A punt · toca per canviar el nom",
-      "processing": "S'està processant {{embeddingProgress}}%"
+      "processing": "S'està processant {{embeddingProgress}}%",
+      "indexingInBackground": "Preparant la cerca de seguiment…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Mostra les fonts ({{total}})"
+    },
+    "citations": {
+      "openFailed": "No s'ha pogut obrir el document",
+      "page": "Pàgina {{page}}",
+      "openPage": "Obre el PDF · pàgina {{page}}"
+    },
+    "attachment": {
+      "summarize": "Resumeix el document adjunt.",
+      "useContext": "Fes servir el document adjunt en el context de la conversa."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "El servidor ha retornat una resposta no vàlida ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Error de xarxa. Comprova la connexió.",
-      "connectionErrorPleaseTryAgain": "Error de connexió. Torna-ho a provar."
+      "connectionErrorPleaseTryAgain": "Error de connexió. Torna-ho a provar.",
+      "restoreSessionFailed": "No s'ha pogut restablir la sessió. Si us plau, torna-ho a provar.",
+      "processingCheckFailed": "No s'ha pogut comprovar el processament del document.",
+      "extractionFailed": "No s'ha pogut extreure el text d'aquest document."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "Crea flashcards a partir d'un xat, document, imatge o fitxer d'àudio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Preferències de notificació",
+    "back": "Torna al perfil",
+    "categories": "Categories",
+    "results": "Resultats",
+    "studyReminders": "Recordatoris d'estudi",
+    "learningSuggestions": "Suggeriments d'aprenentatge",
+    "account": "Compte",
+    "productUpdates": "Novetats del producte",
+    "promotions": "Promocions",
+    "quietHours": "Hores de silenci",
+    "quietHelp": "Les hores de silenci s'apliquen als recordatoris, als suggeriments d'aprenentatge, a les novetats i a les promocions. Les notificacions de resultats i del compte es poden rebre en qualsevol moment si estan activades.",
+    "quietEnabled": "Activa les hores de silenci",
+    "start": "Hora d'inici",
+    "end": "Hora de finalització",
+    "timeZone": "Zona horària per a hores de silenci i recordatoris (IANA)",
+    "useDevice": "Utilitza la zona horària del dispositiu: {{zone}}",
+    "invalidZone": "Introdueix una zona horària IANA vàlida, com ara Africa/Lagos.",
+    "reminderTiming": "Preferències dels recordatoris d'estudi",
+    "notScheduled": "Quan s'activin els recordatoris d'estudi, utilitzarem els dies, l'hora i la zona horària seleccionats.",
+    "preferredTime": "Hora preferida",
+    "days": "Dies preferits",
+    "permission": "Permís de notificacions del dispositiu",
+    "permissionGranted": "Permès",
+    "permissionDenied": "Bloquejat",
+    "permissionUndetermined": "No sol·licitat",
+    "permissionUnknown": "No disponible",
+    "requestPermission": "Permet les notificacions",
+    "openSettings": "Obre la configuració del dispositiu",
+    "permissionHelp": "El permís del dispositiu és independent de les preferències de notificació.",
+    "save": "Desa les preferències",
+    "saving": "Desant…",
+    "saved": "S'han desat les preferències.",
+    "loadError": "No s'han pogut carregar les preferències. Comprova la connexió i torna-ho a provar.",
+    "saveError": "No s'han pogut desar les preferències. Els canvis no s'han perdut; torna-ho a provar.",
+    "retry": "Torna-ho a provar",
+    "unsaved": "Canvis sense desar",
+    "cancel": "Cancel·la",
+    "done": "Fet",
+    "loading": "Carregant les preferències…",
+    "settingsError": "No s'ha pogut obrir la configuració del dispositiu.",
+    "permissionError": "No s'ha pogut comprovar el permís de notificacions.",
+    "discardTitle": "Vols descartar els canvis?",
+    "discardBody": "Els canvis no s'han desat.",
+    "discard": "Descarta els canvis",
+    "equalTimes": "Si l'hora d'inici i de finalització coincideixen, les hores de silenci no silenciaran les notificacions.",
+    "dayNames": [
+      "Diumenge",
+      "Dilluns",
+      "Dimarts",
+      "Dimecres",
+      "Dijous",
+      "Divendres",
+      "Dissabte"
+    ]
   }
 }

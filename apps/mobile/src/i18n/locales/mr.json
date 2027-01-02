@@ -16,7 +16,10 @@
     "search": "शोध",
     "filter": "फिल्टर",
     "ok": "ठीक आहे",
-    "info": "माहिती"
+    "info": "माहिती",
+    "note": "टीप",
+    "tryAgain": "पुन्हा प्रयत्न करा",
+    "pleaseTryAgain": "कृपया पुन्हा प्रयत्न करा."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "त्रुटीची नोंद करा",
     "studyLanguage": "AI सामग्रीसाठी भाषा",
     "studyLanguageUpdated": "AI सामग्रीची भाषा अपडेट केली",
-    "studyLanguageUpdateFailed": "AI सामग्रीची भाषा अपडेट करता आली नाही"
+    "studyLanguageUpdateFailed": "AI सामग्रीची भाषा अपडेट करता आली नाही",
+    "updateId": "OTA अपडेट ID",
+    "embeddedUpdate": "इन-बिल्ट आवृत्ती (कोणतेही OTA अपडेट नाही)",
+    "updateUnavailable": "अनुपलब्ध",
+    "updateChannel": "चॅनेल",
+    "updateRuntime": "रनटाइम"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "सूचना (Notifications) सुरू करा",
-      "thisHelpsUsStayOnTrack": "यामुळे तुमचे खाते वैयक्तिकृत करणे आणि वैद्यकीय उत्तरे अधिक चांगल्या प्रकारे शोधणे शक्य होते"
+      "thisHelpsUsStayOnTrack": "यामुळे तुमचे खाते वैयक्तिकृत करणे आणि वैद्यकीय उत्तरे अधिक चांगल्या प्रकारे शोधणे शक्य होते",
+      "enableNotifications": "सूचना सुरू करा",
+      "saveErrorTitle": "सूचना सेटिंग्ज सेव्ह करता आल्या नाहीत",
+      "saveErrorBody": "पुन्हा प्रयत्न करा, किंवा पुढे जा आणि नंतर सेटिंग्जमध्ये सूचना सुरू करा.",
+      "retry": "पुन्हा प्रयत्न करा",
+      "notNow": "आत्ता नाही"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "अवैध पडताळणी कोड. कृपया पुन्हा प्रयत्न करा.",
@@ -402,7 +415,8 @@
         "otherExams": "इतर परीक्षा",
         "staySharp": "फक्त सराव सुरू ठेवायचा आहे"
       }
-    }
+    },
+    "restoreSessionError": "आम्ही तुमचे सत्र पूर्ववत करू शकलो नाही. तुमचे इंटरनेट कनेक्शन तपासा किंवा थोडा वेळ थांबून पुन्हा प्रयत्न करा."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "मजकूर मिळवत आहे...",
       "processingPDF": "PDF वर प्रक्रिया करत आहे...",
       "upgradeToProToContinueChatting": "चॅट सुरू ठेवण्यासाठी PRO वर अपग्रेड करा",
-      "queryremaining": "{{queriesRemaining}} प्रश्न शिल्लक"
+      "queryremaining": "{{queriesRemaining}} प्रश्न शिल्लक",
+      "uploadingFile": "अपलोड होत आहे…",
+      "readingPages": "{{total}} पैकी {{completed}} पृष्ठे वाचली…",
+      "readingFile": "दस्तऐवज वाचत आहे…",
+      "readyToSend": "पाठवण्यासाठी तयार",
+      "documentProgress": "दस्तऐवज वाचण्याची प्रगती",
+      "removeAttachment": "अटॅचमेंट काढा",
+      "askAboutFile": "या फाइलबद्दल विचारा (पर्यायी)",
+      "attachFile": "फाइल जोडा",
+      "stopGenerating": "तयार करणे थांबवा",
+      "send": "पाठवा"
     },
     "chatEmptyState": {
       "initializingChat": "चॅट सुरू करत आहे...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "उत्तर व्युत्पन्न करता आले नाही.",
       "retry": "पुन्हा प्रयत्न करा",
       "alsoReferencedFromTheWeb": "वेबवरून देखील संदर्भित",
-      "followUpQuestions": "पुढील प्रश्न"
+      "followUpQuestions": "पुढील प्रश्न",
+      "thinking": "विचार करत आहे…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "वैद्यकीय क्षेत्राशी संबंधित काहीही विचारा, अस्सल स्रोतांवर आधारित तथ्ये मिळवा",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "फ्लॅशकार्ड्स तयार करण्यापूर्वी आणखी थोडे चॅट करा (किमान १०० अक्षरे).",
       "failedToGenerateFlashcards": "फ्लॅशकार्ड्स तयार करणे अयशस्वी झाले",
       "failedToRegenerateResponse": "प्रतिसाद पुन्हा तयार करणे अयशस्वी झाले",
-      "failedToRetryResponse": "प्रतिसादासाठी पुन्हा प्रयत्न करणे अयशस्वी झाले"
+      "failedToRetryResponse": "प्रतिसादासाठी पुन्हा प्रयत्न करणे अयशस्वी झाले",
+      "uploadingFile": "तुमचा दस्तऐवज अपलोड होत आहे…",
+      "readingPages": "{{total}} पैकी {{completed}} पृष्ठे वाचली…",
+      "readingDocument": "तुमचा दस्तऐवज वाचत आहे…",
+      "preparingAnswer": "तुमचे उत्तर तयार करत आहे…",
+      "documentProgress": "दस्तऐवज वाचण्याची प्रगती"
     },
     "chatFileSelect": {
       "failedToAttachNote": "टीप जोडणे अयशस्वी झाले",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "तयार · नाव बदलण्यासाठी टॅप करा",
-      "processing": "प्रक्रिया सुरू आहे {{embeddingProgress}}%"
+      "processing": "प्रक्रिया सुरू आहे {{embeddingProgress}}%",
+      "indexingInBackground": "पुढील शोध तयार करत आहे…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "स्रोत पहा ({{total}})"
+    },
+    "citations": {
+      "openFailed": "दस्तऐवज उघडता आला नाही",
+      "page": "पृष्ठ {{page}}",
+      "openPage": "PDF उघडा · पृष्ठ {{page}}"
+    },
+    "attachment": {
+      "summarize": "जोडलेल्या दस्तऐवजाचा सारांश द्या.",
+      "useContext": "आमच्या संभाषणाच्या संदर्भात जोडलेला दस्तऐवज वापरा."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "सर्व्हरने गैर-JSON प्रतिसाद दिला ({{status}})",
       "networkErrorPleaseCheckYourConnection": "नेटवर्क एरर. कृपया तुमचे कनेक्शन तपासा.",
-      "connectionErrorPleaseTryAgain": "कनेक्शन एरर. कृपया पुन्हा प्रयत्न करा."
+      "connectionErrorPleaseTryAgain": "कनेक्शन एरर. कृपया पुन्हा प्रयत्न करा.",
+      "restoreSessionFailed": "तुमचे सत्र पूर्ववत करणे शक्य झाले नाही. कृपया पुन्हा प्रयत्न करा.",
+      "processingCheckFailed": "दस्तऐवज प्रक्रियेची तपासणी करता आली नाही.",
+      "extractionFailed": "या दस्तऐवजातून मजकूर काढता आला नाही."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "चॅट, डॉक्युमेंट, इमेज किंवा ऑडिओ फाइलवरून flashcards तयार करा."
     }
+  },
+  "notificationPreferences": {
+    "title": "सूचना प्राधान्ये",
+    "back": "प्रोफाइलवर परत जा",
+    "categories": "श्रेण्या",
+    "results": "निकाल",
+    "studyReminders": "अभ्यास स्मरणपत्रे",
+    "learningSuggestions": "अभ्यासविषयक सूचना",
+    "account": "खाते",
+    "productUpdates": "प्रॉडक्ट अपडेट्स",
+    "promotions": "प्रमोशन्स",
+    "quietHours": "शांतता वेळ (Quiet hours)",
+    "quietHelp": "शांतता वेळ स्मरणपत्रे, अभ्यासविषयक सूचना, प्रॉडक्ट अपडेट्स आणि प्रमोशन्सना लागू होते. सुरू असल्यास निकाल आणि खात्याच्या सूचना कधीही येऊ शकतात.",
+    "quietEnabled": "शांतता वेळ सुरू करा",
+    "start": "सुरू होण्याची वेळ",
+    "end": "संपण्याची वेळ",
+    "timeZone": "शांतता वेळ आणि स्मरणपत्रांसाठी टाइम झोन (IANA)",
+    "useDevice": "डिव्हाइसचा टाइम झोन वापरा: {{zone}}",
+    "invalidZone": "Africa/Lagos सारखा वैध IANA टाइम झोन प्रविष्ट करा.",
+    "reminderTiming": "अभ्यास स्मरणपत्र प्राधान्ये",
+    "notScheduled": "अभ्यास स्मरणपत्रे सुरू झाल्यावर, आम्ही तुमचे निवडलेले दिवस, वेळ आणि टाइम झोन वापरू.",
+    "preferredTime": "पसंतीची वेळ",
+    "days": "पसंतीचे दिवस",
+    "permission": "डिव्हाइस सूचना परवानगी",
+    "permissionGranted": "परवानगी दिली",
+    "permissionDenied": "ब्लॉक केले",
+    "permissionUndetermined": "विनंती केली नाही",
+    "permissionUnknown": "अनुपलब्ध",
+    "requestPermission": "सूचनांना परवानगी द्या",
+    "openSettings": "डिव्हाइस सेटिंग्ज उघडा",
+    "permissionHelp": "डिव्हाइसची परवानगी ही तुमच्या सूचना प्राधान्यांपेक्षा वेगळी असते.",
+    "save": "प्राधान्ये सेव्ह करा",
+    "saving": "सेव्ह करत आहे…",
+    "saved": "प्राधान्ये सेव्ह केली.",
+    "loadError": "प्राधान्ये लोड करता आली नाहीत. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
+    "saveError": "प्राधान्ये सेव्ह करता आली नाहीत. तुमचे बदल अजूनही येथे आहेत; पुन्हा प्रयत्न करा.",
+    "retry": "पुन्हा प्रयत्न करा",
+    "unsaved": "अनसेव्ह केलेले बदल",
+    "cancel": "रद्द करा",
+    "done": "पूर्ण झाले",
+    "loading": "प्राधान्ये लोड होत आहेत…",
+    "settingsError": "डिव्हाइस सेटिंग्ज उघडता आल्या नाहीत.",
+    "permissionError": "सूचना परवानगी तपासता आली नाही.",
+    "discardTitle": "बदल रद्द करायचे?",
+    "discardBody": "तुमचे बदल सेव्ह केलेले नाहीत.",
+    "discard": "बदल रद्द करा",
+    "equalTimes": "सुरू होण्याची आणि संपण्याची वेळ सारखीच असल्यास, शांतता वेळ सूचना थांबवत नाही.",
+    "dayNames": [
+      "रविवार",
+      "सोमवार",
+      "मंगळवार",
+      "बुधवार",
+      "गुरूवार",
+      "शुक्रवार",
+      "शनिवार"
+    ]
   }
 }

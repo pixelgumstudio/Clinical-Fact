@@ -16,7 +16,10 @@
     "search": "Cari",
     "filter": "Filter",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Catatan",
+    "tryAgain": "Coba lagi",
+    "pleaseTryAgain": "Silakan coba lagi."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "UJI COBA",
     "studyLanguage": "Bahasa konten AI",
     "studyLanguageUpdated": "Bahasa konten AI berhasil diperbarui",
-    "studyLanguageUpdateFailed": "Gagal memperbarui bahasa konten AI"
+    "studyLanguageUpdateFailed": "Gagal memperbarui bahasa konten AI",
+    "updateId": "ID pembaruan OTA",
+    "embeddedUpdate": "Versi bawaan (tanpa pembaruan OTA)",
+    "updateUnavailable": "Tidak tersedia",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Aktifkan notifikasi",
-      "thisHelpsUsStayOnTrack": "Ini membantu kami mempersonalisasi akun Anda dan membantu Anda menemukan jawaban medis dengan lebih baik"
+      "thisHelpsUsStayOnTrack": "Ini membantu kami mempersonalisasi akun Anda dan membantu Anda menemukan jawaban medis dengan lebih baik",
+      "enableNotifications": "Aktifkan notifikasi",
+      "saveErrorTitle": "Gagal menyimpan pengaturan notifikasi",
+      "saveErrorBody": "Coba lagi, atau lanjutkan dan aktifkan notifikasi nanti di Pengaturan.",
+      "retry": "Coba lagi",
+      "notNow": "Nanti saja"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Kode verifikasi tidak valid. Silakan coba lagi.",
@@ -384,7 +397,8 @@
         "otherExams": "Ujian lainnya",
         "staySharp": "Ingin tetap terasah"
       }
-    }
+    },
+    "restoreSessionError": "Sesi Anda tidak dapat dipulihkan. Periksa koneksi Anda atau tunggu sebentar, lalu coba lagi."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Mengekstrak teks...",
       "processingPDF": "Memproses PDF...",
       "upgradeToProToContinueChatting": "Tingkatkan ke PRO untuk lanjut mengobrol",
-      "queryremaining": "{{queriesRemaining}} PERTANYAAN TERSISA"
+      "queryremaining": "{{queriesRemaining}} PERTANYAAN TERSISA",
+      "uploadingFile": "Mengunggah…",
+      "readingPages": "Membaca {{completed}} dari {{total}} halaman…",
+      "readingFile": "Membaca dokumen…",
+      "readyToSend": "Siap dikirim",
+      "documentProgress": "Progres membaca dokumen",
+      "removeAttachment": "Hapus lampiran",
+      "askAboutFile": "Tanyakan tentang file ini (opsional)",
+      "attachFile": "Lampirkan file",
+      "stopGenerating": "Hentikan",
+      "send": "Kirim"
     },
     "chatEmptyState": {
       "initializingChat": "Menyiapkan chat...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Tidak dapat membuat tanggapan.",
       "retry": "Coba lagi",
       "alsoReferencedFromTheWeb": "Juga merujuk dari web",
-      "followUpQuestions": "Pertanyaan lanjutan"
+      "followUpQuestions": "Pertanyaan lanjutan",
+      "thinking": "Berpikir…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Tanyakan apa pun seputar medis, dapatkan fakta tersitasi dari sumber tepercaya",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Lanjutkan obrolan sebelum membuat flashcard (minimal 100 karakter).",
       "failedToGenerateFlashcards": "Gagal membuat flashcard",
       "failedToRegenerateResponse": "Gagal membuat ulang respons",
-      "failedToRetryResponse": "Gagal mencoba ulang respons"
+      "failedToRetryResponse": "Gagal mencoba ulang respons",
+      "uploadingFile": "Mengunggah dokumen Anda…",
+      "readingPages": "Membaca {{completed}} dari {{total}} halaman…",
+      "readingDocument": "Membaca dokumen Anda…",
+      "preparingAnswer": "Menyiapkan jawaban Anda…",
+      "documentProgress": "Progres membaca dokumen"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Gagal melampirkan catatan",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Siap · ketuk untuk ubah nama",
-      "processing": "Memproses {{embeddingProgress}}%"
+      "processing": "Memproses {{embeddingProgress}}%",
+      "indexingInBackground": "Menyiapkan pencarian lanjutan…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Lihat sumber ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Gagal membuka dokumen",
+      "page": "Halaman {{page}}",
+      "openPage": "Buka PDF · halaman {{page}}"
+    },
+    "attachment": {
+      "summarize": "Ringkas dokumen terlampir.",
+      "useContext": "Gunakan dokumen terlampir dalam konteks percakapan kita."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server mengembalikan respons non-JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Kesalahan jaringan. Silakan periksa koneksi Anda.",
-      "connectionErrorPleaseTryAgain": "Kesalahan koneksi. Silakan coba lagi."
+      "connectionErrorPleaseTryAgain": "Kesalahan koneksi. Silakan coba lagi.",
+      "restoreSessionFailed": "Gagal memulihkan sesi Anda. Silakan coba lagi.",
+      "processingCheckFailed": "Gagal memeriksa pemrosesan dokumen.",
+      "extractionFailed": "Gagal mengekstrak teks dari dokumen ini."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcard",
       "description": "Buat flashcard dari chat, dokumen, gambar, atau file audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Preferensi notifikasi",
+    "back": "Kembali ke profil",
+    "categories": "Kategori",
+    "results": "Hasil",
+    "studyReminders": "Pengingat belajar",
+    "learningSuggestions": "Saran pembelajaran",
+    "account": "Akun",
+    "productUpdates": "Pembaruan produk",
+    "promotions": "Promosi",
+    "quietHours": "Jam tenang",
+    "quietHelp": "Jam tenang berlaku untuk pengingat, saran pembelajaran, pembaruan produk, dan promosi. Notifikasi hasil dan akun dapat masuk kapan saja jika diaktifkan.",
+    "quietEnabled": "Aktifkan jam tenang",
+    "start": "Waktu mulai",
+    "end": "Waktu selesai",
+    "timeZone": "Zona waktu untuk jam tenang dan pengingat (IANA)",
+    "useDevice": "Gunakan zona waktu perangkat: {{zone}}",
+    "invalidZone": "Masukkan zona waktu IANA yang valid, seperti Asia/Jakarta.",
+    "reminderTiming": "Preferensi pengingat belajar",
+    "notScheduled": "Saat pengingat belajar aktif, kami akan menggunakan hari, waktu, dan zona waktu yang Anda pilih.",
+    "preferredTime": "Waktu yang dipilih",
+    "days": "Hari yang dipilih",
+    "permission": "Izin notifikasi perangkat",
+    "permissionGranted": "Diizinkan",
+    "permissionDenied": "Diblokir",
+    "permissionUndetermined": "Belum diminta",
+    "permissionUnknown": "Tidak tersedia",
+    "requestPermission": "Izinkan notifikasi",
+    "openSettings": "Buka pengaturan perangkat",
+    "permissionHelp": "Izin perangkat terpisah dari preferensi notifikasi Anda.",
+    "save": "Simpan preferensi",
+    "saving": "Menyimpan…",
+    "saved": "Preferensi disimpan.",
+    "loadError": "Gagal memuat preferensi. Periksa koneksi Anda dan coba lagi.",
+    "saveError": "Gagal menyimpan preferensi. Perubahan Anda tidak hilang; coba lagi.",
+    "retry": "Coba lagi",
+    "unsaved": "Perubahan belum disimpan",
+    "cancel": "Batal",
+    "done": "Selesai",
+    "loading": "Memuat preferensi…",
+    "settingsError": "Gagal membuka pengaturan perangkat.",
+    "permissionError": "Gagal memeriksa izin notifikasi.",
+    "discardTitle": "Buang perubahan?",
+    "discardBody": "Perubahan Anda belum disimpan.",
+    "discard": "Buang perubahan",
+    "equalTimes": "Jika waktu mulai dan selesai sama, jam tenang tidak akan membisukan notifikasi.",
+    "dayNames": [
+      "Minggu",
+      "Senin",
+      "Selasa",
+      "Rabu",
+      "Kamis",
+      "Jumat",
+      "Sabtu"
+    ]
   }
 }

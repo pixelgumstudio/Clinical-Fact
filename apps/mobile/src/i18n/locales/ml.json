@@ -16,7 +16,10 @@
     "search": "തിരയുക",
     "filter": "ഫിൽട്ടർ",
     "ok": "ശരി",
-    "info": "വിവരം"
+    "info": "വിവരം",
+    "note": "കുറിപ്പ്",
+    "tryAgain": "വീണ്ടും ശ്രമിക്കുക",
+    "pleaseTryAgain": "ദയവായി വീണ്ടും ശ്രമിക്കുക."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "തകരാർ റിപ്പോർട്ട് ചെയ്യുക",
     "studyLanguage": "AI ഉള്ളടക്കത്തിനുള്ള ഭാഷ",
     "studyLanguageUpdated": "AI ഉള്ളടക്ക ഭാഷ അപ്‌ഡേറ്റ് ചെയ്തു",
-    "studyLanguageUpdateFailed": "AI ഉള്ളടക്ക ഭാഷ അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല"
+    "studyLanguageUpdateFailed": "AI ഉള്ളടക്ക ഭാഷ അപ്‌ഡേറ്റ് ചെയ്യാനായില്ല",
+    "updateId": "OTA അപ്‌ഡേറ്റ് ID",
+    "embeddedUpdate": "ബിൽറ്റ്-ഇൻ പതിപ്പ് (OTA അപ്‌ഡേറ്റ് ഇല്ല)",
+    "updateUnavailable": "ലഭ്യമല്ല",
+    "updateChannel": "ചാനൽ",
+    "updateRuntime": "റൺടൈം"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "നോട്ടിഫിക്കേഷനുകൾ ഓൺ ചെയ്യുക",
-      "thisHelpsUsStayOnTrack": "നിങ്ങളുടെ അക്കൗണ്ട് ക്രമീകരിക്കാനും ശരിയായ മെഡിക്കൽ ഉത്തരങ്ങൾ വേഗത്തിൽ കണ്ടെത്താനും ഇത് സഹായിക്കുന്നു"
+      "thisHelpsUsStayOnTrack": "നിങ്ങളുടെ അക്കൗണ്ട് ക്രമീകരിക്കാനും ശരിയായ മെഡിക്കൽ ഉത്തരങ്ങൾ വേഗത്തിൽ കണ്ടെത്താനും ഇത് സഹായിക്കുന്നു",
+      "enableNotifications": "നോട്ടിഫിക്കേഷനുകൾ ഓണാക്കുക",
+      "saveErrorTitle": "നോട്ടിഫിക്കേഷൻ ക്രമീകരണങ്ങൾ സേവ് ചെയ്യാനായില്ല",
+      "saveErrorBody": "വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ മുന്നോട്ട് പോയി പിന്നീട് ക്രമീകരണങ്ങളിൽ (Settings) നോട്ടിഫിക്കേഷനുകൾ ഓണാക്കുക.",
+      "retry": "വീണ്ടും ശ്രമിക്കുക",
+      "notNow": "ഇപ്പോൾ വേണ്ട"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "തെറ്റായ കോഡ്. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
@@ -402,7 +415,8 @@
         "otherExams": "മറ്റ് പരീക്ഷകൾ",
         "staySharp": "അറിവ് പുതുക്കിവെക്കാൻ മാത്രം"
       }
-    }
+    },
+    "restoreSessionError": "സെഷൻ പുനഃസ്ഥാപിക്കാൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുകയോ അല്പസമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുകയോ ചെയ്യുക."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "ടെക്സ്റ്റ് എടുക്കുന്നു...",
       "processingPDF": "PDF പ്രോസസ്സ് ചെയ്യുന്നു...",
       "upgradeToProToContinueChatting": "ചാറ്റിംഗ് തുടരാൻ PRO-ലേക്ക് അപ്‌ഗ്രേഡ് ചെയ്യുക",
-      "queryremaining": "{{queriesRemaining}} ചോദ്യം ബാക്കിയുണ്ട്"
+      "queryremaining": "{{queriesRemaining}} ചോദ്യം ബാക്കിയുണ്ട്",
+      "uploadingFile": "അപ്‌ലോഡ് ചെയ്യുന്നു…",
+      "readingPages": "{{total}} പേജുകളിൽ {{completed}} എണ്ണം വായിച്ചു…",
+      "readingFile": "രേഖ വായിക്കുന്നു…",
+      "readyToSend": "അയക്കാൻ തയ്യറായി",
+      "documentProgress": "രേഖ വായിക്കുന്നതിലെ പുരോഗതി",
+      "removeAttachment": "അറ്റാച്ച്‌മെന്റ് നീക്കംചെയ്യുക",
+      "askAboutFile": "ഈ ഫയലിനെക്കുറിച്ച് ചോദിക്കുക (ഓപ്ഷണൽ)",
+      "attachFile": "ഫയൽ അറ്റാച്ച് ചെയ്യുക",
+      "stopGenerating": "നിർത്തുക",
+      "send": "അയക്കുക"
     },
     "chatEmptyState": {
       "initializingChat": "ചാറ്റ് ആരംഭിക്കുന്നു...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "മറുപടി നൽകാൻ സാധിച്ചില്ല.",
       "retry": "വീണ്ടും ശ്രമിക്കുക",
       "alsoReferencedFromTheWeb": "വെബിൽ നിന്നും റഫർ ചെയ്തവ",
-      "followUpQuestions": "തുടർ ചോദ്യങ്ങൾ"
+      "followUpQuestions": "തുടർ ചോദ്യങ്ങൾ",
+      "thinking": "ചിന്തിക്കുന്നു…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "വൈദ്യശാസ്ത്രപരമായ എന്തും ചോദിക്കൂ, വിശ്വസനീയമായ സ്രോതസ്സുകൾ സഹിതം ഉത്തരം നേടൂ",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "ഫ്ലാഷ്കാർഡുകൾ തയ്യാറാക്കുന്നതിന് മുമ്പ് അല്പം കൂടി ചാറ്റ് ചെയ്യുക (കുറഞ്ഞത് 100 അക്ഷരങ്ങൾ).",
       "failedToGenerateFlashcards": "ഫ്ലാഷ്കാർഡുകൾ തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല",
       "failedToRegenerateResponse": "മറുപടി വീണ്ടും ലഭ്യമാക്കാൻ കഴിഞ്ഞില്ല",
-      "failedToRetryResponse": "വീണ്ടും ശ്രമിക്കാൻ കഴിഞ്ഞില്ല"
+      "failedToRetryResponse": "വീണ്ടും ശ്രമിക്കാൻ കഴിഞ്ഞില്ല",
+      "uploadingFile": "നിങ്ങളുടെ ഫയൽ അപ്‌ലോഡ് ചെയ്യുന്നു…",
+      "readingPages": "{{total}} പേജുകളിൽ {{completed}} എണ്ണം വായിച്ചു…",
+      "readingDocument": "രേഖ വായിക്കുന്നു…",
+      "preparingAnswer": "ഉത്തരം തയാറാക്കുന്നു…",
+      "documentProgress": "രേഖ വായിക്കുന്നതിലെ പുരോഗതി"
     },
     "chatFileSelect": {
       "failedToAttachNote": "നോട്ട് അറ്റാച്ച് ചെയ്യാൻ കഴിഞ്ഞില്ല",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "തയ്യാറാണ് · പേര് മാറ്റാൻ ടാപ്പ് ചെയ്യുക",
-      "processing": "പ്രോസസ്സ് ചെയ്യുന്നു {{embeddingProgress}}%"
+      "processing": "പ്രോസസ്സ് ചെയ്യുന്നു {{embeddingProgress}}%",
+      "indexingInBackground": "തുടരന്വേഷണം തയാറാക്കുന്നു…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "ഉറവിടങ്ങൾ കാണുക ({{total}})"
+    },
+    "citations": {
+      "openFailed": "ഡോക്യുമെന്റ് തുറക്കാൻ കഴിഞ്ഞില്ല",
+      "page": "പേജ് {{page}}",
+      "openPage": "PDF തുറക്കുക · പേജ് {{page}}"
+    },
+    "attachment": {
+      "summarize": "അറ്റാച്ചുചെയ്ത ഡോക്യുമെന്റിന്റെ സംഗ്രഹം നൽകുക.",
+      "useContext": "നമ്മുടെ സംഭാഷണത്തിന്റെ പശ്ചാത്തലത്തിൽ അറ്റാച്ചുചെയ്ത ഡോക്യുമെന്റ് ഉപയോഗിക്കുക."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "സെർവർ non-JSON റെസ്‌പോൺസ് നൽകി ({{status}})",
       "networkErrorPleaseCheckYourConnection": "നെറ്റ്‌വർക്ക് തകരാർ. ദയവായി ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.",
-      "connectionErrorPleaseTryAgain": "കണക്ഷൻ തകരാർ. വീണ്ടും ശ്രമിക്കുക."
+      "connectionErrorPleaseTryAgain": "കണക്ഷൻ തകരാർ. വീണ്ടും ശ്രമിക്കുക.",
+      "restoreSessionFailed": "നിങ്ങളുടെ സെഷൻ പുനഃസ്ഥാപിക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+      "processingCheckFailed": "ഡോക്യുമെന്റ് പ്രോസസ്സിംഗ് പരിശോധിക്കാൻ കഴിഞ്ഞില്ല.",
+      "extractionFailed": "ഈ ഡോക്യുമെന്റിൽ നിന്ന് ടെക്സ്റ്റ് എക്സ്ട്രാക്റ്റ് ചെയ്യാൻ കഴിഞ്ഞില്ല."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "ചാറ്റ്, ഡോക്യുമെന്റ്, ഇമേജ് അല്ലെങ്കിൽ ഓഡിയോ ഫയൽ എന്നിവയിൽ നിന്ന് ഫ്ലാഷ്‌കാർഡുകൾ ഉണ്ടാക്കുക."
     }
+  },
+  "notificationPreferences": {
+    "title": "നോട്ടിഫിക്കേഷൻ ക്രമീകരണങ്ങൾ",
+    "back": "പ്രൊഫൈലിലേക്ക് മടങ്ങുക",
+    "categories": "വിഭാഗങ്ങൾ",
+    "results": "ഫലങ്ങൾ",
+    "studyReminders": "പഠന ഓർമ്മപ്പെടുത്തലുകൾ",
+    "learningSuggestions": "പഠന നിർദ്ദേശങ്ങൾ",
+    "account": "അക്കൗണ്ട്",
+    "productUpdates": "പുതിയ ഫീച്ചർ അപ്‌ഡേറ്റുകൾ",
+    "promotions": "പ്രമോഷനുകൾ",
+    "quietHours": "ക്വയറ്റ് അവേഴ്സ്",
+    "quietHelp": "പഠന ഓർമ്മപ്പെടുത്തലുകൾ, നിർദ്ദേശങ്ങൾ, പുതിയ അപ്‌ഡേറ്റുകൾ, പ്രമോഷനുകൾ എന്നിവയ്ക്ക് ക്വയറ്റ് അവേഴ്സ് ബാധകമാണ്. പരീക്ഷാഫലങ്ങളും അക്കൗണ്ട് വിവരങ്ങളും എപ്പോഴും ലഭിക്കും.",
+    "quietEnabled": "ക്വയറ്റ് അവേഴ്സ് ഓണാക്കുക",
+    "start": "ആരംഭിക്കുന്ന സമയം",
+    "end": "അവസാനിക്കുന്ന സമയം",
+    "timeZone": "ക്വയറ്റ് അവേഴ്സിനും റിമൈൻഡറുകൾക്കുമുള്ള ടൈം സോൺ (IANA)",
+    "useDevice": "ഡിവൈസ് ടൈം സോൺ ഉപയോഗിക്കുക: {{zone}}",
+    "invalidZone": "സാധുവായ ഒരു IANA ടൈം സോൺ നൽകുക (ഉദാ: Asia/Kolkata).",
+    "reminderTiming": "പഠന ഓർമ്മപ്പെടുത്തൽ ക്രമീകരണങ്ങൾ",
+    "notScheduled": "പഠന ഓർമ്മപ്പെടുത്തലുകൾ ഓണാക്കുമ്പോൾ, നിങ്ങൾ തിരഞ്ഞെടുത്ത ദിവസങ്ങളും സമയവും ടൈം സോണും ഉപയോഗിക്കും.",
+    "preferredTime": "അനുയോജ്യമായ സമയം",
+    "days": "അനുയോജ്യമായ ദിവസങ്ങൾ",
+    "permission": "ഡിവൈസ് നോട്ടിഫിക്കേഷൻ അനുമതി",
+    "permissionGranted": "അനുവദിച്ചു",
+    "permissionDenied": "തടഞ്ഞു",
+    "permissionUndetermined": "ആവശ്യപ്പെട്ടിട്ടില്ല",
+    "permissionUnknown": "ലഭ്യമല്ല",
+    "requestPermission": "നോട്ടിഫിക്കേഷനുകൾ അനുവദിക്കുക",
+    "openSettings": "ഡിവൈസ് ക്രമീകരണങ്ങൾ തുറക്കുക",
+    "permissionHelp": "ഡിവൈസ് അനുമതിയും ആപ്പിലെ നോട്ടിഫിക്കേഷൻ ക്രമീകരണങ്ങളും വെവ്വേറെയാണ്.",
+    "save": "മാറ്റങ്ങൾ സേവ് ചെയ്യുക",
+    "saving": "സേവ് ചെയ്യുന്നു…",
+    "saved": "മാറ്റങ്ങൾ സേവ് ചെയ്തു.",
+    "loadError": "ക്രമീകരണങ്ങൾ ലോഡ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+    "saveError": "മാറ്റങ്ങൾ സേവ് ചെയ്യാനായില്ല. മാറ്റങ്ങൾ ഇവിടെത്തന്നെയുണ്ട്; വീണ്ടും ശ്രമിക്കുക.",
+    "retry": "വീണ്ടും ശ്രമിക്കുക",
+    "unsaved": "സേവ് ചെയ്യാത്ത മാറ്റങ്ങൾ",
+    "cancel": "റദ്ദാക്കുക",
+    "done": "പൂർത്തിയായി",
+    "loading": "ക്രമീകരണങ്ങൾ ലോഡ് ചെയ്യുന്നു…",
+    "settingsError": "ഡിവൈസ് ക്രമീകരണങ്ങൾ തുറക്കാനായില്ല.",
+    "permissionError": "നോട്ടിഫിക്കേഷൻ അനുമതി പരിശോധിക്കാനായില്ല.",
+    "discardTitle": "മാറ്റങ്ങൾ ഒഴിവാക്കണോ?",
+    "discardBody": "നിങ്ങൾ വരുത്തിയ മാറ്റങ്ങൾ സേവ് ചെയ്തിട്ടില്ല.",
+    "discard": "മാറ്റങ്ങൾ ഒഴിവാക്കുക",
+    "equalTimes": "ആരംഭ സമയവും അവസാന സമയവും ഒന്നായാൽ ക്വയറ്റ് അവേഴ്സ് പ്രവർത്തിക്കില്ല.",
+    "dayNames": [
+      "ഞായർ",
+      "തിങ്കൾ",
+      "ചൊവ്വ",
+      "ബുധൻ",
+      "വ്യാഴം",
+      "വെള്ളി",
+      "ശനി"
+    ]
   }
 }

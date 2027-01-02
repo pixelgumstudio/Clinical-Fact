@@ -16,7 +16,10 @@
     "search": "Пошук",
     "filter": "Фільтр",
     "ok": "Гаразд",
-    "info": "Інформація"
+    "info": "Інформація",
+    "note": "Нотатка",
+    "tryAgain": "Спробувати знову",
+    "pleaseTryAgain": "Будь ласка, спробуйте знову."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Повідомити про помилку",
     "studyLanguage": "Мова для AI-контенту",
     "studyLanguageUpdated": "Мову AI-контенту оновлено",
-    "studyLanguageUpdateFailed": "Не вдалося оновити мову AI-контенту"
+    "studyLanguageUpdateFailed": "Не вдалося оновити мову AI-контенту",
+    "updateId": "ID OTA-оновлення",
+    "embeddedUpdate": "Вбудована версія (без OTA-оновлення)",
+    "updateUnavailable": "Недоступно",
+    "updateChannel": "Канал",
+    "updateRuntime": "Середовище виконання"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Увімкнути сповіщення",
-      "thisHelpsUsStayOnTrack": "Це допоможе нам персоналізувати ваш профіль і швидше знаходити медичні відповіді"
+      "thisHelpsUsStayOnTrack": "Це допоможе нам персоналізувати ваш профіль і швидше знаходити медичні відповіді",
+      "enableNotifications": "Увімкнути сповіщення",
+      "saveErrorTitle": "Не вдалося зберегти налаштування сповіщень",
+      "saveErrorBody": "Спробуйте ще раз або продовжте та ввімкніть сповіщення пізніше в Налаштуваннях.",
+      "retry": "Спробувати знову",
+      "notNow": "Не зараз"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Недійсний код підтвердження. Спробуйте ще раз.",
@@ -402,7 +415,8 @@
         "otherExams": "Інші іспити",
         "staySharp": "Просто тримати себе у формі"
       }
-    }
+    },
+    "restoreSessionError": "Не вдалося відновити сеанс. Перевірте з'єднання або зачекайте хвилинку та спробуйте знову."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Вилучення тексту...",
       "processingPDF": "Обробка PDF...",
       "upgradeToProToContinueChatting": "Перейдіть на PRO, щоб продовжити спілкування",
-      "queryremaining": "ЗАЛИШИЛОСЯ ЗАПИТІВ: {{queriesRemaining}}"
+      "queryremaining": "ЗАЛИШИЛОСЯ ЗАПИТІВ: {{queriesRemaining}}",
+      "uploadingFile": "Завантаження…",
+      "readingPages": "Прочитано {{completed}} з {{total}} стор.…",
+      "readingFile": "Читання документа…",
+      "readyToSend": "Готово до надсилання",
+      "documentProgress": "Прогрес читання документа",
+      "removeAttachment": "Видалити вкладення",
+      "askAboutFile": "Запитайте про цей файл (необов’язково)",
+      "attachFile": "Додати файл",
+      "stopGenerating": "Зупинити генерацію",
+      "send": "Надіслати"
     },
     "chatEmptyState": {
       "initializingChat": "Ініціалізація чату...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Не вдалося згенерувати відповідь.",
       "retry": "Повторити",
       "alsoReferencedFromTheWeb": "Також використано джерела з інтернету",
-      "followUpQuestions": "Пов'язані запитання"
+      "followUpQuestions": "Пов'язані запитання",
+      "thinking": "Думаю…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Запитуйте будь-що з медицини й отримуйте факти з авторитетних джерел",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Поспілкуйтеся ще трохи, щоб створити картки (мінімум 100 символів).",
       "failedToGenerateFlashcards": "Не вдалося створити картки",
       "failedToRegenerateResponse": "Не вдалося повторно згенерувати відповідь",
-      "failedToRetryResponse": "Не вдалося повторити спробу відповіді"
+      "failedToRetryResponse": "Не вдалося повторити спробу відповіді",
+      "uploadingFile": "Завантаження вашого документа…",
+      "readingPages": "Прочитано {{completed}} з {{total}} стор.…",
+      "readingDocument": "Читання вашого документа…",
+      "preparingAnswer": "Підготовка відповіді…",
+      "documentProgress": "Прогрес читання документа"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Не вдалося прикріпити нотатку",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Готово · натисніть, щоб перейменувати",
-      "processing": "Обробка {{embeddingProgress}}%"
+      "processing": "Обробка {{embeddingProgress}}%",
+      "indexingInBackground": "Підготовка пошуку…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Переглянути джерела ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Не вдалося відкрити документ",
+      "page": "Сторінка {{page}}",
+      "openPage": "Відкрити PDF · с. {{page}}"
+    },
+    "attachment": {
+      "summarize": "Зроби короткий зміст прикріпленого документа.",
+      "useContext": "Використовуй прикріплений документ як контекст для розмови."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Сервер повернув відповідь не у форматі JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Помилка мережі. Будь ласка, перевірте з'єднання.",
-      "connectionErrorPleaseTryAgain": "Помилка з'єднання. Будь ласка, спробуйте знову."
+      "connectionErrorPleaseTryAgain": "Помилка з'єднання. Будь ласка, спробуйте знову.",
+      "restoreSessionFailed": "Не вдалося відновити сеанс. Будь ласка, спробуйте знову.",
+      "processingCheckFailed": "Не вдалося перевірити обробку документа.",
+      "extractionFailed": "Не вдалося витягти текст із цього документа."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Флеш-картки",
       "description": "Створюйте флеш-картки з чатів, документів, зображень або аудіофайлів."
     }
+  },
+  "notificationPreferences": {
+    "title": "Налаштування сповіщень",
+    "back": "Назад до профілю",
+    "categories": "Категорії",
+    "results": "Результати",
+    "studyReminders": "Нагадування про навчання",
+    "learningSuggestions": "Поради щодо навчання",
+    "account": "Обліковий запис",
+    "productUpdates": "Оновлення продукту",
+    "promotions": "Акції та пропозиції",
+    "quietHours": "Режим спокою",
+    "quietHelp": "Режим спокою діє на нагадування, рекомендації, оновлення продукту та акції. Результати та сповіщення облікового запису надходитимуть будь-коли, якщо вони ввімкнені.",
+    "quietEnabled": "Увімкнути режим спокою",
+    "start": "Час початку",
+    "end": "Час завершення",
+    "timeZone": "Часовий пояс для режиму спокою та нагадувань (IANA)",
+    "useDevice": "Часовий пояс пристрою: {{zone}}",
+    "invalidZone": "Введіть дійсний часовий пояс IANA, наприклад Europe/Kyiv.",
+    "reminderTiming": "Налаштування нагадувань про навчання",
+    "notScheduled": "Якщо нагадування про навчання ввімкнені, ми надсилатимемо їх у вибрані дні, час і часовий пояс.",
+    "preferredTime": "Бажаний час",
+    "days": "Бажані дні",
+    "permission": "Дозвіл на сповіщення на пристрої",
+    "permissionGranted": "Дозволено",
+    "permissionDenied": "Заблоковано",
+    "permissionUndetermined": "Не запитувався",
+    "permissionUnknown": "Недоступно",
+    "requestPermission": "Дозволити сповіщення",
+    "openSettings": "Відкрити налаштування пристрою",
+    "permissionHelp": "Дозвіл на рівні пристрою не залежить від налаштувань сповіщень у додатку.",
+    "save": "Зберегти налаштування",
+    "saving": "Збереження…",
+    "saved": "Налаштування збережено.",
+    "loadError": "Не вдалося завантажити налаштування. Перевірте з’єднання та спробуйте ще раз.",
+    "saveError": "Не вдалося зберегти налаштування. Зміни збереглися локально; спробуйте знову.",
+    "retry": "Спробувати знову",
+    "unsaved": "Незбережені зміни",
+    "cancel": "Скасувати",
+    "done": "Готово",
+    "loading": "Завантаження налаштувань…",
+    "settingsError": "Не вдалося відкрити налаштування пристрою.",
+    "permissionError": "Не вдалося перевірити дозвіл на сповіщення.",
+    "discardTitle": "Скасувати зміни?",
+    "discardBody": "Ваші зміни не буде збережено.",
+    "discard": "Відкинути зміни",
+    "equalTimes": "Якщо час початку та завершення збігається, режим спокою не вимикає сповіщення.",
+    "dayNames": [
+      "Неділя",
+      "Понеділок",
+      "Вівторок",
+      "Середа",
+      "Четвер",
+      "П'ятниця",
+      "Субота"
+    ]
   }
 }

@@ -16,7 +16,10 @@
     "search": "Tìm kiếm",
     "filter": "Lọc",
     "ok": "OK",
-    "info": "Thông tin"
+    "info": "Thông tin",
+    "note": "Ghi chú",
+    "tryAgain": "Thử lại",
+    "pleaseTryAgain": "Vui lòng thử lại."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "DÙNG THỬ",
     "studyLanguage": "Ngôn ngữ cho nội dung AI",
     "studyLanguageUpdated": "Đã cập nhật ngôn ngữ nội dung AI",
-    "studyLanguageUpdateFailed": "Không thể cập nhật ngôn ngữ nội dung AI"
+    "studyLanguageUpdateFailed": "Không thể cập nhật ngôn ngữ nội dung AI",
+    "updateId": "Mã cập nhật OTA",
+    "embeddedUpdate": "Phiên bản tích hợp (không có OTA)",
+    "updateUnavailable": "Không khả dụng",
+    "updateChannel": "Kênh",
+    "updateRuntime": "Môi trường thực thi"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Bật thông báo",
-      "thisHelpsUsStayOnTrack": "Giúp cá nhân hóa tài khoản và hỗ trợ bạn tra cứu câu trả lời y khoa chính xác hơn"
+      "thisHelpsUsStayOnTrack": "Giúp cá nhân hóa tài khoản và hỗ trợ bạn tra cứu câu trả lời y khoa chính xác hơn",
+      "enableNotifications": "Bật thông báo",
+      "saveErrorTitle": "Không thể lưu cài đặt thông báo",
+      "saveErrorBody": "Vui lòng thử lại hoặc tiếp tục và bật thông báo sau trong Cài đặt.",
+      "retry": "Thử lại",
+      "notNow": "Để sau"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Mã xác thực không hợp lệ. Vui lòng thử lại.",
@@ -384,7 +397,8 @@
         "otherExams": "Kỳ thi khác",
         "staySharp": "Chỉ muốn trau dồi kiến thức"
       }
-    }
+    },
+    "restoreSessionError": "Không thể khôi phục phiên đăng nhập của bạn. Vui lòng kiểm tra kết nối mạng hoặc đợi giây lát rồi thử lại."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Đang trích xuất văn bản...",
       "processingPDF": "Đang xử lý PDF...",
       "upgradeToProToContinueChatting": "Nâng cấp lên PRO để tiếp tục trò chuyện",
-      "queryremaining": "CÒN LẠI {{queriesRemaining}} LƯỢT HỎI"
+      "queryremaining": "CÒN LẠI {{queriesRemaining}} LƯỢT HỎI",
+      "uploadingFile": "Đang tải lên…",
+      "readingPages": "Đã đọc {{completed}}/{{total}} trang…",
+      "readingFile": "Đang đọc tài liệu…",
+      "readyToSend": "Sẵn sàng gửi",
+      "documentProgress": "Tiến trình đọc tài liệu",
+      "removeAttachment": "Xóa tệp đính kèm",
+      "askAboutFile": "Đặt câu hỏi về tệp này (không bắt buộc)",
+      "attachFile": "Đính kèm tệp",
+      "stopGenerating": "Dừng tạo câu trả lời",
+      "send": "Gửi"
     },
     "chatEmptyState": {
       "initializingChat": "Đang khởi tạo cuộc trò chuyện...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Không thể tạo câu trả lời.",
       "retry": "Thử lại",
       "alsoReferencedFromTheWeb": "Cũng được tham khảo từ web",
-      "followUpQuestions": "Câu hỏi tiếp theo"
+      "followUpQuestions": "Câu hỏi tiếp theo",
+      "thinking": "Đang suy nghĩ…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Hỏi bất kỳ điều gì về y khoa, nhận câu trả lời có trích dẫn từ nguồn thực tế",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Hãy trò chuyện thêm một chút trước khi tạo flashcard (tối thiểu 100 ký tự).",
       "failedToGenerateFlashcards": "Không thể tạo flashcard",
       "failedToRegenerateResponse": "Không thể tạo lại phản hồi",
-      "failedToRetryResponse": "Không thể thử lại phản hồi"
+      "failedToRetryResponse": "Không thể thử lại phản hồi",
+      "uploadingFile": "Đang tải tài liệu lên…",
+      "readingPages": "Đã đọc {{completed}}/{{total}} trang…",
+      "readingDocument": "Đang đọc tài liệu của bạn…",
+      "preparingAnswer": "Đang chuẩn bị câu trả lời…",
+      "documentProgress": "Tiến trình đọc tài liệu"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Không thể đính kèm ghi chú",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Sẵn sàng · chạm để đổi tên",
-      "processing": "Đang xử lý {{embeddingProgress}}%"
+      "processing": "Đang xử lý {{embeddingProgress}}%",
+      "indexingInBackground": "Đang chuẩn bị tìm kiếm câu hỏi tiếp theo…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Xem nguồn ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Không thể mở tài liệu",
+      "page": "Trang {{page}}",
+      "openPage": "Mở PDF · trang {{page}}"
+    },
+    "attachment": {
+      "summarize": "Tóm tắt tài liệu đính kèm.",
+      "useContext": "Sử dụng tài liệu đính kèm làm ngữ cảnh cho cuộc trò chuyện."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Máy chủ trả về phản hồi không phải JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Lỗi mạng. Vui lòng kiểm tra kết nối.",
-      "connectionErrorPleaseTryAgain": "Lỗi kết nối. Vui lòng thử lại."
+      "connectionErrorPleaseTryAgain": "Lỗi kết nối. Vui lòng thử lại.",
+      "restoreSessionFailed": "Không thể khôi phục phiên đăng nhập. Vui lòng thử lại.",
+      "processingCheckFailed": "Không thể kiểm tra tiến trình xử lý tài liệu.",
+      "extractionFailed": "Không thể trích xuất văn bản từ tài liệu này."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcard",
       "description": "Tạo flashcard từ đoạn chat, tài liệu, hình ảnh hoặc tệp âm thanh."
     }
+  },
+  "notificationPreferences": {
+    "title": "Tùy chọn thông báo",
+    "back": "Quay lại hồ sơ",
+    "categories": "Danh mục",
+    "results": "Kết quả học tập",
+    "studyReminders": "Nhắc nhở học tập",
+    "learningSuggestions": "Gợi ý học tập",
+    "account": "Tài khoản",
+    "productUpdates": "Cập nhật sản phẩm",
+    "promotions": "Ưu đãi & Khuyến mãi",
+    "quietHours": "Giờ yên lặng",
+    "quietHelp": "Giờ yên lặng áp dụng cho lời nhắc, gợi ý học tập, cập nhật sản phẩm và ưu đãi. Thông báo kết quả và tài khoản vẫn có thể gửi bất cứ lúc nào nếu được bật.",
+    "quietEnabled": "Bật giờ yên lặng",
+    "start": "Giờ bắt đầu",
+    "end": "Giờ kết thúc",
+    "timeZone": "Múi giờ cho giờ yên lặng và lời nhắc (IANA)",
+    "useDevice": "Sử dụng múi giờ thiết bị: {{zone}}",
+    "invalidZone": "Nhập múi giờ IANA hợp lệ, ví dụ: Asia/Ho_Chi_Minh.",
+    "reminderTiming": "Tùy chọn lịch nhắc học tập",
+    "notScheduled": "Khi bật nhắc nhở học tập, chúng tôi sẽ dựa trên các ngày, thời gian và múi giờ bạn đã chọn.",
+    "preferredTime": "Thời gian mong muốn",
+    "days": "Ngày mong muốn",
+    "permission": "Quyền thông báo trên thiết bị",
+    "permissionGranted": "Đã cho phép",
+    "permissionDenied": "Đã chặn",
+    "permissionUndetermined": "Chưa yêu cầu",
+    "permissionUnknown": "Không xác định",
+    "requestPermission": "Cho phép thông báo",
+    "openSettings": "Mở cài đặt thiết bị",
+    "permissionHelp": "Quyền thông báo của thiết bị độc lập với tùy chọn thông báo trong ứng dụng.",
+    "save": "Lưu tùy chọn",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu tùy chọn.",
+    "loadError": "Không thể tải tùy chọn. Vui lòng kiểm tra kết nối mạng và thử lại.",
+    "saveError": "Không thể lưu tùy chọn. Các thay đổi vẫn còn nguyên; vui lòng thử lại.",
+    "retry": "Thử lại",
+    "unsaved": "Thay đổi chưa lưu",
+    "cancel": "Hủy",
+    "done": "Xong",
+    "loading": "Đang tải tùy chọn…",
+    "settingsError": "Không thể mở cài đặt thiết bị.",
+    "permissionError": "Không thể kiểm tra quyền thông báo.",
+    "discardTitle": "Hủy các thay đổi?",
+    "discardBody": "Các thay đổi của bạn chưa được lưu.",
+    "discard": "Hủy thay đổi",
+    "equalTimes": "Khi thời gian bắt đầu và kết thúc trùng nhau, giờ yên lặng sẽ không tắt thông báo.",
+    "dayNames": [
+      "Chủ nhật",
+      "Thứ hai",
+      "Thứ ba",
+      "Thứ tư",
+      "Thứ năm",
+      "Thứ sáu",
+      "Thứ bảy"
+    ]
   }
 }

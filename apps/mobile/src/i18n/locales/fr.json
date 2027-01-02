@@ -16,7 +16,10 @@
     "search": "Rechercher",
     "filter": "Filtrer",
     "ok": "OK",
-    "info": "Infos"
+    "info": "Infos",
+    "note": "Note",
+    "tryAgain": "Réessayer",
+    "pleaseTryAgain": "Veuillez réessayer."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "ESSAI",
     "studyLanguage": "Langue du contenu AI",
     "studyLanguageUpdated": "Langue du contenu AI mise à jour",
-    "studyLanguageUpdateFailed": "Échec de la mise à jour de la langue du contenu AI"
+    "studyLanguageUpdateFailed": "Échec de la mise à jour de la langue du contenu AI",
+    "updateId": "Identifiant de mise à jour OTA",
+    "embeddedUpdate": "Version intégrée (sans mise à jour OTA)",
+    "updateUnavailable": "Indisponible",
+    "updateChannel": "Canal",
+    "updateRuntime": "Environnement d'exécution"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Activer les notifications",
-      "thisHelpsUsStayOnTrack": "Cela nous aide à personnaliser votre compte et à vous fournir des réponses médicales plus précises"
+      "thisHelpsUsStayOnTrack": "Cela nous aide à personnaliser votre compte et à vous fournir des réponses médicales plus précises",
+      "enableNotifications": "Activer les notifications",
+      "saveErrorTitle": "Impossible d'enregistrer les notifications",
+      "saveErrorBody": "Réessayez ou continuez et activez les notifications plus tard dans les Réglages.",
+      "retry": "Réessayer",
+      "notNow": "Plus tard"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Code de vérification invalide. Veuillez réessayer.",
@@ -384,7 +397,8 @@
         "otherExams": "Autres examens",
         "staySharp": "Juste pour me maintenir à niveau"
       }
-    }
+    },
+    "restoreSessionError": "Impossible de restaurer votre session. Vérifiez votre connexion ou patientez un instant avant de réessayer."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Extraction du texte...",
       "processingPDF": "Traitement du PDF...",
       "upgradeToProToContinueChatting": "Passez à PRO pour continuer à discuter",
-      "queryremaining": "{{queriesRemaining}} REQUÊTE RESTANTE"
+      "queryremaining": "{{queriesRemaining}} REQUÊTE RESTANTE",
+      "uploadingFile": "Téléversement…",
+      "readingPages": "Lecture de {{completed}} sur {{total}} pages…",
+      "readingFile": "Lecture du document…",
+      "readyToSend": "Prêt à envoyer",
+      "documentProgress": "Progression de la lecture",
+      "removeAttachment": "Supprimer la pièce jointe",
+      "askAboutFile": "Poser une question sur ce fichier (facultatif)",
+      "attachFile": "Joindre un fichier",
+      "stopGenerating": "Arrêter la génération",
+      "send": "Envoyer"
     },
     "chatEmptyState": {
       "initializingChat": "Initialisation du chat...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Impossible de générer une réponse.",
       "retry": "Réessayer",
       "alsoReferencedFromTheWeb": "Également référencé depuis le Web",
-      "followUpQuestions": "Questions complémentaires"
+      "followUpQuestions": "Questions complémentaires",
+      "thinking": "Réflexion en cours…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Posez vos questions médicales, obtenez des faits étayés par de vraies sources",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Discutez encore un peu avant de générer des flashcards (100 caractères minimum).",
       "failedToGenerateFlashcards": "Échec de la génération des flashcards",
       "failedToRegenerateResponse": "Impossible de régénérer la réponse",
-      "failedToRetryResponse": "Échec de la nouvelle tentative"
+      "failedToRetryResponse": "Échec de la nouvelle tentative",
+      "uploadingFile": "Téléversement de votre document…",
+      "readingPages": "Lecture de {{completed}} sur {{total}} pages…",
+      "readingDocument": "Lecture de votre document…",
+      "preparingAnswer": "Préparation de la réponse…",
+      "documentProgress": "Progression de la lecture"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Impossible de joindre la note",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Prêt · appuyer pour renommer",
-      "processing": "Traitement en cours {{embeddingProgress}} %"
+      "processing": "Traitement en cours {{embeddingProgress}} %",
+      "indexingInBackground": "Préparation de la recherche…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Voir les sources ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Impossible d'ouvrir le document",
+      "page": "Page {{page}}",
+      "openPage": "Ouvrir le PDF · page {{page}}"
+    },
+    "attachment": {
+      "summarize": "Résume le document joint.",
+      "useContext": "Utilise le document joint dans le contexte de notre conversation."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Le serveur a renvoyé une réponse non-JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Erreur réseau. Veuillez vérifier votre connexion.",
-      "connectionErrorPleaseTryAgain": "Erreur de connexion. Veuillez réessayer."
+      "connectionErrorPleaseTryAgain": "Erreur de connexion. Veuillez réessayer.",
+      "restoreSessionFailed": "Impossible de restaurer votre session. Veuillez réessayer.",
+      "processingCheckFailed": "Impossible de vérifier le traitement du document.",
+      "extractionFailed": "Impossible d'extraire le texte de ce document."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcards",
       "description": "Créez des flashcards à partir d'un échange, d'un document, d'une image ou d'un fichier audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Préférences de notification",
+    "back": "Retour au profil",
+    "categories": "Catégories",
+    "results": "Résultats",
+    "studyReminders": "Rappels de révision",
+    "learningSuggestions": "Suggestions d'apprentissage",
+    "account": "Compte",
+    "productUpdates": "Nouveautés produit",
+    "promotions": "Offres et promotions",
+    "quietHours": "Heures de silence",
+    "quietHelp": "Les heures de silence s'appliquent aux rappels, suggestions, nouveautés et promotions. Les résultats et alertes de compte restent actifs à tout moment s'ils sont activés.",
+    "quietEnabled": "Activer les heures de silence",
+    "start": "Heure de début",
+    "end": "Heure de fin",
+    "timeZone": "Fuseau horaire pour le silence et les rappels (IANA)",
+    "useDevice": "Utiliser le fuseau de l'appareil : {{zone}}",
+    "invalidZone": "Entrez un fuseau IANA valide, par ex. Europe/Paris.",
+    "reminderTiming": "Horaires des rappels de révision",
+    "notScheduled": "Si les rappels sont activés, nous utiliserons vos jours, heures et fuseau horaire sélectionnés.",
+    "preferredTime": "Heure souhaitée",
+    "days": "Jours souhaités",
+    "permission": "Autorisation sur l'appareil",
+    "permissionGranted": "Autorisées",
+    "permissionDenied": "Bloquées",
+    "permissionUndetermined": "Non demandée",
+    "permissionUnknown": "Indisponible",
+    "requestPermission": "Autoriser les notifications",
+    "openSettings": "Ouvrir les réglages",
+    "permissionHelp": "L'autorisation système de l'appareil est indépendante de vos préférences dans l'application.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Préférences enregistrées.",
+    "loadError": "Impossible de charger les préférences. Vérifiez votre connexion et réessayez.",
+    "saveError": "Impossible d'enregistrer les préférences. Vos modifications sont conservées ; réessayez.",
+    "retry": "Réessayer",
+    "unsaved": "Modifications non enregistrées",
+    "cancel": "Annuler",
+    "done": "Terminé",
+    "loading": "Chargement des préférences…",
+    "settingsError": "Impossible d'ouvrir les réglages de l'appareil.",
+    "permissionError": "Impossible de vérifier l'autorisation des notifications.",
+    "discardTitle": "Ignorer les modifications ?",
+    "discardBody": "Vos modifications n'ont pas été enregistrées.",
+    "discard": "Ignorer",
+    "equalTimes": "Si l'heure de début et de fin sont identiques, les heures de silence ne bloqueront aucune notification.",
+    "dayNames": [
+      "Dimanche",
+      "Lundi",
+      "Mardi",
+      "Mercredi",
+      "Jeudi",
+      "Vendredi",
+      "Samedi"
+    ]
   }
 }

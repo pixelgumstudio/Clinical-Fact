@@ -16,7 +16,10 @@
     "search": "ਖੋਜ",
     "filter": "ਫਿਲਟਰ",
     "ok": "ਠੀਕ ਹੈ",
-    "info": "ਜਾਣਕਾਰੀ"
+    "info": "ਜਾਣਕਾਰੀ",
+    "note": "ਨੋਟ",
+    "tryAgain": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "pleaseTryAgain": "ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "ਬੱਗ ਦੀ ਰਿਪੋਰਟ ਕਰੋ",
     "studyLanguage": "AI ਸਮੱਗਰੀ ਲਈ ਭਾਸ਼ਾ",
     "studyLanguageUpdated": "AI ਸਮੱਗਰੀ ਦੀ ਭਾਸ਼ਾ ਅੱਪਡੇਟ ਹੋ ਗਈ ਹੈ",
-    "studyLanguageUpdateFailed": "AI ਸਮੱਗਰੀ ਦੀ ਭਾਸ਼ਾ ਅੱਪਡੇਟ ਕਰਨ ਵਿੱਚ ਅਸਫਲ"
+    "studyLanguageUpdateFailed": "AI ਸਮੱਗਰੀ ਦੀ ਭਾਸ਼ਾ ਅੱਪਡੇਟ ਕਰਨ ਵਿੱਚ ਅਸਫਲ",
+    "updateId": "OTA ਅੱਪਡੇਟ ID",
+    "embeddedUpdate": "ਬਿਲਟ-ਇਨ ਵਰਜ਼ਨ (ਕੋਈ OTA ਅੱਪਡੇਟ ਨਹੀਂ)",
+    "updateUnavailable": "ਉਪਲਬਧ ਨਹੀਂ ਹੈ",
+    "updateChannel": "ਚੈਨਲ",
+    "updateRuntime": "ਰਨਟਾਈਮ"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ",
-      "thisHelpsUsStayOnTrack": "ਇਹ ਤੁਹਾਡੇ ਖਾਤੇ ਨੂੰ ਨਿੱਜੀ ਬਣਾਉਣ ਅਤੇ ਬਿਹਤਰ ਡਾਕਟਰੀ ਜਵਾਬ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ"
+      "thisHelpsUsStayOnTrack": "ਇਹ ਤੁਹਾਡੇ ਖਾਤੇ ਨੂੰ ਨਿੱਜੀ ਬਣਾਉਣ ਅਤੇ ਬਿਹਤਰ ਡਾਕਟਰੀ ਜਵਾਬ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਕਰਦਾ ਹੈ",
+      "enableNotifications": "ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ",
+      "saveErrorTitle": "ਸੂਚਨਾ ਸੈਟਿੰਗਾਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋ ਸਕੀਆਂ",
+      "saveErrorBody": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਜਾਰੀ ਰੱਖੋ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ।",
+      "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+      "notNow": "ਹੁਣੇ ਨਹੀਂ"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "ਗਲਤ ਪੁਸ਼ਟੀਕਰਨ ਕੋਡ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
@@ -402,7 +415,8 @@
         "otherExams": "ਹੋਰ ਪ੍ਰੀਖਿਆਵਾਂ",
         "staySharp": "ਸਿਰਫ਼ ਤਿਆਰੀ ਪੱਕੀ ਰੱਖਣੀ ਹੈ"
       }
-    }
+    },
+    "restoreSessionError": "ਅਸੀਂ ਤੁਹਾਡਾ ਸੈਸ਼ਨ ਰੀਸਟੋਰ ਨਹੀਂ ਕਰ ਸਕੇ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਜਾਂ ਕੁਝ ਸਮਾਂ ਉਡੀਕ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "ਟੈਕਸਟ ਕੱਢਿਆ ਜਾ ਰਿਹਾ ਹੈ...",
       "processingPDF": "PDF ਪ੍ਰੋਸੈਸ ਹੋ ਰਹੀ ਹੈ...",
       "upgradeToProToContinueChatting": "ਗੱਲਬਾਤ ਜਾਰੀ ਰੱਖਣ ਲਈ PRO 'ਤੇ ਅੱਪਗ੍ਰੇਡ ਕਰੋ",
-      "queryremaining": "{{queriesRemaining}} ਸਵਾਲ ਬਾਕੀ"
+      "queryremaining": "{{queriesRemaining}} ਸਵਾਲ ਬਾਕੀ",
+      "uploadingFile": "ਅੱਪਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+      "readingPages": "{{total}} ਵਿੱਚੋਂ {{completed}} ਪੰਨੇ ਪੜ੍ਹੇ ਗਏ…",
+      "readingFile": "ਦਸਤਾਵੇਜ਼ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+      "readyToSend": "ਭੇਜਣ ਲਈ ਤਿਆਰ ਹੈ",
+      "documentProgress": "ਦਸਤਾਵੇਜ਼ ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ",
+      "removeAttachment": "ਅਟੈਚਮੈਂਟ ਹਟਾਓ",
+      "askAboutFile": "ਇਸ ਫ਼ਾਈਲ ਬਾਰੇ ਪੁੱਛੋ (ਵਿਕਲਪਿਕ)",
+      "attachFile": "ਫ਼ਾਈਲ ਅਟੈਚ ਕਰੋ",
+      "stopGenerating": "ਜਵਾਬ ਰੋਕੋ",
+      "send": "ਭੇਜੋ"
     },
     "chatEmptyState": {
       "initializingChat": "ਚੈਟ ਸ਼ੁਰੂ ਹੋ ਰਹੀ ਹੈ...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "ਜਵਾਬ ਤਿਆਰ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।",
       "retry": "ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
       "alsoReferencedFromTheWeb": "ਵੈੱਬ ਤੋਂ ਵੀ ਹਵਾਲਾ ਲਿਆ ਗਿਆ",
-      "followUpQuestions": "ਸੰਬੰਧਿਤ ਸਵਾਲ"
+      "followUpQuestions": "ਸੰਬੰਧਿਤ ਸਵਾਲ",
+      "thinking": "ਸੋਚ ਰਿਹਾ ਹੈ…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "ਕੋਈ ਵੀ ਮੈਡੀਕਲ ਸਵਾਲ ਪੁੱਛੋ, ਅਸਲ ਸਰੋਤਾਂ ਵਾਲੇ ਹਵਾਲੇ ਸਮੇਤ ਤੱਥ ਪ੍ਰਾਪਤ ਕਰੋ",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "ਫਲੈਸ਼ਕਾਰਡ ਬਣਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਥੋੜ੍ਹੀ ਹੋਰ ਗੱਲਬਾਤ ਕਰੋ (ਘੱਟੋ-ਘੱਟ 100 ਅੱਖਰ)।",
       "failedToGenerateFlashcards": "ਫਲੈਸ਼ਕਾਰਡ ਬਣਾਉਣ ਵਿੱਚ ਅਸਫਲ",
       "failedToRegenerateResponse": "ਜਵਾਬ ਦੁਬਾਰਾ ਤਿਆਰ ਕਰਨ ਵਿੱਚ ਅਸਫਲ",
-      "failedToRetryResponse": "ਜਵਾਬ ਲਈ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਵਿੱਚ ਅਸਫਲ"
+      "failedToRetryResponse": "ਜਵਾਬ ਲਈ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਵਿੱਚ ਅਸਫਲ",
+      "uploadingFile": "ਤੁਹਾਡਾ ਦਸਤਾਵੇਜ਼ ਅੱਪਲੋਡ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+      "readingPages": "{{total}} ਵਿੱਚੋਂ {{completed}} ਪੰਨੇ ਪੜ੍ਹੇ ਗਏ…",
+      "readingDocument": "ਤੁਹਾਡਾ ਦਸਤਾਵੇਜ਼ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
+      "preparingAnswer": "ਤੁਹਾਡਾ ਜਵਾਬ ਤਿਆਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+      "documentProgress": "ਦਸਤਾਵੇਜ਼ ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ"
     },
     "chatFileSelect": {
       "failedToAttachNote": "ਨੋਟ ਨੱਥੀ ਕਰਨ ਵਿੱਚ ਅਸਫਲ",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "ਤਿਆਰ ਹੈ · ਨਾਮ ਬਦਲਣ ਲਈ ਟੈਪ ਕਰੋ",
-      "processing": "ਪ੍ਰੋਸੈਸਿੰਗ ਹੋ ਰਹੀ ਹੈ {{embeddingProgress}}%"
+      "processing": "ਪ੍ਰੋਸੈਸਿੰਗ ਹੋ ਰਹੀ ਹੈ {{embeddingProgress}}%",
+      "indexingInBackground": "ਅਗਲੀ ਖੋਜ ਦੀ ਤਿਆਰੀ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "ਸਰੋਤ ਦੇਖੋ ({{total}})"
+    },
+    "citations": {
+      "openFailed": "ਦਸਤਾਵੇਜ਼ ਖੋਲ੍ਹਣ ਵਿੱਚ ਅਸਮਰੱਥ",
+      "page": "ਸਫ਼ਾ {{page}}",
+      "openPage": "PDF ਖੋਲ੍ਹੋ · ਸਫ਼ਾ {{page}}"
+    },
+    "attachment": {
+      "summarize": "ਨੱਥੀ ਦਸਤਾਵੇਜ਼ ਦਾ ਸਾਰਾਂਸ਼ ਦਿਓ।",
+      "useContext": "ਸਾਡੀ ਗੱਲਬਾਤ ਦੇ ਸੰਦਰਭ ਵਿੱਚ ਨੱਥੀ ਦਸਤਾਵੇਜ਼ ਦੀ ਵਰਤੋਂ ਕਰੋ।"
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "ਸਰਵਰ ਨੇ ਗੈਰ-JSON ਜਵਾਬ ਦਿੱਤਾ ({{status}})",
       "networkErrorPleaseCheckYourConnection": "ਨੈੱਟਵਰਕ ਸਮੱਸਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ।",
-      "connectionErrorPleaseTryAgain": "ਕਨੈਕਸ਼ਨ ਸਮੱਸਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+      "connectionErrorPleaseTryAgain": "ਕਨੈਕਸ਼ਨ ਸਮੱਸਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+      "restoreSessionFailed": "ਤੁਹਾਡਾ ਸੈਸ਼ਨ ਰੀਸਟੋਰ ਕਰਨ ਵਿੱਚ ਅਸਮਰੱਥ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+      "processingCheckFailed": "ਦਸਤਾਵੇਜ਼ ਪ੍ਰੋਸੈਸਿੰਗ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ।",
+      "extractionFailed": "ਇਸ ਦਸਤਾਵੇਜ਼ ਵਿੱਚੋਂ ਟੈਕਸਟ ਕੱਢਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।"
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "ਕਿਸੇ ਚੈਟ, ਦਸਤਾਵੇਜ਼, ਤਸਵੀਰ ਜਾਂ ਆਡੀਓ ਫ਼ਾਈਲ ਤੋਂ flashcards ਬਣਾਓ।"
     }
+  },
+  "notificationPreferences": {
+    "title": "ਸੂਚਨਾ ਤਰਜੀਹਾਂ",
+    "back": "ਪ੍ਰੋਫ਼ਾਈਲ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+    "categories": "ਸ਼੍ਰੇਣੀਆਂ",
+    "results": "ਨਤੀਜੇ",
+    "studyReminders": "ਪੜ੍ਹਾਈ ਦੇ ਰੀਮਾਈਂਡਰ",
+    "learningSuggestions": "ਸਿੱਖਣ ਦੇ ਸੁਝਾਅ",
+    "account": "ਖਾਤਾ",
+    "productUpdates": "ਪ੍ਰੋਡਕਟ ਅੱਪਡੇਟ",
+    "promotions": "ਪ੍ਰਮੋਸ਼ਨਾਂ",
+    "quietHours": "ਸ਼ਾਂਤ ਸਮਾਂ (Quiet hours)",
+    "quietHelp": "ਸ਼ਾਂਤ ਸਮਾਂ ਰੀਮਾਈਂਡਰਾਂ, ਸਿੱਖਣ ਦੇ ਸੁਝਾਵਾਂ, ਪ੍ਰੋਡਕਟ ਅੱਪਡੇਟਾਂ ਅਤੇ ਪ੍ਰਮੋਸ਼ਨਾਂ 'ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ। ਚਾਲੂ ਹੋਣ 'ਤੇ ਨਤੀਜੇ ਅਤੇ ਖਾਤੇ ਸੰਬੰਧੀ ਸੂਚਨਾਵਾਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਆ ਸਕਦੀਆਂ ਹਨ।",
+    "quietEnabled": "ਸ਼ਾਂਤ ਸਮਾਂ ਚਾਲੂ ਕਰੋ",
+    "start": "ਸ਼ੁਰੂ ਹੋਣ ਦਾ ਸਮਾਂ",
+    "end": "ਖ਼ਤਮ ਹੋਣ ਦਾ ਸਮਾਂ",
+    "timeZone": "ਸ਼ਾਂਤ ਸਮੇਂ ਅਤੇ ਰੀਮਾਈਂਡਰਾਂ ਲਈ ਸਮਾਂ ਖੇਤਰ (IANA)",
+    "useDevice": "ਡਿਵਾਈਸ ਦੇ ਸਮਾਂ ਖੇਤਰ ਦੀ ਵਰਤੋਂ ਕਰੋ: {{zone}}",
+    "invalidZone": "ਕੋਈ ਵੈਧ IANA ਸਮਾਂ ਖੇਤਰ ਦਾਖਲ ਕਰੋ, ਜਿਵੇਂ ਕਿ Africa/Lagos।",
+    "reminderTiming": "ਪੜ੍ਹਾਈ ਰੀਮਾਈਂਡਰ ਤਰਜੀਹਾਂ",
+    "notScheduled": "ਜਦੋਂ ਪੜ੍ਹਾਈ ਦੇ ਰੀਮਾਈਂਡਰ ਚਾਲੂ ਹੋਣਗੇ, ਤਾਂ ਅਸੀਂ ਤੁਹਾਡੇ ਚੁਣੇ ਹੋਏ ਦਿਨ, ਸਮਾਂ ਅਤੇ ਸਮਾਂ ਖੇਤਰ ਦੀ ਵਰਤੋਂ ਕਰਾਂਗੇ।",
+    "preferredTime": "ਤਰਜੀਹੀ ਸਮਾਂ",
+    "days": "ਤਰਜੀਹੀ ਦਿਨ",
+    "permission": "ਡਿਵਾਈਸ ਸੂਚਨਾ ਇਜਾਜ਼ਤ",
+    "permissionGranted": "ਮਨਜ਼ੂਰ ਹੈ",
+    "permissionDenied": "ਬਲਾਕ ਕੀਤਾ ਗਿਆ",
+    "permissionUndetermined": "ਬੇਨਤੀ ਨਹੀਂ ਕੀਤੀ ਗਈ",
+    "permissionUnknown": "ਉਪਲਬਧ ਨਹੀਂ ਹੈ",
+    "requestPermission": "ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",
+    "openSettings": "ਡਿਵਾਈਸ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",
+    "permissionHelp": "ਡਿਵਾਈਸ ਇਜਾਜ਼ਤ ਤੁਹਾਡੀ ਐਪ ਸੂਚਨਾ ਤਰਜੀਹਾਂ ਤੋਂ ਵੱਖਰੀ ਹੈ।",
+    "save": "ਤਰਜੀਹਾਂ ਸੁਰੱਖਿਅਤ ਕਰੋ",
+    "saving": "ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+    "saved": "ਤਰਜੀਹਾਂ ਸੁਰੱਖਿਅਤ ਹੋ ਗਈਆਂ।",
+    "loadError": "ਤਰਜੀਹਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "saveError": "ਤਰਜੀਹਾਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਹੋ ਸਕੀਆਂ। ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਅਜੇ ਵੀ ਮੌਜੂਦ ਹਨ; ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "unsaved": "ਅਣ-ਸੁਰੱਖਿਅਤ ਤਬਦੀਲੀਆਂ",
+    "cancel": "ਰੱਦ ਕਰੋ",
+    "done": "ਹੋ ਗਿਆ",
+    "loading": "ਤਰਜੀਹਾਂ ਲੋਡ ਕੀਤੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…",
+    "settingsError": "ਡਿਵਾਈਸ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ।",
+    "permissionError": "ਸੂਚਨਾ ਇਜਾਜ਼ਤ ਦੀ ਜਾਂਚ ਨਹੀਂ ਹੋ ਸਕੀ।",
+    "discardTitle": "ਕੀ ਤਬਦੀਲੀਆਂ ਰੱਦ ਕਰਨੀਆਂ ਹਨ?",
+    "discardBody": "ਤੁਹਾਡੀਆਂ ਤਬਦੀਲੀਆਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤੀਆਂ ਗਈਆਂ ਹਨ।",
+    "discard": "ਤਬਦੀਲੀਆਂ ਰੱਦ ਕਰੋ",
+    "equalTimes": "ਜਦੋਂ ਸ਼ੁਰੂ ਅਤੇ ਖ਼ਤਮ ਹੋਣ ਦਾ ਸਮਾਂ ਇੱਕੋ ਜਿਹਾ ਹੋਵੇ, ਤਾਂ ਸ਼ਾਂਤ ਸਮਾਂ ਸੂਚਨਾਵਾਂ ਨੂੰ ਨਹੀਂ ਰੋਕਦਾ।",
+    "dayNames": [
+      "ਐਤਵਾਰ",
+      "ਸੋਮਵਾਰ",
+      "ਮੰਗਲਵਾਰ",
+      "ਬੁੱਧਵਾਰ",
+      "ਵੀਰਵਾਰ",
+      "ਸ਼ੁੱਕਰਵਾਰ",
+      "ਸ਼ਨਿੱਚਰਵਾਰ"
+    ]
   }
 }

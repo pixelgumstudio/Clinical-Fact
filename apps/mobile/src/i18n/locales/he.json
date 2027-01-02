@@ -16,7 +16,10 @@
     "search": "לְחַפֵּשׂ",
     "filter": "לְסַנֵן",
     "ok": "בְּסֵדֶר",
-    "info": "מידע"
+    "info": "מידע",
+    "note": "הערה",
+    "tryAgain": "לנסות שוב",
+    "pleaseTryAgain": "נא לנסות שוב."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "דיווח על תקלה",
     "studyLanguage": "שפה לתוכן AI",
     "studyLanguageUpdated": "שפת תוכן ה-AI עודכנה",
-    "studyLanguageUpdateFailed": "עדכון שפת תוכן ה-AI נכשל"
+    "studyLanguageUpdateFailed": "עדכון שפת תוכן ה-AI נכשל",
+    "updateId": "מזהה עדכון OTA",
+    "embeddedUpdate": "גרסה מובנית (ללא עדכון OTA)",
+    "updateUnavailable": "לא זמין",
+    "updateChannel": "ערוץ",
+    "updateRuntime": "סביבת ריצה"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "הפעלת התראות",
-      "thisHelpsUsStayOnTrack": "זה יעזור לנו להתאים אישית את החשבון שלך ולסייע לך למצוא תשובות רפואיות בצורה טובה יותר"
+      "thisHelpsUsStayOnTrack": "זה יעזור לנו להתאים אישית את החשבון שלך ולסייע לך למצוא תשובות רפואיות בצורה טובה יותר",
+      "enableNotifications": "הפעלת התראות",
+      "saveErrorTitle": "לא ניתן לשמור את הגדרות ההתראות",
+      "saveErrorBody": "כדאי לנסות שוב, או להמשיך ולהפעיל את ההתראות מאוחר יותר בהגדרות.",
+      "retry": "לנסות שוב",
+      "notNow": "לא עכשיו"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "קוד האימות שגוי. יש לנסות שוב.",
@@ -402,7 +415,8 @@
         "otherExams": "מבחנים אחרים",
         "staySharp": "רק רוצה לשמור על חדות"
       }
-    }
+    },
+    "restoreSessionError": "לא הצלחנו לשחזר את ההפעלה שלך. כדאי לבדוק את החיבור לרשת או להמתין רגע, ולנסות שוב."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "מחלץ טקסט...",
       "processingPDF": "מעבד קובץ PDF...",
       "upgradeToProToContinueChatting": "שדרג ל-PRO כדי להמשיך בצ'אט",
-      "queryremaining": "נותרה שאילתה {{queriesRemaining}}"
+      "queryremaining": "נותרה שאילתה {{queriesRemaining}}",
+      "uploadingFile": "מעלה…",
+      "readingPages": "נקראו {{completed}} מתוך {{total}} עמודים…",
+      "readingFile": "קורא את המסמך…",
+      "readyToSend": "מוכן לשליחה",
+      "documentProgress": "התקדמות קריאת המסמך",
+      "removeAttachment": "הסרת קובץ מצורף",
+      "askAboutFile": "שאלה לגבי הקובץ (אופציונלי)",
+      "attachFile": "צירוף קובץ",
+      "stopGenerating": "עצירת הפקה",
+      "send": "שליחה"
     },
     "chatEmptyState": {
       "initializingChat": "מאתחל צ'אט...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "לא הצלחנו להפיק תשובה.",
       "retry": "נסה שוב",
       "alsoReferencedFromTheWeb": "מקורות נוספים מהאינטרנט",
-      "followUpQuestions": "שאלות המשך"
+      "followUpQuestions": "שאלות המשך",
+      "thinking": "חושב…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "שאל כל שאלה רפואית וקבל עובדות מבוססות עם מקורות מצוטטים",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "יש לנהל עוד קצת שיחה לפני יצירת כרטיסיות (לפחות 100 תווים).",
       "failedToGenerateFlashcards": "יצירת הכרטיסיות נכשלה",
       "failedToRegenerateResponse": "יצירת התשובה מחדש נכשלה",
-      "failedToRetryResponse": "הניסיון החוזר לקבלת תשובה נכשל"
+      "failedToRetryResponse": "הניסיון החוזר לקבלת תשובה נכשל",
+      "uploadingFile": "מעלה את המסמך שלך…",
+      "readingPages": "נקראו {{completed}} מתוך {{total}} עמודים…",
+      "readingDocument": "קורא את המסמך שלך…",
+      "preparingAnswer": "מכין את התשובה שלך…",
+      "documentProgress": "התקדמות קריאת המסמך"
     },
     "chatFileSelect": {
       "failedToAttachNote": "צירוף הסיכום נכשל",
@@ -997,7 +1027,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "מוכן · הקשה לשינוי השם",
-      "processing": "מעבד {{embeddingProgress}}%"
+      "processing": "מעבד {{embeddingProgress}}%",
+      "indexingInBackground": "מכין חיפוש המשך…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1008,6 +1039,15 @@
     },
     "sourcesRow": {
       "viewSources": "הצגת מקורות ({{total}})"
+    },
+    "citations": {
+      "openFailed": "לא ניתן לפתוח את המסמך",
+      "page": "עמוד {{page}}",
+      "openPage": "פתיחת PDF · עמוד {{page}}"
+    },
+    "attachment": {
+      "summarize": "סכם את המסמך המצורף.",
+      "useContext": "השתמש במסמך המצורף בהקשר של השיחה שלנו."
     }
   },
   "languages": {
@@ -1453,7 +1493,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "השרת החזיר תגובה שאינה JSON‏ ({{status}})",
       "networkErrorPleaseCheckYourConnection": "שגיאת רשת. אנא בדוק את החיבור שלך.",
-      "connectionErrorPleaseTryAgain": "שגיאת התחברות. אנא נסה שוב."
+      "connectionErrorPleaseTryAgain": "שגיאת התחברות. אנא נסה שוב.",
+      "restoreSessionFailed": "לא ניתן לשחזר את ההפעלה שלך. נא לנסות שוב.",
+      "processingCheckFailed": "לא ניתן היה לבדוק את עיבוד המסמך.",
+      "extractionFailed": "לא ניתן היה לחלץ טקסט ממסמך זה."
     }
   },
   "utils": {
@@ -1617,5 +1660,61 @@
       "title": "כרטיסיות",
       "description": "צרו כרטיסיות מתוך צ'אט, מסמך, תמונה או קובץ שמע."
     }
+  },
+  "notificationPreferences": {
+    "title": "העדפות התראות",
+    "back": "חזרה לפרופיל",
+    "categories": "קטגוריות",
+    "results": "תוצאות",
+    "studyReminders": "תזכורות למידה",
+    "learningSuggestions": "הצעות למידה",
+    "account": "חשבון",
+    "productUpdates": "עדכוני מוצר",
+    "promotions": "מבצעים והטבות",
+    "quietHours": "שעות שקט",
+    "quietHelp": "שעות שקט חלות על תזכורות, הצעות למידה, עדכוני מוצר ומבצעים. התראות על תוצאות וחשבון יתקבלו בכל עת במידה והופעלו.",
+    "quietEnabled": "הפעלת שעות שקט",
+    "start": "שעת התחלה",
+    "end": "שעת סיום",
+    "timeZone": "אזור זמן עבור שעות שקט ותזכורות (IANA)",
+    "useDevice": "שימוש באזור הזמן של המכשיר: {{zone}}",
+    "invalidZone": "יש להזין אזור זמן IANA תקין, למשל Asia/Jerusalem.",
+    "reminderTiming": "העדפות תזכורות למידה",
+    "notScheduled": "כשתזכורות הלמידה מופעלות, נשתמש בימים, בשעה ובאזור הזמן שבחרת.",
+    "preferredTime": "שעה מועדפת",
+    "days": "ימים מועדפים",
+    "permission": "הרשאת התראות במכשיר",
+    "permissionGranted": "מורשה",
+    "permissionDenied": "חסום",
+    "permissionUndetermined": "לא התבקשה",
+    "permissionUnknown": "לא זמין",
+    "requestPermission": "אישור התראות",
+    "openSettings": "פתיחת הגדרות המכשיר",
+    "permissionHelp": "הרשאת המכשיר נפרדת מהעדפות ההתראות שלך.",
+    "save": "שמירת העדפות",
+    "saving": "שומר…",
+    "saved": "ההעדפות נשמרו.",
+    "loadError": "לא ניתן לטעון העדפות. יש לבדוק את החיבור ולנסות שוב.",
+    "saveError": "לא ניתן לשמור העדפות. השינויים שלך נשמרו כאן; כדאי לנסות שוב.",
+    "retry": "לנסות שוב",
+    "unsaved": "שינויים שלא נשמרו",
+    "cancel": "ביטול",
+    "done": "סיום",
+    "loading": "טוען העדפות…",
+    "settingsError": "לא ניתן לפתוח את הגדרות המכשיר.",
+    "permissionError": "לא ניתן לבדוק את הרשאת ההתראות.",
+    "discardTitle": "לבטל את השינויים?",
+    "discardBody": "השינויים שביצעת לא נשמרו.",
+    "discard": "ביטול השינויים",
+    "equalTimes": "כששעת ההתחלה והסיום זהות, שעות השקט אינן משתיקות התראות.",
+    "dayNames": [
+      "יום ראשון",
+      "יום שני",
+      "יום שלישי",
+      "יום רביעי",
+      "יום חמישי",
+      "יום שישי",
+      "יום שבת"
+    ]
   }
 }

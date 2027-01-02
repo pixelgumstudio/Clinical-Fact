@@ -16,7 +16,10 @@
     "search": "Vyhledávání",
     "filter": "Filtr",
     "ok": "OK",
-    "info": "Informace"
+    "info": "Informace",
+    "note": "Poznámka",
+    "tryAgain": "Zkusit znovu",
+    "pleaseTryAgain": "Zkuste to prosím znovu."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Nahlásit chybu",
     "studyLanguage": "Jazyk pro obsah od AI",
     "studyLanguageUpdated": "Jazyk obsahu od AI byl aktualizován",
-    "studyLanguageUpdateFailed": "Změna jazyka obsahu od AI se nezdařila"
+    "studyLanguageUpdateFailed": "Změna jazyka obsahu od AI se nezdařila",
+    "updateId": "ID OTA aktualizace",
+    "embeddedUpdate": "Vestavěná verze (bez OTA aktualizace)",
+    "updateUnavailable": "Nedostupné",
+    "updateChannel": "Kanál",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Zapnout oznámení",
-      "thisHelpsUsStayOnTrack": "Pomůže nám to přizpůsobit aplikaci tvým potřebám a rychleji ti najít lékařské odpovědi"
+      "thisHelpsUsStayOnTrack": "Pomůže nám to přizpůsobit aplikaci tvým potřebám a rychleji ti najít lékařské odpovědi",
+      "enableNotifications": "Povolit oznámení",
+      "saveErrorTitle": "Nastavení oznámení se nepodařilo uložit",
+      "saveErrorBody": "Zkuste to znovu, nebo pokračujte a povolte oznámení později v Nastavení.",
+      "retry": "Zkusit znovu",
+      "notNow": "Nyní ne"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Neplatný ověřovací kód. Zkus to prosím znovu.",
@@ -402,7 +415,8 @@
         "otherExams": "Jiné zkoušky",
         "staySharp": "Chci si jen udržet přehled"
       }
-    }
+    },
+    "restoreSessionError": "Relaci se nepodařilo obnovit. Zkontrolujte připojení nebo chvíli počkejte a zkuste to znovu."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Extrahování textu...",
       "processingPDF": "Zpracování PDF...",
       "upgradeToProToContinueChatting": "Přejděte na PRO a pokračujte v chatu",
-      "queryremaining": "ZBÝVÁ {{queriesRemaining}} DOTAZŮ"
+      "queryremaining": "ZBÝVÁ {{queriesRemaining}} DOTAZŮ",
+      "uploadingFile": "Nahrávání…",
+      "readingPages": "Přečteno {{completed}} z {{total}} stran…",
+      "readingFile": "Čtení dokumentu…",
+      "readyToSend": "Připraveno k odeslání",
+      "documentProgress": "Průběh čtení dokumentu",
+      "removeAttachment": "Odebrat přílohu",
+      "askAboutFile": "Zeptejte se na tento soubor (volitelné)",
+      "attachFile": "Připojit soubor",
+      "stopGenerating": "Zastavit generování",
+      "send": "Odeslat"
     },
     "chatEmptyState": {
       "initializingChat": "Inicializace chatu...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Odpověď se nepodařilo vygenerovat.",
       "retry": "Zkusit znovu",
       "alsoReferencedFromTheWeb": "Odkazováno také z webu",
-      "followUpQuestions": "Doplňující otázky"
+      "followUpQuestions": "Doplňující otázky",
+      "thinking": "Přemýšlím…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Zeptej se na cokoliv z medicíny a získej fakta podložená reálnými zdroji",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Před vygenerováním kartiček ještě chvíli chatuj (alespoň 100 znaků).",
       "failedToGenerateFlashcards": "Nepodařilo se vygenerovat kartičky",
       "failedToRegenerateResponse": "Nepodařilo se znovu vygenerovat odpověď",
-      "failedToRetryResponse": "Nepodařilo se zopakovat odpověď"
+      "failedToRetryResponse": "Nepodařilo se zopakovat odpověď",
+      "uploadingFile": "Nahrávání dokumentu…",
+      "readingPages": "Přečteno {{completed}} z {{total}} stran…",
+      "readingDocument": "Čtení dokumentu…",
+      "preparingAnswer": "Příprava odpovědi…",
+      "documentProgress": "Průběh čtení dokumentu"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Nepodařilo se přiložit poznámku",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Připraveno · klepnutím přejmenujte",
-      "processing": "Zpracování {{embeddingProgress}} %"
+      "processing": "Zpracování {{embeddingProgress}} %",
+      "indexingInBackground": "Příprava vyhledávání…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Zobrazit zdroje ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Dokument nelze otevřít",
+      "page": "Strana {{page}}",
+      "openPage": "Otevřít PDF · strana {{page}}"
+    },
+    "attachment": {
+      "summarize": "Shrnout přiložený dokument.",
+      "useContext": "Použít přiložený dokument v kontextu naší konverzace."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server vrátil odpověď mimo formát JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Chyba sítě. Zkontrolujte prosím své připojení.",
-      "connectionErrorPleaseTryAgain": "Chyba připojení. Zkuste to prosím znovu."
+      "connectionErrorPleaseTryAgain": "Chyba připojení. Zkuste to prosím znovu.",
+      "restoreSessionFailed": "Relaci se nepodařilo obnovit. Zkuste to prosím znovu.",
+      "processingCheckFailed": "Zpracování dokumentu se nepodařilo ověřit.",
+      "extractionFailed": "Z tohoto dokumentu se nepodařilo extrahovat text."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Kartičky",
       "description": "Vytvořte si kartičky z chatu, dokumentu, obrázku nebo audionahrávky."
     }
+  },
+  "notificationPreferences": {
+    "title": "Předvolby oznámení",
+    "back": "Zpět na profil",
+    "categories": "Kategorie",
+    "results": "Výsledky",
+    "studyReminders": "Připomenutí studia",
+    "learningSuggestions": "Tipy k učení",
+    "account": "Účet",
+    "productUpdates": "Novinky v aplikaci",
+    "promotions": "Akce a nabídky",
+    "quietHours": "Klidový režim",
+    "quietHelp": "Klidový režim platí pro připomenutí, tipy k učení, novinky a akční nabídky. Oznámení o výsledcích a účtu mohou při povolení chodit kdykoli.",
+    "quietEnabled": "Zapnout klidový režim",
+    "start": "Čas začátku",
+    "end": "Čas konce",
+    "timeZone": "Časové pásmo pro klidový režim a připomenutí (IANA)",
+    "useDevice": "Použít časové pásmo zařízení: {{zone}}",
+    "invalidZone": "Zadejte platné časové pásmo IANA, např. Europe/Prague.",
+    "reminderTiming": "Nastavení připomenutí studia",
+    "notScheduled": "Po zapnutí připomenutí studia použijeme vámi vybrané dny, čas a časové pásmo.",
+    "preferredTime": "Preferovaný čas",
+    "days": "Preferované dny",
+    "permission": "Oprávnění k oznámením v zařízení",
+    "permissionGranted": "Povoleno",
+    "permissionDenied": "Blokováno",
+    "permissionUndetermined": "Nevyžádáno",
+    "permissionUnknown": "Nedostupné",
+    "requestPermission": "Povolit oznámení",
+    "openSettings": "Otevřít nastavení zařízení",
+    "permissionHelp": "Oprávnění v zařízení je nezávislé na vašich předvolbách oznámení.",
+    "save": "Uložit předvolby",
+    "saving": "Ukládání…",
+    "saved": "Předvolby uloženy.",
+    "loadError": "Předvolby se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+    "saveError": "Předvolby se nepodařilo uložit. Vaše změny zůstaly zachovány, zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "unsaved": "Neuložené změny",
+    "cancel": "Zrušit",
+    "done": "Hotovo",
+    "loading": "Načítání předvoleb…",
+    "settingsError": "Nepodařilo se otevřít nastavení zařízení.",
+    "permissionError": "Nepodařilo se ověřit oprávnění k oznámením.",
+    "discardTitle": "Zahodit změny?",
+    "discardBody": "Vaše změny nebyly uloženy.",
+    "discard": "Zahodit změny",
+    "equalTimes": "Pokud je čas začátku a konce stejný, klidový režim oznámení nepotlačuje.",
+    "dayNames": [
+      "Neděle",
+      "Pondělí",
+      "Úterý",
+      "Středa",
+      "Čtvrtek",
+      "Pátek",
+      "Sobota"
+    ]
   }
 }

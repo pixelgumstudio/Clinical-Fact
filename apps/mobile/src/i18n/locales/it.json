@@ -16,7 +16,10 @@
     "search": "Cerca",
     "filter": "Filtra",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Nota",
+    "tryAgain": "Riprova",
+    "pleaseTryAgain": "Riprova."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "PROVA",
     "studyLanguage": "Lingua dei contenuti AI",
     "studyLanguageUpdated": "Lingua dei contenuti AI aggiornata",
-    "studyLanguageUpdateFailed": "Impossibile aggiornare la lingua dei contenuti AI"
+    "studyLanguageUpdateFailed": "Impossibile aggiornare la lingua dei contenuti AI",
+    "updateId": "ID aggiornamento OTA",
+    "embeddedUpdate": "Versione integrata (nessun aggiornamento OTA)",
+    "updateUnavailable": "Non disponibile",
+    "updateChannel": "Canale",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Attiva le notifiche",
-      "thisHelpsUsStayOnTrack": "Ci aiuta a personalizzare il tuo account e a farti trovare risposte cliniche più velocemente"
+      "thisHelpsUsStayOnTrack": "Ci aiuta a personalizzare il tuo account e a farti trovare risposte cliniche più velocemente",
+      "enableNotifications": "Attiva le notifiche",
+      "saveErrorTitle": "Impossibile salvare le notifiche",
+      "saveErrorBody": "Riprova oppure continua e attiva le notifiche più tardi nelle Impostazioni.",
+      "retry": "Riprova",
+      "notNow": "Non ora"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Codice di verifica non valido. Riprova.",
@@ -384,7 +397,8 @@
         "otherExams": "Altri esami",
         "staySharp": "Voglio solo tenermi in allenamento"
       }
-    }
+    },
+    "restoreSessionError": "Impossibile ripristinare la sessione. Controlla la connessione o attendi un attimo, poi riprova."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Estrazione del testo...",
       "processingPDF": "Elaborazione PDF...",
       "upgradeToProToContinueChatting": "Passa a PRO per continuare a chattare",
-      "queryremaining": "{{queriesRemaining}} DOMANDA RIMASTA"
+      "queryremaining": "{{queriesRemaining}} DOMANDA RIMASTA",
+      "uploadingFile": "Caricamento in corso…",
+      "readingPages": "Pagine lette: {{completed}} su {{total}}…",
+      "readingFile": "Lettura documento in corso…",
+      "readyToSend": "Pronto all'invio",
+      "documentProgress": "Avanzamento lettura documento",
+      "removeAttachment": "Rimuovi allegato",
+      "askAboutFile": "Fai una domanda su questo file (facoltativo)",
+      "attachFile": "Allega file",
+      "stopGenerating": "Interrompi generazione",
+      "send": "Invia"
     },
     "chatEmptyState": {
       "initializingChat": "Inizializzazione chat...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Impossibile generare una risposta.",
       "retry": "Riprova",
       "alsoReferencedFromTheWeb": "Fonti aggiuntive dal web",
-      "followUpQuestions": "Domande correlate"
+      "followUpQuestions": "Domande correlate",
+      "thinking": "Sto pensando…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Fai qualsiasi domanda medica, ottieni risposte con fonti verificate",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Chatta ancora un po' prima di generare flashcard (minimo 100 caratteri).",
       "failedToGenerateFlashcards": "Impossibile generare le flashcard",
       "failedToRegenerateResponse": "Impossibile rigenerare la risposta",
-      "failedToRetryResponse": "Impossibile riprovare la risposta"
+      "failedToRetryResponse": "Impossibile riprovare la risposta",
+      "uploadingFile": "Caricamento del documento in corso…",
+      "readingPages": "Pagine lette: {{completed}} su {{total}}…",
+      "readingDocument": "Lettura del documento in corso…",
+      "preparingAnswer": "Preparazione della risposta…",
+      "documentProgress": "Avanzamento lettura documento"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Impossibile allegare la nota",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Pronto · tocca per rinominare",
-      "processing": "Elaborazione {{embeddingProgress}}%"
+      "processing": "Elaborazione {{embeddingProgress}}%",
+      "indexingInBackground": "Preparazione ricerca correlata…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Vedi fonti ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Impossibile aprire il documento",
+      "page": "Pagina {{page}}",
+      "openPage": "Apri PDF · pagina {{page}}"
+    },
+    "attachment": {
+      "summarize": "Riassumi il documento allegato.",
+      "useContext": "Usa il documento allegato nel contesto della nostra conversazione."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Il server ha restituito una risposta non JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Errore di rete. Controlla la connessione.",
-      "connectionErrorPleaseTryAgain": "Errore di connessione. Riprova."
+      "connectionErrorPleaseTryAgain": "Errore di connessione. Riprova.",
+      "restoreSessionFailed": "Impossibile ripristinare la sessione. Riprova.",
+      "processingCheckFailed": "Impossibile verificare l'elaborazione del documento.",
+      "extractionFailed": "Impossibile estrarre il testo da questo documento."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcard",
       "description": "Crea flashcard a partire da una chat, un documento, un'immagine o un file audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Preferenze notifiche",
+    "back": "Torna al profilo",
+    "categories": "Categorie",
+    "results": "Risultati",
+    "studyReminders": "Promemoria di studio",
+    "learningSuggestions": "Suggerimenti di studio",
+    "account": "Account",
+    "productUpdates": "Novità sul prodotto",
+    "promotions": "Promozioni",
+    "quietHours": "Ore di silenzio",
+    "quietHelp": "Le ore di silenzio si applicano a promemoria, suggerimenti di studio, novità sul prodotto e promozioni. I risultati e le notifiche dell'account possono arrivare in qualsiasi momento, se abilitati.",
+    "quietEnabled": "Attiva ore di silenzio",
+    "start": "Ora di inizio",
+    "end": "Ora di fine",
+    "timeZone": "Fuso orario per ore di silenzio e promemoria (IANA)",
+    "useDevice": "Usa il fuso orario del dispositivo: {{zone}}",
+    "invalidZone": "Inserisci un fuso orario IANA valido, es. Europe/Rome.",
+    "reminderTiming": "Preferenze promemoria di studio",
+    "notScheduled": "Quando i promemoria di studio sono attivi, useremo i giorni, l'orario e il fuso orario selezionati.",
+    "preferredTime": "Orario preferito",
+    "days": "Giorni preferiti",
+    "permission": "Autorizzazione notifiche sul dispositivo",
+    "permissionGranted": "Consentito",
+    "permissionDenied": "Bloccato",
+    "permissionUndetermined": "Non richiesta",
+    "permissionUnknown": "Non disponibile",
+    "requestPermission": "Consenti notifiche",
+    "openSettings": "Apri impostazioni dispositivo",
+    "permissionHelp": "L'autorizzazione del dispositivo è indipendente dalle preferenze delle notifiche.",
+    "save": "Salva preferenze",
+    "saving": "Salvataggio…",
+    "saved": "Preferenze salvate.",
+    "loadError": "Impossibile caricare le preferenze. Controlla la connessione e riprova.",
+    "saveError": "Impossibile salvare le preferenze. Le modifiche sono state mantenute; riprova.",
+    "retry": "Riprova",
+    "unsaved": "Modifiche non salvate",
+    "cancel": "Annulla",
+    "done": "Fine",
+    "loading": "Caricamento preferenze…",
+    "settingsError": "Impossibile aprire le impostazioni del dispositivo.",
+    "permissionError": "Impossibile verificare l'autorizzazione per le notifiche.",
+    "discardTitle": "Ignorare le modifiche?",
+    "discardBody": "Le modifiche apportate non sono state salvate.",
+    "discard": "Ignora modifiche",
+    "equalTimes": "Se l'ora di inizio e quella di fine coincidono, le ore di silenzio non silenzieranno le notifiche.",
+    "dayNames": [
+      "Domenica",
+      "Lunedì",
+      "Martedì",
+      "Mercoledì",
+      "Giovedì",
+      "Venerdì",
+      "Sabato"
+    ]
   }
 }

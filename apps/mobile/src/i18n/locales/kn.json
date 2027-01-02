@@ -16,7 +16,10 @@
     "search": "ಹುಡುಕಿ Kannada",
     "filter": "ಫಿಲ್ಟರ್",
     "ok": "ಸರಿ",
-    "info": "ಮಾಹಿತಿ"
+    "info": "ಮಾಹಿತಿ",
+    "note": "ಟಿಪ್ಪಣಿ",
+    "tryAgain": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "pleaseTryAgain": "ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "ದೋಷವನ್ನು ವರದಿ ಮಾಡಿ",
     "studyLanguage": "AI ವಿಷಯದ ಭಾಷೆ",
     "studyLanguageUpdated": "AI ವಿಷಯದ ಭಾಷೆಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ",
-    "studyLanguageUpdateFailed": "AI ವಿಷಯದ ಭಾಷೆಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+    "studyLanguageUpdateFailed": "AI ವಿಷಯದ ಭಾಷೆಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+    "updateId": "OTA ಅಪ್‌ಡೇಟ್ ID",
+    "embeddedUpdate": "ಅಂತರ್ನಿರ್ಮಿತ ಆವೃತ್ತಿ (OTA ಅಪ್‌ಡೇಟ್ ಇಲ್ಲ)",
+    "updateUnavailable": "ಲಭ್ಯವಿಲ್ಲ",
+    "updateChannel": "ಚಾನಲ್",
+    "updateRuntime": "ರನ್‌ಟೈಮ್"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "ನೋಟಿಫಿಕೇಶನ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿ",
-      "thisHelpsUsStayOnTrack": "ಇದು ನಿಮ್ಮ ಖಾತೆಯನ್ನು ವೈಯಕ್ತೀಕರಿಸಲು ಮತ್ತು ವೈದ್ಯಕೀಯ ಉತ್ತರಗಳನ್ನು ಸುಲಭವಾಗಿ ಹುಡುಕಲು ನಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ"
+      "thisHelpsUsStayOnTrack": "ಇದು ನಿಮ್ಮ ಖಾತೆಯನ್ನು ವೈಯಕ್ತೀಕರಿಸಲು ಮತ್ತು ವೈದ್ಯಕೀಯ ಉತ್ತರಗಳನ್ನು ಸುಲಭವಾಗಿ ಹುಡುಕಲು ನಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ",
+      "enableNotifications": "ಅಧಿಸೂಚನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ",
+      "saveErrorTitle": "ಅಧಿಸೂಚನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+      "saveErrorBody": "ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಮುಂದೆ ಹೋಗಿ ನಂತರ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+      "retry": "ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ",
+      "notNow": "ಈಗ ಬೇಡ"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "ಅಮಾನ್ಯ ಪರಿಶೀಲನಾ ಕೋಡ್. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
@@ -402,7 +415,8 @@
         "otherExams": "ಇತರ ಪರೀಕ್ಷೆಗಳು",
         "staySharp": "ಜ್ಞಾನವನ್ನು ಹೆಚ್ಚಿಸಿಕೊಳ್ಳಲು ಬಯಸುತ್ತೇನೆ"
       }
-    }
+    },
+    "restoreSessionError": "ನಿಮ್ಮ ಸೆಶನ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "ಪಠ್ಯವನ್ನು ಹೊರತೆಗೆಯಲಾಗುತ್ತಿದೆ...",
       "processingPDF": "PDF ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ...",
       "upgradeToProToContinueChatting": "ಚಾಟಿಂಗ್ ಮುಂದುವರಿಸಲು PRO ಗೆ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ",
-      "queryremaining": "{{queriesRemaining}} ಪ್ರಶ್ನೆ ಉಳಿದಿದೆ"
+      "queryremaining": "{{queriesRemaining}} ಪ್ರಶ್ನೆ ಉಳಿದಿದೆ",
+      "uploadingFile": "ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+      "readingPages": "{{total}} ಪುಟಗಳಲ್ಲಿ {{completed}} ಓದಲಾಗಿದೆ…",
+      "readingFile": "ದಾಖಲೆಯನ್ನು ಓದಲಾಗುತ್ತಿದೆ…",
+      "readyToSend": "ಕಳುಹಿಸಲು ಸಿದ್ಧವಾಗಿದೆ",
+      "documentProgress": "ದಾಖಲೆ ಓದುವಿಕೆಯ ಪ್ರಗತಿ",
+      "removeAttachment": "ಲಗತ್ತನ್ನು ತೆಗೆದುಹಾಕಿ",
+      "askAboutFile": "ಈ ಫೈಲ್ ಬಗ್ಗೆ ಕೇಳಿ (ಐಚ್ಛಿಕ)",
+      "attachFile": "ಫೈಲ್ ಲಗತ್ತಿಸಿ",
+      "stopGenerating": "ರಚಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
+      "send": "ಕಳುಹಿಸಿ"
     },
     "chatEmptyState": {
       "initializingChat": "ಚಾಟ್ ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
       "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
       "alsoReferencedFromTheWeb": "ವೆಬ್‌ನಿಂದಲೂ ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ",
-      "followUpQuestions": "ಮುಂದಿನ ಪ್ರಶ್ನೆಗಳು"
+      "followUpQuestions": "ಮುಂದಿನ ಪ್ರಶ್ನೆಗಳು",
+      "thinking": "ಯೋಚಿಸುತ್ತಿದೆ…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "ವೈದ್ಯಕೀಯ ಸಂಬಂಧಿತ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಅಧಿಕೃತ ಮೂಲಗಳ ಉಲ್ಲೇಖಿತ ಮಾಹಿತಿ ಪಡೆಯಿರಿ",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳನ್ನು ರಚಿಸುವ ಮೊದಲು ಇನ್ನಷ್ಟು ಚಾಟ್ ಮಾಡಿ (ಕನಿಷ್ಠ 100 ಅಕ್ಷರಗಳು).",
       "failedToGenerateFlashcards": "ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳನ್ನು ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ",
       "failedToRegenerateResponse": "ಉತ್ತರವನ್ನು ಮರುರಚಿಸಲು ವಿಫಲವಾಗಿದೆ",
-      "failedToRetryResponse": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಮರುಪ್ರಯತ್ನಿಸಲು ವಿಫಲವಾಗಿದೆ"
+      "failedToRetryResponse": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಮರುಪ್ರಯತ್ನಿಸಲು ವಿಫಲವಾಗಿದೆ",
+      "uploadingFile": "ನಿಮ್ಮ ದಾಖಲೆಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+      "readingPages": "{{total}} ಪುಟಗಳಲ್ಲಿ {{completed}} ಓದಲಾಗಿದೆ…",
+      "readingDocument": "ನಿಮ್ಮ ದಾಖಲೆಯನ್ನು ಓದಲಾಗುತ್ತಿದೆ…",
+      "preparingAnswer": "ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…",
+      "documentProgress": "ದಾಖಲೆ ಓದುವಿಕೆಯ ಪ್ರಗತಿ"
     },
     "chatFileSelect": {
       "failedToAttachNote": "ಟಿಪ್ಪಣಿಯನ್ನು ಲಗತ್ತಿಸಲು ವಿಫಲವಾಗಿದೆ",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "ಸಿದ್ಧವಾಗಿದೆ · ಮರುಹೆಸರಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
-      "processing": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ {{embeddingProgress}}%"
+      "processing": "ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತಿದೆ {{embeddingProgress}}%",
+      "indexingInBackground": "ಮುಂದಿನ ಹುಡುಕಾಟವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "ಮೂಲಗಳನ್ನು ನೋಡಿ ({{total}})"
+    },
+    "citations": {
+      "openFailed": "ದಾಖಲೆಯನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ",
+      "page": "ಪುಟ {{page}}",
+      "openPage": "PDF ತೆರೆಯಿರಿ · ಪುಟ {{page}}"
+    },
+    "attachment": {
+      "summarize": "ಲಗತ್ತಿಸಲಾದ ದಾಖಲೆಯ ಸಾರಾಂಶವನ್ನು ನೀಡಿ.",
+      "useContext": "ನಮ್ಮ ಸಂಭಾಷಣೆಯ ಸಂದರ್ಭದಲ್ಲಿ ಲಗತ್ತಿಸಲಾದ ದಾಖಲೆಯನ್ನು ಬಳಸಿ."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "ಸರ್ವರ್ ನಾನ್-JSON ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ನೀಡಿದೆ ({{status}})",
       "networkErrorPleaseCheckYourConnection": "ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.",
-      "connectionErrorPleaseTryAgain": "ಸಂಪರ್ಕ ದೋಷ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+      "connectionErrorPleaseTryAgain": "ಸಂಪರ್ಕ ದೋಷ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "restoreSessionFailed": "ನಿಮ್ಮ ಸೆಶನ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      "processingCheckFailed": "ದಾಖಲೆಯ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+      "extractionFailed": "ಈ ದಾಖಲೆಯಿಂದ ಪಠ್ಯವನ್ನು ಹೊರತೆಗೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳು",
       "description": "ಚಾಟ್, ಡಾಕ್ಯುಮೆಂಟ್, ಚಿತ್ರ ಅಥವಾ ಆಡಿಯೊ ಫೈಲ್‌ನಿಂದ ಫ್ಲ್ಯಾಶ್‌ಕಾರ್ಡ್‌ಗಳನ್ನು ರಚಿಸಿ."
     }
+  },
+  "notificationPreferences": {
+    "title": "ಅಧಿಸೂಚನೆ ಆದ್ಯತೆಗಳು",
+    "back": "ಪ್ರೊಫೈಲ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+    "categories": "ವರ್ಗಗಳು",
+    "results": "ಫಲಿತಾಂಶಗಳು",
+    "studyReminders": "ಅಧ್ಯಯನದ ಜ್ಞಾಪನೆಗಳು",
+    "learningSuggestions": "ಕಲಿಕೆಯ ಸಲಹೆಗಳು",
+    "account": "ಖಾತೆ",
+    "productUpdates": "ಉತ್ಪನ್ನದ ಅಪ್‌ಡೇಟ್‌ಗಳು",
+    "promotions": "ಪ್ರಚಾರಗಳು",
+    "quietHours": "ಶಾಂತ ಸಮಯ",
+    "quietHelp": "ಶಾಂತ ಸಮಯವು ಜ್ಞಾಪನೆಗಳು, ಕಲಿಕೆಯ ಸಲಹೆಗಳು, ಉತ್ಪನ್ನದ ಅಪ್‌ಡೇಟ್‌ಗಳು ಮತ್ತು ಪ್ರಚಾರಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ. ಸಕ್ರಿಯಗೊಳಿಸಿದ್ದರೆ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಖಾತೆಯ ಅಧಿಸೂಚನೆಗಳು ಯಾವುದೇ ಸಮಯದಲ್ಲಿ ಬರಬಹುದು.",
+    "quietEnabled": "ಶಾಂತ ಸಮಯವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ",
+    "start": "ಪ್ರಾರಂಭದ ಸಮಯ",
+    "end": "ಮುಕ್ತಾಯದ ಸಮಯ",
+    "timeZone": "ಶಾಂತ ಸಮಯ ಮತ್ತು ಜ್ಞಾಪನೆಗಳಿಗಾಗಿ ಸಮಯ ವಲಯ (IANA)",
+    "useDevice": "ಸಾಧನದ ಸಮಯ ವಲಯ ಬಳಸಿ: {{zone}}",
+    "invalidZone": "Africa/Lagos ನಂತಹ ಮಾನ್ಯವಾದ IANA ಸಮಯ ವಲಯವನ್ನು ನಮೂದಿಸಿ.",
+    "reminderTiming": "ಅಧ್ಯಯನ ಜ್ಞಾಪನೆಯ ಆದ್ಯತೆಗಳು",
+    "notScheduled": "ಅಧ್ಯಯನದ ಜ್ಞಾಪನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿದಾಗ, ನೀವು ಆಯ್ಕೆಮಾಡಿದ ದಿನಗಳು, ಸಮಯ ಮತ್ತು ಸಮಯ ವಲಯವನ್ನು ನಾವು ಬಳಸುತ್ತೇವೆ.",
+    "preferredTime": "ಆದ್ಯತೆಯ ಸಮಯ",
+    "days": "ಆದ್ಯತೆಯ ದಿನಗಳು",
+    "permission": "ಸಾಧನದ ಅಧಿಸೂಚನೆ ಅನುಮತಿ",
+    "permissionGranted": "ಅನುಮತಿಸಲಾಗಿದೆ",
+    "permissionDenied": "ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
+    "permissionUndetermined": "ವಿನಂತಿಸಿಲ್ಲ",
+    "permissionUnknown": "ಲಭ್ಯವಿಲ್ಲ",
+    "requestPermission": "ಅಧಿಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ",
+    "openSettings": "ಸಾಧನದ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ",
+    "permissionHelp": "ಸಾಧನದ ಅನುಮತಿಯು ನಿಮ್ಮ ಅಧಿಸೂಚನೆ ಆದ್ಯತೆಗಳಿಗಿಂತ ಪ್ರತ್ಯೇಕವಾಗಿರುತ್ತದೆ.",
+    "save": "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ",
+    "saving": "ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
+    "saved": "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+    "loadError": "ಆದ್ಯತೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "saveError": "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಬದಲಾವಣೆಗಳು ಹಾಗೆಯೇ ಇವೆ; ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "retry": "ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ",
+    "unsaved": "ಉಳಿಸದ ಬದಲಾವಣೆಗಳು",
+    "cancel": "ರದ್ದುಮಾಡಿ",
+    "done": "ಆಯಿತು",
+    "loading": "ಆದ್ಯತೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+    "settingsError": "ಸಾಧನದ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+    "permissionError": "ಅಧಿಸೂಚನೆ ಅನುಮತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+    "discardTitle": "ಬದಲಾವಣೆಗಳನ್ನು ತ್ಯಜಿಸಬೇಕೆ?",
+    "discardBody": "ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.",
+    "discard": "ಬದಲಾವಣೆಗಳನ್ನು ತ್ಯಜಿಸಿ",
+    "equalTimes": "ಪ್ರಾರಂಭ ಮತ್ತು ಅಂತ್ಯದ ಸಮಯ ಒಂದೇ ಆಗಿದ್ದಾಗ, ಶಾಂತ ಸಮಯವು ಅಧಿಸೂಚನೆಗಳನ್ನು ಮೌನಗೊಳಿಸುವುದಿಲ್ಲ.",
+    "dayNames": [
+      "ಭಾನುವಾರ",
+      "ಸೋಮವಾರ",
+      "ಮಂಗಳವಾರ",
+      "ಬುಧವಾರ",
+      "ಗುರುವಾರ",
+      "ಶುಕ್ರವಾರ",
+      "ಶನಿವಾರ"
+    ]
   }
 }

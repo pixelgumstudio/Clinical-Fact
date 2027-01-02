@@ -16,7 +16,10 @@
     "search": "Szukaj",
     "filter": "Filtruj",
     "ok": "OK",
-    "info": "Informacje"
+    "info": "Informacje",
+    "note": "Notatka",
+    "tryAgain": "Spróbuj ponownie",
+    "pleaseTryAgain": "Spróbuj ponownie."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "WERSJA PRÓBNA",
     "studyLanguage": "Język treści AI",
     "studyLanguageUpdated": "Zaktualizowano język treści AI",
-    "studyLanguageUpdateFailed": "Nie udało się zaktualizować języka treści AI"
+    "studyLanguageUpdateFailed": "Nie udało się zaktualizować języka treści AI",
+    "updateId": "Identyfikator aktualizacji OTA",
+    "embeddedUpdate": "Wersja wbudowana (brak aktualizacji OTA)",
+    "updateUnavailable": "Niedostępne",
+    "updateChannel": "Kanał",
+    "updateRuntime": "Środowisko uruchomieniowe"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Włącz powiadomienia",
-      "thisHelpsUsStayOnTrack": "Pomoże nam to spersonalizować Twoje konto i ułatwić wyszukiwanie medycznych odpowiedzi"
+      "thisHelpsUsStayOnTrack": "Pomoże nam to spersonalizować Twoje konto i ułatwić wyszukiwanie medycznych odpowiedzi",
+      "enableNotifications": "Włącz powiadomienia",
+      "saveErrorTitle": "Nie udało się zapisać ustawień powiadomień",
+      "saveErrorBody": "Spróbuj ponownie lub przejdź dalej i włącz powiadomienia później w Ustawieniach.",
+      "retry": "Spróbuj ponownie",
+      "notNow": "Nie teraz"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Nieprawidłowy kod weryfikacyjny. Spróbuj ponownie.",
@@ -384,7 +397,8 @@
         "otherExams": "Inne egzaminy",
         "staySharp": "Chcę po prostu powtórzyć wiedzę"
       }
-    }
+    },
+    "restoreSessionError": "Nie udało się przywrócić sesji. Sprawdź połączenie lub odczekaj chwilę i spróbuj ponownie."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Wyodrębnianie tekstu...",
       "processingPDF": "Przetwarzanie pliku PDF...",
       "upgradeToProToContinueChatting": "Przejdź na PRO, aby kontynuować czat",
-      "queryremaining": "POZOSTAŁE ZAPYTANIA: {{queriesRemaining}}"
+      "queryremaining": "POZOSTAŁE ZAPYTANIA: {{queriesRemaining}}",
+      "uploadingFile": "Przesyłanie…",
+      "readingPages": "Odczytano {{completed}} z {{total}} stron…",
+      "readingFile": "Odczytywanie dokumentu…",
+      "readyToSend": "Gotowe do wysłania",
+      "documentProgress": "Postęp odczytywania dokumentu",
+      "removeAttachment": "Usuń załącznik",
+      "askAboutFile": "Zadaj pytanie dotyczące tego pliku (opcjonalnie)",
+      "attachFile": "Załącz plik",
+      "stopGenerating": "Zatrzymaj generowanie",
+      "send": "Wyślij"
     },
     "chatEmptyState": {
       "initializingChat": "Inicjowanie czatu...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Nie udało się wygenerować odpowiedzi.",
       "retry": "Ponów",
       "alsoReferencedFromTheWeb": "Źródła z sieci",
-      "followUpQuestions": "Pytania uzupełniające"
+      "followUpQuestions": "Pytania uzupełniające",
+      "thinking": "Myślę…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Zapytaj o cokolwiek ze świata medycyny i otrzymaj fakty poparte źródłami",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Porozmawiaj jeszcze chwilę, aby wygenerować fiszki (minimum 100 znaków).",
       "failedToGenerateFlashcards": "Nie udało się wygenerować fiszek",
       "failedToRegenerateResponse": "Nie udało się ponownie wygenerować odpowiedzi",
-      "failedToRetryResponse": "Nie udało się ponowić próby odpowiedzi"
+      "failedToRetryResponse": "Nie udało się ponowić próby odpowiedzi",
+      "uploadingFile": "Przesyłanie dokumentu…",
+      "readingPages": "Odczytano {{completed}} z {{total}} stron…",
+      "readingDocument": "Odczytywanie dokumentu…",
+      "preparingAnswer": "Przygotowywanie odpowiedzi…",
+      "documentProgress": "Postęp odczytywania dokumentu"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Nie udało się załączyć notatki",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Gotowe · dotknij, aby zmienić nazwę",
-      "processing": "Przetwarzanie {{embeddingProgress}}%"
+      "processing": "Przetwarzanie {{embeddingProgress}}%",
+      "indexingInBackground": "Przygotowywanie wyszukiwania dodatkowego…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Zobacz źródła ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Nie można otworzyć dokumentu",
+      "page": "Strona {{page}}",
+      "openPage": "Otwórz PDF · s. {{page}}"
+    },
+    "attachment": {
+      "summarize": "Podsumuj załączony dokument.",
+      "useContext": "Użyj załączonego dokumentu w kontekście naszej rozmowy."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Serwer zwrócił odpowiedź inną niż JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Błąd sieci. Sprawdź swoje połączenie.",
-      "connectionErrorPleaseTryAgain": "Błąd połączenia. Spróbuj ponownie."
+      "connectionErrorPleaseTryAgain": "Błąd połączenia. Spróbuj ponownie.",
+      "restoreSessionFailed": "Nie udało się przywrócić sesji. Spróbuj ponownie.",
+      "processingCheckFailed": "Nie udało się sprawdzić przetwarzania dokumentu.",
+      "extractionFailed": "Nie udało się wyodrębnić tekstu z tego dokumentu."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Fiszki",
       "description": "Twórz fiszki na podstawie czatu, dokumentu, obrazu lub pliku audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Preferencje powiadomień",
+    "back": "Wróć do profilu",
+    "categories": "Kategorie",
+    "results": "Wyniki",
+    "studyReminders": "Przypomnienia o nauce",
+    "learningSuggestions": "Sugestie do nauki",
+    "account": "Konto",
+    "productUpdates": "Aktualizacje produktu",
+    "promotions": "Promocje",
+    "quietHours": "Godziny ciszy",
+    "quietHelp": "Godziny ciszy dotyczą przypomnień, sugestii do nauki, aktualizacji produktu i promocji. Wyniki oraz powiadomienia dotyczące konta mogą przychodzić w dowolnym momencie, jeśli są włączone.",
+    "quietEnabled": "Włącz godziny ciszy",
+    "start": "Godzina rozpoczęcia",
+    "end": "Godzina zakończenia",
+    "timeZone": "Strefa czasowa dla godzin ciszy i przypomnień (IANA)",
+    "useDevice": "Użyj strefy czasowej urządzenia: {{zone}}",
+    "invalidZone": "Wprowadź prawidłową strefę czasową IANA, np. Europe/Warsaw.",
+    "reminderTiming": "Preferencje przypomnień o nauce",
+    "notScheduled": "Gdy przypomnienia o nauce są włączone, użyjemy wybranych przez Ciebie dni, godziny i strefy czasowej.",
+    "preferredTime": "Preferowana godzina",
+    "days": "Preferowane dni",
+    "permission": "Uprawnienia do powiadomień w urządzeniu",
+    "permissionGranted": "Zezwolono",
+    "permissionDenied": "Zablokowano",
+    "permissionUndetermined": "Nie zapytano",
+    "permissionUnknown": "Niedostępne",
+    "requestPermission": "Zezwól na powiadomienia",
+    "openSettings": "Otwórz ustawienia urządzenia",
+    "permissionHelp": "Uprawnienia w urządzeniu są niezależne od Twoich preferencji powiadomień.",
+    "save": "Zapisz preferencje",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano preferencje.",
+    "loadError": "Nie udało się załadować preferencji. Sprawdź połączenie i spróbuj ponownie.",
+    "saveError": "Nie udało się zapisać preferencji. Twoje zmiany pozostały zachowane; spróbuj ponownie.",
+    "retry": "Spróbuj ponownie",
+    "unsaved": "Niezapisane zmiany",
+    "cancel": "Anuluj",
+    "done": "Gotowe",
+    "loading": "Ładowanie preferencji…",
+    "settingsError": "Nie udało się otworzyć ustawień urządzenia.",
+    "permissionError": "Nie udało się sprawdzić uprawnień do powiadomień.",
+    "discardTitle": "Odrzucić zmiany?",
+    "discardBody": "Twoje zmiany nie zostały zapisane.",
+    "discard": "Odrzuć zmiany",
+    "equalTimes": "Gdy godzina rozpoczęcia i zakończenia jest taka sama, godziny ciszy nie wyciszają powiadomień.",
+    "dayNames": [
+      "Niedziela",
+      "Poniedziałek",
+      "Wtorek",
+      "Środa",
+      "Czwartek",
+      "Piątek",
+      "Sobota"
+    ]
   }
 }

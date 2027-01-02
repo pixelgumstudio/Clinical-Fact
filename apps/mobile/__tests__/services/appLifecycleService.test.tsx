@@ -4,14 +4,17 @@
  * Tests in-flight job tracking, persistence, reconnection logic
  */
 
-import appLifecycleService from '../../src/services/appLifecycleService';
+import { AppLifecycleService } from '../../src/services/appLifecycleService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState } from 'react-native';
 
-jest.mock('@react-native-async-storage/async-storage');
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+let appLifecycleService: AppLifecycleService;
+afterEach(() => { appLifecycleService.cleanup(); jest.restoreAllMocks(); });
 
 describe('App Lifecycle Service', () => {
   beforeEach(() => {
+    appLifecycleService = new AppLifecycleService();
     jest.clearAllMocks();
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
     (AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined);
@@ -24,7 +27,7 @@ describe('App Lifecycle Service', () => {
 
       // Assert
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
-        'clinicalfact_in_flight_jobs',
+        'inFlightJobs',
         expect.stringContaining('job-123')
       );
     });
@@ -131,8 +134,8 @@ describe('App Lifecycle Service', () => {
       await appLifecycleService.removeInFlightJob('last-job');
 
       // Assert
-      expect(AsyncStorage.removeItem).toHaveBeenCalledWith(
-        'clinicalfact_in_flight_jobs'
+      expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+        'inFlightJobs', '[]'
       );
     });
   });
@@ -186,38 +189,6 @@ describe('App Lifecycle Service', () => {
     });
   });
 
-  describe('reconnectToJobs', () => {
-    it('should reconnect to in-flight jobs on app foreground', async () => {
-      // Arrange
-      const jobs = [
-        { jobId: 'reconnect-1', jobType: 'note' },
-        { jobId: 'reconnect-2', jobType: 'chat' },
-      ];
-
-      // Act
-      const reconnected = await appLifecycleService.reconnectToJobs(jobs);
-
-      // Assert
-      expect(reconnected).toHaveLength(2);
-    });
-
-    it('should restore polling for reconnected jobs', async () => {
-      // Arrange
-      const jobs = [{ jobId: 'poll-job', jobType: 'note' }];
-
-      // Act
-      await appLifecycleService.reconnectToJobs(jobs);
-
-      // Assert - should attempt to reconnect (would be verified by polling calls in integration test)
-      expect(jobs.length).toBe(1);
-    });
-
-    it('should handle empty job list', async () => {
-      // Act & Assert
-      await expect(appLifecycleService.reconnectToJobs([])).resolves.not.toThrow();
-    });
-  });
-
   describe('initializeLifecycleTracking', () => {
     it('should setup AppState listener on initialization', async () => {
       // Arrange
@@ -246,40 +217,21 @@ describe('App Lifecycle Service', () => {
 
       // Assert
       const inFlightJobs = await appLifecycleService.getInFlightJobs();
-      expect(inFlightJobs.length).toBeGreaterThanOrEqual(0);
+      expect(inFlightJobs.map(job => job.jobId)).toEqual(['startup-job']);
     });
   });
 
-  describe('AppState Changes', () => {
-    it('should persist jobs when app goes to background', async () => {
-      // This would be tested in integration tests
-      // Here we just verify the mechanism is in place
-
-      // Arrange
-      const jobs = [
-        { jobId: 'bg-job', jobType: 'note', createdAt: new Date().toISOString() },
-      ];
-
-      // Act - Simulate background transition
-      await appLifecycleService.trackInFlightJob('bg-job', 'note');
-
-      // Assert
-      expect(AsyncStorage.setItem).toHaveBeenCalled();
-    });
-
-    it('should reconnect when app returns to foreground', async () => {
-      // Arrange
-      const jobs = JSON.stringify([
-        { jobId: 'fg-job', jobType: 'chat', createdAt: new Date().toISOString() },
-      ]);
-      (AsyncStorage.getItem as jest.Mock).mockResolvedValueOnce(jobs);
-
-      // Act
-      const retrievedJobs = await appLifecycleService.getInFlightJobs();
-
-      // Assert
-      expect(retrievedJobs.length).toBeGreaterThanOrEqual(0);
-    });
+  test('persists on background and checks pending jobs on foreground', async () => {
+    const listener = jest.spyOn(AppState, 'addEventListener');
+    await appLifecycleService.initializeLifecycleTracking();
+    const change = listener.mock.calls[0][1];
+    await appLifecycleService.trackInFlightJob('bg-job', 'note');
+    jest.mocked(AsyncStorage.setItem).mockClear();
+    await change('background');
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('inFlightJobs', expect.stringContaining('bg-job'));
+    const pending = jest.spyOn(appLifecycleService, 'getInFlightJobs');
+    await change('active');
+    expect(pending).toHaveBeenCalled();
   });
 
   describe('Job Expiration', () => {
@@ -319,15 +271,15 @@ describe('App Lifecycle Service', () => {
   });
 
   describe('cleanup', () => {
-    it('should remove all listeners on cleanup', () => {
-      // Arrange
-      const removeListenerSpy = jest.spyOn(AppState, 'removeEventListener');
-
-      // Act
+    it('removes the AppState subscription exactly once', async () => {
+      const remove = jest.fn();
+      const listen = jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove });
+      await appLifecycleService.initializeLifecycleTracking();
+      await appLifecycleService.initializeLifecycleTracking();
+      expect(listen).toHaveBeenCalledTimes(1);
       appLifecycleService.cleanup();
-
-      // Assert
-      expect(removeListenerSpy).toHaveBeenCalled();
+      appLifecycleService.cleanup();
+      expect(remove).toHaveBeenCalledTimes(1);
     });
   });
 });

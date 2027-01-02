@@ -16,7 +16,10 @@
     "search": "Ara",
     "filter": "Filtrele",
     "ok": "Tamam",
-    "info": "Bilgi"
+    "info": "Bilgi",
+    "note": "Not",
+    "tryAgain": "Yeniden dene",
+    "pleaseTryAgain": "Lütfen tekrar deneyin."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "DENEME",
     "studyLanguage": "AI içerik dili",
     "studyLanguageUpdated": "AI içerik dili güncellendi",
-    "studyLanguageUpdateFailed": "AI içerik dili güncellenemedi"
+    "studyLanguageUpdateFailed": "AI içerik dili güncellenemedi",
+    "updateId": "OTA güncelleme kimliği",
+    "embeddedUpdate": "Dahili sürüm (OTA güncellemesi yok)",
+    "updateUnavailable": "Kullanılamıyor",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Çalışma zamanı"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Bildirimleri aç",
-      "thisHelpsUsStayOnTrack": "Bu, hesabını kişiselleştirmemize ve tıbbi bilgilere daha hızlı ulaşmana yardımcı olur"
+      "thisHelpsUsStayOnTrack": "Bu, hesabını kişiselleştirmemize ve tıbbi bilgilere daha hızlı ulaşmana yardımcı olur",
+      "enableNotifications": "Bildirimleri aç",
+      "saveErrorTitle": "Bildirim ayarları kaydedilemedi",
+      "saveErrorBody": "Tekrar deneyin veya devam edip bildirimleri daha sonra Ayarlar'dan açın.",
+      "retry": "Tekrar dene",
+      "notNow": "Şimdi değil"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Geçersiz doğrulama kodu. Lütfen tekrar dene.",
@@ -384,7 +397,8 @@
         "otherExams": "Diğer sınavlar",
         "staySharp": "Bilgilerimi taze tutmak istiyorum"
       }
-    }
+    },
+    "restoreSessionError": "Oturumun geri yüklenemedi. Bağlantını kontrol et veya biraz bekleyip tekrar dene."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Metin ayıklanıyor...",
       "processingPDF": "PDF işleniyor...",
       "upgradeToProToContinueChatting": "Sohbete devam etmek için PRO'ya yükselt",
-      "queryremaining": "{{queriesRemaining}} SORU HAKKI KALDI"
+      "queryremaining": "{{queriesRemaining}} SORU HAKKI KALDI",
+      "uploadingFile": "Yükleniyor…",
+      "readingPages": "{{total}} sayfadan {{completed}} tanesi okundu…",
+      "readingFile": "Belge okunuyor…",
+      "readyToSend": "Gönderilmeye hazır",
+      "documentProgress": "Belge okuma ilerlemesi",
+      "removeAttachment": "Eki kaldır",
+      "askAboutFile": "Bu dosya hakkında soru sor (isteğe bağlı)",
+      "attachFile": "Dosya ekle",
+      "stopGenerating": "Durdur",
+      "send": "Gönder"
     },
     "chatEmptyState": {
       "initializingChat": "Sohbet başlatılıyor...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Yanıt oluşturulamadı.",
       "retry": "Tekrar Dene",
       "alsoReferencedFromTheWeb": "Ayrıca web'den kaynak gösterildi",
-      "followUpQuestions": "Takip soruları"
+      "followUpQuestions": "Takip soruları",
+      "thinking": "Düşünüyor…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Tıbbi konularda dilediğini sor, güvenilir kaynaklarla desteklenen doğrulanmış bilgiye ulaş",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Flashcard oluşturmadan önce biraz daha sohbet et (en az 100 karakter).",
       "failedToGenerateFlashcards": "Flashcard'lar oluşturulamadı",
       "failedToRegenerateResponse": "Yanıt yeniden oluşturulamadı",
-      "failedToRetryResponse": "Yanıt tekrar denenemedi"
+      "failedToRetryResponse": "Yanıt tekrar denenemedi",
+      "uploadingFile": "Belgeniz yükleniyor…",
+      "readingPages": "{{total}} sayfadan {{completed}} tanesi okundu…",
+      "readingDocument": "Belgeniz okunuyor…",
+      "preparingAnswer": "Cevabınız hazırlanıyor…",
+      "documentProgress": "Belge okuma ilerlemesi"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Not eklenemedi",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Hazır · yeniden adlandırmak için dokun",
-      "processing": "İşleniyor %{{embeddingProgress}}"
+      "processing": "İşleniyor %{{embeddingProgress}}",
+      "indexingInBackground": "Takip araması hazırlanıyor…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Kaynakları gör ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Belge açılamadı",
+      "page": "Sayfa {{page}}",
+      "openPage": "PDF'i aç · Sayfa {{page}}"
+    },
+    "attachment": {
+      "summarize": "Ekli belgeyi özetle.",
+      "useContext": "Ekli belgeyi sohbetimizin bağlamında kullan."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Sunucu JSON olmayan bir yanıt döndürdü ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Ağ hatası. Lütfen bağlantınızı kontrol edin.",
-      "connectionErrorPleaseTryAgain": "Bağlantı hatası. Lütfen tekrar deneyin."
+      "connectionErrorPleaseTryAgain": "Bağlantı hatası. Lütfen tekrar deneyin.",
+      "restoreSessionFailed": "Oturumun geri yüklenemedi. Lütfen tekrar dene.",
+      "processingCheckFailed": "Belge işleme durumu kontrol edilemedi.",
+      "extractionFailed": "Bu belgeden metin çıkarılamadı."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flaş Kartlar",
       "description": "Bir sohbetten, belgeden, görselden veya ses dosyasından flaş kartlar oluştur."
     }
+  },
+  "notificationPreferences": {
+    "title": "Bildirim tercihleri",
+    "back": "Profile dön",
+    "categories": "Kategoriler",
+    "results": "Sonuçlar",
+    "studyReminders": "Çalışma hatırlatıcıları",
+    "learningSuggestions": "Öğrenme önerileri",
+    "account": "Hesap",
+    "productUpdates": "Ürün güncellemeleri",
+    "promotions": "Kampanyalar",
+    "quietHours": "Sessiz saatler",
+    "quietHelp": "Sessiz saatler hatırlatıcılar, öğrenme önerileri, ürün güncellemeleri ve kampanyalar için geçerlidir. Sonuçlar ve hesap bildirimleri açıksa her an gelebilir.",
+    "quietEnabled": "Sessiz saatleri etkinleştir",
+    "start": "Başlangıç saati",
+    "end": "Bitiş saati",
+    "timeZone": "Sessiz saatler ve hatırlatıcılar için saat dilimi (IANA)",
+    "useDevice": "Cihaz saat dilimini kullan: {{zone}}",
+    "invalidZone": "Geçerli bir IANA saat dilimi girin (örn. Europe/Istanbul).",
+    "reminderTiming": "Çalışma hatırlatıcısı tercihleri",
+    "notScheduled": "Çalışma hatırlatıcıları açıldığında belirlediğiniz günler, saat ve saat dilimi kullanılır.",
+    "preferredTime": "Tercih edilen saat",
+    "days": "Tercih edilen günler",
+    "permission": "Cihaz bildirim izni",
+    "permissionGranted": "İzin verildi",
+    "permissionDenied": "Engellendi",
+    "permissionUndetermined": "İstenmedi",
+    "permissionUnknown": "Kullanılamıyor",
+    "requestPermission": "Bildirimlere izin ver",
+    "openSettings": "Cihaz ayarlarını aç",
+    "permissionHelp": "Cihaz izni, bildirim tercihlerinizden ayrıdır.",
+    "save": "Tercihleri kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Tercihler kaydedildi.",
+    "loadError": "Tercihler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "saveError": "Tercihler kaydedilemedi. Değişiklikleriniz korundu; lütfen tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "cancel": "Vazgeç",
+    "done": "Bitti",
+    "loading": "Tercihler yükleniyor…",
+    "settingsError": "Cihaz ayarları açılamadı.",
+    "permissionError": "Bildirim izni kontrol edilemedi.",
+    "discardTitle": "Değişiklikler silinsin mi?",
+    "discardBody": "Yaptığınız değişiklikler kaydedilmedi.",
+    "discard": "Değişiklikleri sil",
+    "equalTimes": "Başlangıç ve bitiş saatleri aynı olduğunda sessiz saatler bildirimleri engellemez.",
+    "dayNames": [
+      "Pazar",
+      "Pazartesi",
+      "Salı",
+      "Çarşamba",
+      "Perşembe",
+      "Cuma",
+      "Cumartesi"
+    ]
   }
 }

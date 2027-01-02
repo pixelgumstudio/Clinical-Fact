@@ -16,7 +16,10 @@
     "search": "Søk",
     "filter": "Filter",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Notat",
+    "tryAgain": "Prøv igjen",
+    "pleaseTryAgain": "Vennligst prøv igjen."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Meld fra om en feil",
     "studyLanguage": "Språk for AI-innhold",
     "studyLanguageUpdated": "Språk for AI-innhold er oppdatert",
-    "studyLanguageUpdateFailed": "Kunne ikke oppdatere språk for AI-innhold"
+    "studyLanguageUpdateFailed": "Kunne ikke oppdatere språk for AI-innhold",
+    "updateId": "OTA-oppdaterings-ID",
+    "embeddedUpdate": "Innebygd versjon (ingen OTA-oppdatering)",
+    "updateUnavailable": "Utilgjengelig",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Kjøremiljø"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Slå på varsler",
-      "thisHelpsUsStayOnTrack": "Dette hjelper oss med å tilpasse kontoen din og gjøre det enklere å finne medisinske svar"
+      "thisHelpsUsStayOnTrack": "Dette hjelper oss med å tilpasse kontoen din og gjøre det enklere å finne medisinske svar",
+      "enableNotifications": "Slå på varsler",
+      "saveErrorTitle": "Kunne ikke lagre varslingsinnstillinger",
+      "saveErrorBody": "Prøv igjen, eller fortsett og slå på varsler senere i Innstillinger.",
+      "retry": "Prøv igjen",
+      "notNow": "Ikke nå"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Ugyldig bekreftelseskode. Vennligst prøv igjen.",
@@ -402,7 +415,8 @@
         "otherExams": "Andre eksamener",
         "staySharp": "Vil bare holde kunnskapen ved like"
       }
-    }
+    },
+    "restoreSessionError": "Vi kunne ikke gjenopprette økten din. Sjekk internettforbindelsen eller vent et øyeblikk, og prøv igjen."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Henter ut tekst...",
       "processingPDF": "Behandler PDF...",
       "upgradeToProToContinueChatting": "Oppgrader til PRO for å fortsette samtalen",
-      "queryremaining": "{{queriesRemaining}} FORESPØRSEL IGJEN"
+      "queryremaining": "{{queriesRemaining}} FORESPØRSEL IGJEN",
+      "uploadingFile": "Laster opp…",
+      "readingPages": "Lest {{completed}} av {{total}} sider…",
+      "readingFile": "Leser dokument…",
+      "readyToSend": "Klar til å sende",
+      "documentProgress": "Dokumentfremdrift",
+      "removeAttachment": "Fjern vedlegg",
+      "askAboutFile": "Spør om denne filen (valgfritt)",
+      "attachFile": "Legg ved fil",
+      "stopGenerating": "Stopp generering",
+      "send": "Send"
     },
     "chatEmptyState": {
       "initializingChat": "Klargjør chat...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Kunne ikke generere et svar.",
       "retry": "Prøv igjen",
       "alsoReferencedFromTheWeb": "Også referert fra nettet",
-      "followUpQuestions": "Oppfølgingsspørsmål"
+      "followUpQuestions": "Oppfølgingsspørsmål",
+      "thinking": "Tenker…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Spør om hva som helst innen medisin – få kildebelagte fakta basert på ekte forskning",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Chat litt mer før du genererer flashcards (minst 100 tegn).",
       "failedToGenerateFlashcards": "Kunne ikke generere flashcards",
       "failedToRegenerateResponse": "Kunne ikke regenerere svar",
-      "failedToRetryResponse": "Kunne ikke prøve svaret på nytt"
+      "failedToRetryResponse": "Kunne ikke prøve svaret på nytt",
+      "uploadingFile": "Laster opp dokumentet ditt…",
+      "readingPages": "Lest {{completed}} av {{total}} sider…",
+      "readingDocument": "Leser dokumentet ditt…",
+      "preparingAnswer": "Forbereder svaret ditt…",
+      "documentProgress": "Dokumentfremdrift"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Kunne ikke legge ved notat",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Klar · trykk for å gi nytt navn",
-      "processing": "Behandler {{embeddingProgress}} %"
+      "processing": "Behandler {{embeddingProgress}} %",
+      "indexingInBackground": "Klargjør oppfølgingssøk…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Se kilder ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Kunne ikke åpne dokumentet",
+      "page": "Side {{page}}",
+      "openPage": "Åpne PDF · side {{page}}"
+    },
+    "attachment": {
+      "summarize": "Oppsummer det vedlagte dokumentet.",
+      "useContext": "Bruk det vedlagte dokumentet i kontekst av samtalen vår."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Serveren returnerte et ikke-JSON-svar ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Nettverksfeil. Sjekk internettforbindelsen din.",
-      "connectionErrorPleaseTryAgain": "Tilkoblingsfeil. Prøv igjen."
+      "connectionErrorPleaseTryAgain": "Tilkoblingsfeil. Prøv igjen.",
+      "restoreSessionFailed": "Kunne ikke gjenopprette økten din. Vennligst prøv igjen.",
+      "processingCheckFailed": "Kunne ikke sjekke dokumentbehandlingen.",
+      "extractionFailed": "Kunne ikke hente ut tekst fra dette dokumentet."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "Lag flashcards fra en chat, et dokument, et bilde eller en lydfil."
     }
+  },
+  "notificationPreferences": {
+    "title": "Varslingsinnstillinger",
+    "back": "Tilbake til profil",
+    "categories": "Kategorier",
+    "results": "Resultater",
+    "studyReminders": "Studiepåminnelser",
+    "learningSuggestions": "Læringsforslag",
+    "account": "Konto",
+    "productUpdates": "Produktoppdateringer",
+    "promotions": "Kampanjer",
+    "quietHours": "Stille timer",
+    "quietHelp": "Stille timer gjelder for påminnelser, læringsforslag, produktoppdateringer og kampanjer. Resultater og kontovarsler kan leveres når som helst hvis de er aktivert.",
+    "quietEnabled": "Aktiver stille timer",
+    "start": "Starttid",
+    "end": "Sluttid",
+    "timeZone": "Tidssone for stille timer og påminnelser (IANA)",
+    "useDevice": "Bruk enhetens tidssone: {{zone}}",
+    "invalidZone": "Angi en gyldig IANA-tidssone, for eksempel Europe/Oslo.",
+    "reminderTiming": "Innstillinger for studiepåminnelser",
+    "notScheduled": "Når studiepåminnelser er aktivert, bruker vi dine valgte dager, klokkeslett og tidssone.",
+    "preferredTime": "Foretrukket tidspunkt",
+    "days": "Foretrukne dager",
+    "permission": "Enhetstillatelse for varsler",
+    "permissionGranted": "Tillatt",
+    "permissionDenied": "Blokkert",
+    "permissionUndetermined": "Ikke forespurt",
+    "permissionUnknown": "Utilgjengelig",
+    "requestPermission": "Tillat varsler",
+    "openSettings": "Åpne enhetsinnstillinger",
+    "permissionHelp": "Enhetstillatelser styres separat fra varslingsinnstillingene dine.",
+    "save": "Lagre innstillinger",
+    "saving": "Lagrer…",
+    "saved": "Innstillingene er lagret.",
+    "loadError": "Kunne ikke laste inn innstillinger. Sjekk internettforbindelsen og prøv igjen.",
+    "saveError": "Kunne ikke lagre innstillingene. Endringene dine er beholdt; prøv igjen.",
+    "retry": "Prøv igjen",
+    "unsaved": "Ulagrede endringer",
+    "cancel": "Avbryt",
+    "done": "Ferdig",
+    "loading": "Laster inn innstillinger…",
+    "settingsError": "Kunne ikke åpne enhetsinnstillingene.",
+    "permissionError": "Kunne ikke hente varslingstillatelse.",
+    "discardTitle": "Forkaste endringer?",
+    "discardBody": "Endringene dine har ikke blitt lagret.",
+    "discard": "Forkast endringer",
+    "equalTimes": "Når start- og sluttid er like, demper ikke stille timer varsler.",
+    "dayNames": [
+      "Søndag",
+      "Mandag",
+      "Tirsdag",
+      "Onsdag",
+      "Torsdag",
+      "Fredag",
+      "Lørdag"
+    ]
   }
 }

@@ -16,7 +16,10 @@
     "search": "搜索",
     "filter": "筛选",
     "ok": "确定",
-    "info": "信息"
+    "info": "信息",
+    "note": "笔记",
+    "tryAgain": "重试",
+    "pleaseTryAgain": "请重试。"
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "试用期",
     "studyLanguage": "AI 内容语言",
     "studyLanguageUpdated": "AI 内容语言已更新",
-    "studyLanguageUpdateFailed": "AI 内容语言更新失败"
+    "studyLanguageUpdateFailed": "AI 内容语言更新失败",
+    "updateId": "OTA 更新 ID",
+    "embeddedUpdate": "内置版本（无 OTA 更新）",
+    "updateUnavailable": "不可用",
+    "updateChannel": "更新通道",
+    "updateRuntime": "运行时版本"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "开启通知",
-      "thisHelpsUsStayOnTrack": "这有助于我们为你提供个性化体验，并帮你更高效地查找医学解答"
+      "thisHelpsUsStayOnTrack": "这有助于我们为你提供个性化体验，并帮你更高效地查找医学解答",
+      "enableNotifications": "开启通知",
+      "saveErrorTitle": "无法保存通知设置",
+      "saveErrorBody": "请重试，或直接继续稍后在“设置”中开启通知。",
+      "retry": "重试",
+      "notNow": "暂不开启"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "验证码无效，请重试。",
@@ -384,7 +397,8 @@
         "otherExams": "其他考试",
         "staySharp": "仅想保持专业敏锐度"
       }
-    }
+    },
+    "restoreSessionError": "无法恢复您的登录状态。请检查网络连接或稍后再试。"
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "正在提取文本...",
       "processingPDF": "正在处理 PDF...",
       "upgradeToProToContinueChatting": "升级至 PRO 继续对话",
-      "queryremaining": "剩余 {{queriesRemaining}} 次提问"
+      "queryremaining": "剩余 {{queriesRemaining}} 次提问",
+      "uploadingFile": "上传中…",
+      "readingPages": "已读取 {{completed}} / {{total}} 页…",
+      "readingFile": "正在读取文档…",
+      "readyToSend": "已准备就绪，可发送",
+      "documentProgress": "文档读取进度",
+      "removeAttachment": "移除附件",
+      "askAboutFile": "询问关于此文件的问题（可选）",
+      "attachFile": "添加附件",
+      "stopGenerating": "停止生成",
+      "send": "发送"
     },
     "chatEmptyState": {
       "initializingChat": "正在初始化对话...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "未能生成回复。",
       "retry": "重试",
       "alsoReferencedFromTheWeb": "同时参考了网络内容",
-      "followUpQuestions": "后续追问"
+      "followUpQuestions": "后续追问",
+      "thinking": "思考中…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "随时提出医学问题，获取权威文献支持的要点",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "请多聊几句再生成记忆卡（至少 100 个字符）。",
       "failedToGenerateFlashcards": "生成记忆卡失败",
       "failedToRegenerateResponse": "重新生成回答失败",
-      "failedToRetryResponse": "重试失败"
+      "failedToRetryResponse": "重试失败",
+      "uploadingFile": "正在上传文档…",
+      "readingPages": "已读取 {{completed}} / {{total}} 页…",
+      "readingDocument": "正在读取文档…",
+      "preparingAnswer": "正在准备回答…",
+      "documentProgress": "文档读取进度"
     },
     "chatFileSelect": {
       "failedToAttachNote": "添加笔记失败",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "就绪 · 点击重命名",
-      "processing": "正在处理 {{embeddingProgress}}%"
+      "processing": "正在处理 {{embeddingProgress}}%",
+      "indexingInBackground": "正在准备追问搜索…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "查看来源 ({{total}})"
+    },
+    "citations": {
+      "openFailed": "无法打开文档",
+      "page": "第 {{page}} 页",
+      "openPage": "打开 PDF · 第 {{page}} 页"
+    },
+    "attachment": {
+      "summarize": "总结附件文档内容。",
+      "useContext": "结合对话上下文使用附件文档。"
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "服务器返回非 JSON 响应 ({{status}})",
       "networkErrorPleaseCheckYourConnection": "网络错误，请检查网络连接。",
-      "connectionErrorPleaseTryAgain": "连接错误，请重试。"
+      "connectionErrorPleaseTryAgain": "连接错误，请重试。",
+      "restoreSessionFailed": "无法恢复您的会话，请重试。",
+      "processingCheckFailed": "无法检查文档处理状态。",
+      "extractionFailed": "无法提取该文档中的文本。"
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "抽认卡",
       "description": "根据对话、文档、图片或音频文件制作高效复习抽认卡。"
     }
+  },
+  "notificationPreferences": {
+    "title": "通知偏好设置",
+    "back": "返回个人资料",
+    "categories": "通知类别",
+    "results": "测试结果",
+    "studyReminders": "学习提醒",
+    "learningSuggestions": "学习建议",
+    "account": "账户通知",
+    "productUpdates": "产品更新",
+    "promotions": "活动与优惠",
+    "quietHours": "免打扰时段",
+    "quietHelp": "免打扰时段适用于学习提醒、学习建议、产品更新和优惠活动。测试结果和账户通知在开启时不受限制，随时接收。",
+    "quietEnabled": "开启免打扰时段",
+    "start": "开始时间",
+    "end": "结束时间",
+    "timeZone": "免打扰与提醒时区 (IANA)",
+    "useDevice": "使用设备时区：{{zone}}",
+    "invalidZone": "请输入有效的 IANA 时区，例如 Asia/Shanghai。",
+    "reminderTiming": "学习提醒设置",
+    "notScheduled": "开启学习提醒后，我们将按你选择的日期、时间和时区进行推送。",
+    "preferredTime": "偏好时间",
+    "days": "偏好日期",
+    "permission": "设备通知权限",
+    "permissionGranted": "已允许",
+    "permissionDenied": "已禁止",
+    "permissionUndetermined": "未请求",
+    "permissionUnknown": "不可用",
+    "requestPermission": "允许通知",
+    "openSettings": "打开系统设置",
+    "permissionHelp": "设备系统权限独立于应用内的通知偏好设置。",
+    "save": "保存设置",
+    "saving": "保存中…",
+    "saved": "设置已保存。",
+    "loadError": "无法加载偏好设置。请检查网络连接后重试。",
+    "saveError": "无法保存设置。你修改的内容仍在，请重试。",
+    "retry": "重试",
+    "unsaved": "未保存的更改",
+    "cancel": "取消",
+    "done": "完成",
+    "loading": "正在加载设置…",
+    "settingsError": "无法打开系统设置。",
+    "permissionError": "无法获取通知权限状态。",
+    "discardTitle": "放弃更改？",
+    "discardBody": "你的修改尚未保存。",
+    "discard": "放弃更改",
+    "equalTimes": "当开始时间和结束时间相同时，免打扰时段不会静音通知。",
+    "dayNames": [
+      "周日",
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六"
+    ]
   }
 }

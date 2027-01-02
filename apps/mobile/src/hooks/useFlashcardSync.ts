@@ -93,7 +93,7 @@ export const useFlashcardSync = () => {
       setIsSyncing(false);
     } catch (err: any) {
       console.error('❌ Error loading flashcards from backend:', err);
-      setSyncError(err.message || t('hooks.useFlashcardSync.failedToLoadFlashcards'));
+      setSyncError(err?.message || t('hooks.useFlashcardSync.failedToLoadFlashcards'));
       setIsSyncing(false);
     }
   };
@@ -145,12 +145,12 @@ export const useFlashcardSync = () => {
         })
         .catch((err) => {
           console.error(`❌ Error syncing flashcard set ${setId}:`, err);
-          setSyncError(err.message || t('hooks.useFlashcardSync.failedToSyncFlashcardSet'));
+          setSyncError(err?.message || t('hooks.useFlashcardSync.failedToSyncFlashcardSet'));
           // Continue working offline - don't throw error to user
         });
     } catch (err: any) {
       console.error(`❌ Error in syncFlashcardSetToBackend:`, err);
-      setSyncError(err.message || t('hooks.useFlashcardSync.failedToSyncFlashcardSet'));
+      setSyncError(err?.message || t('hooks.useFlashcardSync.failedToSyncFlashcardSet'));
     }
   };
 
@@ -195,12 +195,12 @@ export const useFlashcardSync = () => {
         })
         .catch((err) => {
           console.error(`❌ Error syncing card ${cardId}:`, err);
-          setSyncError(err.message || t('hooks.useFlashcardSync.failedToSyncCardUpdate'));
+          setSyncError(err?.message || t('hooks.useFlashcardSync.failedToSyncCardUpdate'));
           // Continue working offline - don't throw error to user
         });
     } catch (err: any) {
       console.error(`❌ Error in syncCardUpdate:`, err);
-      setSyncError(err.message || t('hooks.useFlashcardSync.failedToSyncCardUpdate'));
+      setSyncError(err?.message || t('hooks.useFlashcardSync.failedToSyncCardUpdate'));
     }
   };
 

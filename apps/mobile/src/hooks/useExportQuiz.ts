@@ -37,7 +37,7 @@ export const useExportQuiz = () => {
       }
 
       // Sanitize filename
-      const sanitized = quizTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const sanitized = quizTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'quiz';
       const filename = `${sanitized}_${includeAnswers ? 'answers' : 'questions'}.${format}`;
 
       // Create file URI
@@ -72,9 +72,9 @@ export const useExportQuiz = () => {
       console.error('Export error:', err);
       let errorMessage = t('hooks.useExportQuiz.failedToExportQuiz');
 
-      if (err.message?.includes('network') || err.message?.includes('timeout')) {
+      if (err?.message?.includes('network') || err?.message?.includes('timeout')) {
         errorMessage = 'Failed to export. Check your connection.';
-      } else if (err.message?.includes('ENOENT') || err.message?.includes('File')) {
+      } else if (err?.message?.includes('ENOENT') || err?.message?.includes('File')) {
         errorMessage = 'Failed to save file to device.';
       }
 

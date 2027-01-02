@@ -367,14 +367,14 @@ class ApiClient {
           if (retryRes.headers.get('content-type')?.includes('application/json')) {
             return localizeBody({ ...await retryRes.json(), status: retryRes.status });
           }
-          return { success: false, message: 'Unable to restore your session. Please try again.', status: retryRes.status };
+          return { success: false, message: i18n.t('services.api.restoreSessionFailed'), status: retryRes.status };
         } else if (this.refreshRejected) {
           if (this.forceLogoutHandler) {
             await this.forceLogoutHandler();
           }
           return localizeBody({ ...body, status: 401 });
         }
-        return { success: false, message: 'Unable to restore your session. Please try again.', status: 503, code: 'SESSION_RESTORE_UNAVAILABLE' };
+        return { success: false, message: i18n.t('services.api.restoreSessionFailed'), status: 503, code: 'SESSION_RESTORE_UNAVAILABLE' };
       }
       // ── End token-expired interceptor ───────────────────────────────────
 
@@ -590,10 +590,10 @@ class ApiClient {
   async waitForPDFExtraction(fileId: string, onProgress?: (completed: number, total: number) => void): Promise<void> {
     for (let attempt = 0; attempt < 900; attempt++) {
       const result = await this.getPDFExtractionStatus(fileId);
-      if (!result.success || !result.data) throw new Error(result.message || 'Could not check document processing.');
+      if (!result.success || !result.data) throw new Error(result.message || i18n.t('services.api.processingCheckFailed'));
       if (result.data.ocrPagesTotal && typeof result.data.ocrPagesCompleted === 'number') onProgress?.(result.data.ocrPagesCompleted, result.data.ocrPagesTotal);
       if (result.data.status === 'completed') return;
-      if (result.data.status === 'failed') throw new Error(result.data.error || 'Could not extract text from this document.');
+      if (result.data.status === 'failed') throw new Error(result.data.error || i18n.t('services.api.extractionFailed'));
       await new Promise(resolve => setTimeout(resolve, 2000));
     }
     throw new Error('Document processing is taking too long. Please try again.');

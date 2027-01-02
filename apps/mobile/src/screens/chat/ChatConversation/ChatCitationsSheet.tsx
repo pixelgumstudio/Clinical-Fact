@@ -28,7 +28,7 @@ export const ChatCitationsSheet: React.FC<ChatCitationsSheetProps> = ({ sources,
       if (!result.success || !result.data?.url) throw new Error('File unavailable');
       await Linking.openURL(`${result.data.url}#page=${source.page}`);
     } catch {
-      Alert.alert('Unable to open document', 'Please try again.');
+      Alert.alert(t('chat.citations.openFailed'), t('common.pleaseTryAgain'));
     }
   };
   // Headings only help when there are two groups to tell apart.
@@ -65,10 +65,10 @@ export const ChatCitationsSheet: React.FC<ChatCitationsSheetProps> = ({ sources,
                     {formatSourceMeta(source)}
                   </Text>
                   <Text style={styles.citationCardTitle} numberOfLines={2}>{source.title}</Text>
-                  {!!source.page && <Text style={styles.citationCardMeta}>Page {source.page}</Text>}
+                  {!!source.page && <Text style={styles.citationCardMeta}>{t('chat.citations.page', { page: source.page })}</Text>}
                   {expanded === source.index && !!source.excerpt && <Text selectable style={styles.citationCardMeta}>{source.excerpt}</Text>}
                   {expanded === source.index && !!source.fileId && !!source.page && (
-                    <Text accessibilityRole="link" onPress={() => void openPage(source)} style={{ color: theme.colors.yale[700] }}>Open PDF · page {source.page}</Text>
+                    <Text accessibilityRole="link" onPress={() => void openPage(source)} style={{ color: theme.colors.yale[700] }}>{t('chat.citations.openPage', { page: source.page })}</Text>
                   )}
                 </View>
                 <Icon name="foward" size={16} color={theme.colors.grey[300]} />

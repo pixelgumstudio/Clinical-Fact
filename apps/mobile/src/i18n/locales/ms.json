@@ -16,7 +16,10 @@
     "search": "Carian",
     "filter": "Penapis",
     "ok": "OK",
-    "info": "Maklumat"
+    "info": "Maklumat",
+    "note": "Nota",
+    "tryAgain": "Cuba lagi",
+    "pleaseTryAgain": "Sila cuba lagi."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Laporkan pepijat",
     "studyLanguage": "Bahasa untuk kandungan AI",
     "studyLanguageUpdated": "Bahasa kandungan AI dikemas kini",
-    "studyLanguageUpdateFailed": "Gagal mengemas kini bahasa kandungan AI"
+    "studyLanguageUpdateFailed": "Gagal mengemas kini bahasa kandungan AI",
+    "updateId": "ID kemas kini OTA",
+    "embeddedUpdate": "Versi terbina dalam (tiada kemas kini OTA)",
+    "updateUnavailable": "Tidak tersedia",
+    "updateChannel": "Saluran",
+    "updateRuntime": "Masa jalanan"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Hidupkan notifikasi",
-      "thisHelpsUsStayOnTrack": "Ini membantu kami memperibadikan akaun anda dan membantu anda mencari jawapan klinikal dengan lebih baik"
+      "thisHelpsUsStayOnTrack": "Ini membantu kami memperibadikan akaun anda dan membantu anda mencari jawapan klinikal dengan lebih baik",
+      "enableNotifications": "Dayakan pemberitahuan",
+      "saveErrorTitle": "Tidak dapat menyimpan tetapan pemberitahuan",
+      "saveErrorBody": "Cuba lagi, atau teruskan dan dayakan pemberitahuan kemudian dalam Tetapan.",
+      "retry": "Cuba lagi",
+      "notNow": "Bukan sekarang"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Kod pengesahan tidak sah. Sila cuba lagi.",
@@ -402,7 +415,8 @@
         "otherExams": "Peperiksaan Lain",
         "staySharp": "Hanya ingin kekal mahir"
       }
-    }
+    },
+    "restoreSessionError": "Sesi anda tidak dapat dipulihkan. Semak sambungan anda atau tunggu sebentar, kemudian cuba lagi."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Mengekstrak teks...",
       "processingPDF": "Memproses PDF...",
       "upgradeToProToContinueChatting": "Naik taraf ke PRO untuk terus berbual",
-      "queryremaining": "TINGGAL {{queriesRemaining}} PERTANYAAN"
+      "queryremaining": "TINGGAL {{queriesRemaining}} PERTANYAAN",
+      "uploadingFile": "Memuat naik…",
+      "readingPages": "Membaca {{completed}} daripada {{total}} halaman…",
+      "readingFile": "Membaca dokumen…",
+      "readyToSend": "Sedia untuk dihantar",
+      "documentProgress": "Kemajuan membaca dokumen",
+      "removeAttachment": "Alih keluar lampiran",
+      "askAboutFile": "Tanya tentang fail ini (pilihan)",
+      "attachFile": "Lampirkan fail",
+      "stopGenerating": "Hentikan penjanaan",
+      "send": "Hantar"
     },
     "chatEmptyState": {
       "initializingChat": "Memulakan sembang...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Tidak dapat menjana respons.",
       "retry": "Cuba lagi",
       "alsoReferencedFromTheWeb": "Turut dirujuk daripada web",
-      "followUpQuestions": "Soalan susulan"
+      "followUpQuestions": "Soalan susulan",
+      "thinking": "Sedang berfikir…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Tanya apa sahaja berkaitan perubatan, dapatkan fakta bersandarkan rujukan sahih",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Berbual sedikit lagi sebelum menjana kad imbas (minimum 100 aksara).",
       "failedToGenerateFlashcards": "Gagal menjana kad imbas",
       "failedToRegenerateResponse": "Gagal menjana semula respons",
-      "failedToRetryResponse": "Gagal mencuba semula respons"
+      "failedToRetryResponse": "Gagal mencuba semula respons",
+      "uploadingFile": "Memuat naik dokumen anda…",
+      "readingPages": "Membaca {{completed}} daripada {{total}} halaman…",
+      "readingDocument": "Membaca dokumen anda…",
+      "preparingAnswer": "Menyediakan jawapan anda…",
+      "documentProgress": "Kemajuan membaca dokumen"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Gagal melampirkan nota",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Sedia · ketik untuk namakan semula",
-      "processing": "Memproses {{embeddingProgress}}%"
+      "processing": "Memproses {{embeddingProgress}}%",
+      "indexingInBackground": "Menyediakan carian susulan…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Lihat sumber ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Dokumen tidak dapat dibuka",
+      "page": "Halaman {{page}}",
+      "openPage": "Buka PDF · halaman {{page}}"
+    },
+    "attachment": {
+      "summarize": "Ringkaskan dokumen yang dilampirkan.",
+      "useContext": "Gunakan dokumen yang dilampirkan dalam konteks perbualan kita."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Pelayan mengembalikan respons bukan JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Ralat rangkaian. Sila semak sambungan internet anda.",
-      "connectionErrorPleaseTryAgain": "Ralat sambungan. Sila cuba lagi."
+      "connectionErrorPleaseTryAgain": "Ralat sambungan. Sila cuba lagi.",
+      "restoreSessionFailed": "Tidak dapat memulihkan sesi anda. Sila cuba lagi.",
+      "processingCheckFailed": "Tidak dapat menyemak pemprosesan dokumen.",
+      "extractionFailed": "Tidak dapat mengekstrak teks daripada dokumen ini."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Kad imbas",
       "description": "Cipta kad imbas daripada sembang, dokumen, imej, atau fail audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Pilihan pemberitahuan",
+    "back": "Kembali ke profil",
+    "categories": "Kategori",
+    "results": "Keputusan",
+    "studyReminders": "Peringatan belajar",
+    "learningSuggestions": "Cadangan pembelajaran",
+    "account": "Akaun",
+    "productUpdates": "Kemas kini produk",
+    "promotions": "Promosi",
+    "quietHours": "Waktu senyap",
+    "quietHelp": "Waktu senyap terpakai untuk peringatan, cadangan pembelajaran, kemas kini produk dan promosi. Pemberitahuan keputusan dan akaun boleh diterima pada bila-bila masa jika didayakan.",
+    "quietEnabled": "Dayakan waktu senyap",
+    "start": "Masa mula",
+    "end": "Masa tamat",
+    "timeZone": "Zon masa untuk waktu senyap dan peringatan (IANA)",
+    "useDevice": "Gunakan zon masa peranti: {{zone}}",
+    "invalidZone": "Masukkan zon masa IANA yang sah, seperti Asia/Kuala_Lumpur.",
+    "reminderTiming": "Pilihan peringatan belajar",
+    "notScheduled": "Apabila peringatan belajar didayakan, kami akan menggunakan hari, masa dan zon masa yang anda pilih.",
+    "preferredTime": "Masa pilihan",
+    "days": "Hari pilihan",
+    "permission": "Kebenaran pemberitahuan peranti",
+    "permissionGranted": "Dibenarkan",
+    "permissionDenied": "Disekat",
+    "permissionUndetermined": "Belum diminta",
+    "permissionUnknown": "Tidak tersedia",
+    "requestPermission": "Benarkan pemberitahuan",
+    "openSettings": "Buka tetapan peranti",
+    "permissionHelp": "Kebenaran peranti adalah berasingan daripada pilihan pemberitahuan anda.",
+    "save": "Simpan pilihan",
+    "saving": "Menyimpan…",
+    "saved": "Pilihan disimpan.",
+    "loadError": "Tidak dapat memuatkan pilihan. Periksa sambungan anda dan cuba lagi.",
+    "saveError": "Tidak dapat menyimpan pilihan. Perubahan anda masih ada; cuba lagi.",
+    "retry": "Cuba lagi",
+    "unsaved": "Perubahan belum disimpan",
+    "cancel": "Batal",
+    "done": "Selesai",
+    "loading": "Memuatkan pilihan…",
+    "settingsError": "Tidak dapat membuka tetapan peranti.",
+    "permissionError": "Tidak dapat menyemak kebenaran pemberitahuan.",
+    "discardTitle": "Buang perubahan?",
+    "discardBody": "Perubahan anda belum disimpan.",
+    "discard": "Buang perubahan",
+    "equalTimes": "Apabila masa mula dan tamat adalah sama, waktu senyap tidak menyekat pemberitahuan.",
+    "dayNames": [
+      "Ahad",
+      "Isnin",
+      "Selasa",
+      "Rabu",
+      "Khamis",
+      "Jumaat",
+      "Sabtu"
+    ]
   }
 }

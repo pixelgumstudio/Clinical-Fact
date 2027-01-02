@@ -16,7 +16,10 @@
     "search": "অনুসন্ধান",
     "filter": "ফিল্টার",
     "ok": "ঠিক আছে",
-    "info": "তথ্য"
+    "info": "তথ্য",
+    "note": "নোট",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "pleaseTryAgain": "অনুগ্রহ করে আবার চেষ্টা করুন।"
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "বাগ রিপোর্ট করুন",
     "studyLanguage": "AI কনটেন্টের ভাষা",
     "studyLanguageUpdated": "AI কনটেন্টের ভাষা আপডেট করা হয়েছে",
-    "studyLanguageUpdateFailed": "AI কনটেন্টের ভাষা আপডেট করা যায়নি"
+    "studyLanguageUpdateFailed": "AI কনটেন্টের ভাষা আপডেট করা যায়নি",
+    "updateId": "OTA আপডেট ID",
+    "embeddedUpdate": "বিল্ট-ইন ভার্সন (কোনো OTA আপডেট নেই)",
+    "updateUnavailable": "অনুপলব্ধ",
+    "updateChannel": "চ্যানেল",
+    "updateRuntime": "রানটাইম"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "নোটিফিকেশন চালু করুন",
-      "thisHelpsUsStayOnTrack": "এটি আপনার অ্যাকাউন্ট পারসোনালাইজ করতে এবং সঠিক মেডিকেল উত্তর সহজে খুঁজে পেতে সাহায্য করবে"
+      "thisHelpsUsStayOnTrack": "এটি আপনার অ্যাকাউন্ট পারসোনালাইজ করতে এবং সঠিক মেডিকেল উত্তর সহজে খুঁজে পেতে সাহায্য করবে",
+      "enableNotifications": "নোটিফিকেশন চালু করুন",
+      "saveErrorTitle": "নোটিফিকেশন সেটিংস সেভ করা যায়নি",
+      "saveErrorBody": "আবার চেষ্টা করুন, অথবা এগিয়ে যান এবং পরে সেটিংস থেকে নোটিফিকেশন চালু করুন।",
+      "retry": "আবার চেষ্টা করুন",
+      "notNow": "এখন নয়"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "ভেরিফিকেশন কোডটি সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।",
@@ -402,7 +415,8 @@
         "otherExams": "অন্যান্য পরীক্ষা",
         "staySharp": "শুধু চর্চায় থাকতে চাই"
       }
-    }
+    },
+    "restoreSessionError": "আপনার সেশন পুনরুদ্ধার করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা কিছুক্ষণ পর আবার চেষ্টা করুন।"
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "টেক্সট এক্সট্র্যাক্ট করা হচ্ছে...",
       "processingPDF": "PDF প্রসেস করা হচ্ছে...",
       "upgradeToProToContinueChatting": "চ্যাট চালিয়ে যেতে PRO-তে আপগ্রেড করুন",
-      "queryremaining": "{{queriesRemaining}}টি কুয়েরি বাকি আছে"
+      "queryremaining": "{{queriesRemaining}}টি কুয়েরি বাকি আছে",
+      "uploadingFile": "আপলোড হচ্ছে…",
+      "readingPages": "{{total}} পৃষ্ঠার মধ্যে {{completed}} পৃষ্ঠা পড়া হয়েছে…",
+      "readingFile": "ডকুমেন্ট পড়া হচ্ছে…",
+      "readyToSend": "পাঠানোর জন্য প্রস্তুত",
+      "documentProgress": "ডকুমেন্ট পড়ার অগ্রগতি",
+      "removeAttachment": "সংযুক্তি সরান",
+      "askAboutFile": "এই ফাইল সম্পর্কে জিজ্ঞাসা করুন (ঐচ্ছিক)",
+      "attachFile": "ফাইল সংযুক্ত করুন",
+      "stopGenerating": "তৈরি করা বন্ধ করুন",
+      "send": "পাঠান"
     },
     "chatEmptyState": {
       "initializingChat": "চ্যাট শুরু হচ্ছে...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "উত্তর তৈরি করা সম্ভব হয়নি।",
       "retry": "পুনরায় চেষ্টা করুন",
       "alsoReferencedFromTheWeb": "ওয়েব থেকেও তথ্যসূত্র নেওয়া হয়েছে",
-      "followUpQuestions": "পরবর্তী প্রশ্নসমূহ"
+      "followUpQuestions": "পরবর্তী প্রশ্নসমূহ",
+      "thinking": "ভাবছে…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "চিকিৎসাবিষয়ক যেকোনো প্রশ্ন করুন, নির্ভরযোগ্য সূত্রের উদ্ধৃতিসহ তথ্য পান",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "ফ্ল্যাশকার্ড তৈরি করার আগে আরও কিছুটা চ্যাট করুন (কমপক্ষে ১০০টি অক্ষর)।",
       "failedToGenerateFlashcards": "ফ্ল্যাশকার্ড তৈরি করা যায়নি",
       "failedToRegenerateResponse": "উত্তর পুনরায় তৈরি করা যায়নি",
-      "failedToRetryResponse": "উত্তর আবার চেষ্টা করা যায়নি"
+      "failedToRetryResponse": "উত্তর আবার চেষ্টা করা যায়নি",
+      "uploadingFile": "আপনার ডকুমেন্ট আপলোড হচ্ছে…",
+      "readingPages": "{{total}} পৃষ্ঠার মধ্যে {{completed}} পৃষ্ঠা পড়া হয়েছে…",
+      "readingDocument": "আপনার ডকুমেন্ট পড়া হচ্ছে…",
+      "preparingAnswer": "আপনার উত্তর প্রস্তুত করা হচ্ছে…",
+      "documentProgress": "ডকুমেন্ট পড়ার অগ্রগতি"
     },
     "chatFileSelect": {
       "failedToAttachNote": "নোট সংযুক্ত করা যায়নি",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "প্রস্তুত · নাম পরিবর্তন করতে ট্যাপ করুন",
-      "processing": "প্রসেসিং হচ্ছে {{embeddingProgress}}%"
+      "processing": "প্রসেসিং হচ্ছে {{embeddingProgress}}%",
+      "indexingInBackground": "পরবর্তী অনুসন্ধানের প্রস্তুতি চলছে…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "উৎস দেখুন ({{total}})"
+    },
+    "citations": {
+      "openFailed": "ডকুমেন্ট খোলা যায়নি",
+      "page": "পৃষ্ঠা {{page}}",
+      "openPage": "PDF খুলুন · পৃষ্ঠা {{page}}"
+    },
+    "attachment": {
+      "summarize": "সংযুক্ত ডকুমেন্টটি সংক্ষেপে আলোচনা করুন।",
+      "useContext": "আমাদের কথোপকথনের প্রেক্ষিতে সংযুক্ত ডকুমেন্টটি ব্যবহার করুন।"
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "সার্ভার থেকে নন-JSON রেসপন্স এসেছে ({{status}})",
       "networkErrorPleaseCheckYourConnection": "নেটওয়ার্ক সমস্যা। অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-      "connectionErrorPleaseTryAgain": "সংযোগ ত্রুটি। অনুগ্রহ করে আবার চেষ্টা করুন।"
+      "connectionErrorPleaseTryAgain": "সংযোগ ত্রুটি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "restoreSessionFailed": "আপনার সেশন পুনরুদ্ধার করা সম্ভব হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "processingCheckFailed": "ডকুমেন্ট প্রসেসিংয়ের স্থিতি পরীক্ষা করা যায়নি।",
+      "extractionFailed": "এই ডকুমেন্ট থেকে টেক্সট এক্সট্র্যাক্ট করা যায়নি।"
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "যেকোনো চ্যাট, ডকুমেন্ট, ছবি বা অডিও ফাইল থেকে flashcards তৈরি করুন।"
     }
+  },
+  "notificationPreferences": {
+    "title": "নোটিফিকেশন পছন্দসমূহ",
+    "back": "প্রোফাইলে ফিরে যান",
+    "categories": "ক্যাটাগরি",
+    "results": "ফলাফল",
+    "studyReminders": "পড়ার রিমাইন্ডার",
+    "learningSuggestions": "শেখার পরামর্শ",
+    "account": "অ্যাকাউন্ট",
+    "productUpdates": "প্রোডাক্ট আপডেট",
+    "promotions": "প্রমোশন",
+    "quietHours": "কোয়ায়েট আওয়ার্স",
+    "quietHelp": "কোয়ায়েট আওয়ার্স রিমাইন্ডার, শেখার পরামর্শ, প্রোডাক্ট আপডেট এবং প্রমোশনের ক্ষেত্রে প্রযোজ্য। ফলাফল এবং অ্যাকাউন্ট নোটিফিকেশন চালু থাকলে যেকোনো সময় আসতে পারে।",
+    "quietEnabled": "কোয়ায়েট আওয়ার্স চালু করুন",
+    "start": "শুরুর সময়",
+    "end": "শেষের সময়",
+    "timeZone": "কোয়ায়েট আওয়ার্স ও রিমাইন্ডারের টাইম জোন (IANA)",
+    "useDevice": "ডিভাইসের টাইম জোন ব্যবহার করুন: {{zone}}",
+    "invalidZone": "সঠিক IANA টাইম জোন দিন, যেমন Africa/Lagos।",
+    "reminderTiming": "পড়ার রিমাইন্ডার পছন্দসমূহ",
+    "notScheduled": "পড়ার রিমাইন্ডার চালু থাকলে, আপনার নির্বাচিত দিন, সময় এবং টাইম জোন অনুযায়ী পাঠানো হবে।",
+    "preferredTime": "পছন্দের সময়",
+    "days": "পছন্দের দিন",
+    "permission": "ডিভাইস নোটিফিকেশন অনুমতি",
+    "permissionGranted": "অনুমোদিত",
+    "permissionDenied": "ব্লক করা",
+    "permissionUndetermined": "অনুরোধ করা হয়নি",
+    "permissionUnknown": "অনুপলব্ধ",
+    "requestPermission": "নোটিফিকেশনের অনুমতি দিন",
+    "openSettings": "ডিভাইস সেটিংস খুলুন",
+    "permissionHelp": "ডিভাইসের অনুমতি আপনার অ্যাপের নোটিফিকেশন পছন্দসমূহ থেকে আলাদা।",
+    "save": "পছন্দসমূহ সেভ করুন",
+    "saving": "সেভ হচ্ছে…",
+    "saved": "পছন্দসমূহ সেভ করা হয়েছে।",
+    "loadError": "পছন্দসমূহ লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "saveError": "পছন্দসমূহ সেভ করা যায়নি। আপনার পরিবর্তনগুলো মুছে যায়নি; আবার চেষ্টা করুন।",
+    "retry": "আবার চেষ্টা করুন",
+    "unsaved": "অসংরক্ষিত পরিবর্তন",
+    "cancel": "বাতিল করুন",
+    "done": "সম্পন্ন",
+    "loading": "পছন্দসমূহ লোড হচ্ছে…",
+    "settingsError": "ডিভাইস সেটিংস খোলা যায়নি।",
+    "permissionError": "নোটিফিকেশনের অনুমতি যাচাই করা যায়নি।",
+    "discardTitle": "পরিবর্তন বাতিল করবেন?",
+    "discardBody": "আপনার পরিবর্তনগুলো সেভ করা হয়নি।",
+    "discard": "পরিবর্তন বাতিল করুন",
+    "equalTimes": "শুরু এবং শেষের সময় একই হলে, কোয়ায়েট আওয়ার্স নোটিফিকেশন বন্ধ রাখবে না।",
+    "dayNames": [
+      "রবিবার",
+      "সোমবার",
+      "মঙ্গলবার",
+      "বুধবার",
+      "বৃহস্পতিবার",
+      "শুক্রবার",
+      "শনিবার"
+    ]
   }
 }

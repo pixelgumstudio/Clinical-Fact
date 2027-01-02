@@ -48,6 +48,7 @@ class NotificationService {
         return null;
       }
 
+      this.isNotificationsAvailable = true;
       return this.getDevicePushToken();
     } catch (error) {
       console.error('Error initializing notifications:', error);

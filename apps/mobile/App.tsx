@@ -1,6 +1,6 @@
 // apps/mobile/App.tsx
 import React, { useEffect, useMemo, useCallback, Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform, AppState, DeviceEventEmitter } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
@@ -16,12 +16,11 @@ import { AppNavigator } from './src/navigation/AppNavigator';
 import { TabletContainer } from './src/components/TabletContainer';
 import { AIConsentGate } from './src/components/AIConsentGate';
 import { useNotificationNavigation } from './src/hooks/useNotificationNavigation';
-import * as Notifications from 'expo-notifications';
 import i18n, { loadUserLanguage } from './src/i18n';
 import { restartIfDirectionChanged } from './src/i18n/rtl';
 import { useAuthStore } from './src/store/authStore';
 import { queryClient } from './src/lib/queryClient';
-import notificationService from './src/services/notificationService';
+import { useDevicePushRegistration } from './src/hooks/useDevicePushRegistration';
 import api from './src/services/api';
 import { resolveLanguageAfterAuth } from './src/services/languageSync';
 import { getPendingOnboardingLanguage, clearPendingOnboardingLanguage } from './src/services/languagePreference';
@@ -186,49 +185,7 @@ function AppInner() {
     }
   }, [userId, userPlan, userLanguage, userAuthProvider]);
 
-  // Register this device for push notifications once the user is signed in — the
-  // backend needs a userId to attach the token to, so this can't run before login.
-  useEffect(() => {
-    if (!userId) return;
-
-    let cancelled = false;
-    const register = async (devicePushToken?: Notifications.DevicePushToken) => {
-      try {
-        if ((await Notifications.getPermissionsAsync()).status !== 'granted') return;
-        const token = await notificationService.getDevicePushToken(devicePushToken);
-        if (!token || cancelled || useAuthStore.getState().user?.id !== userId) return;
-        const platform = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
-        const response = await api.registerDeviceToken(token, platform);
-        if (!response.success) console.warn('Failed to register push token:', response.message);
-        else {
-          const key = `@clinicalfact:push-token:${userId}`;
-          const previous = await AsyncStorage.getItem(key);
-          if (previous && previous !== token) {
-            const removed = await api.unregisterDeviceToken(previous);
-            // Keep the old token locally so a transient failure is retried next time.
-            if (!removed.success) return;
-          }
-          await AsyncStorage.setItem(key, token);
-        }
-      } catch (error) {
-        console.warn('Failed to register push token:', error);
-      }
-    };
-    void register();
-    const permissionListener = DeviceEventEmitter.addListener('notificationPermissionGranted', () => { void register(); });
-    const tokenListener = Notifications.addPushTokenListener((devicePushToken) => { void register(devicePushToken); });
-    const appListener = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void register();
-    });
-
-    return () => {
-      cancelled = true;
-      permissionListener.remove();
-      tokenListener.remove();
-      appListener.remove();
-    };
-  }, [userId]);
-
+  useDevicePushRegistration(userId);
   useNotificationNavigation();
 
   return (

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, AppState } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { NavigationContainer, LinkingOptions } from '@react-navigation/native';
 import { AuthNavigator } from './AuthNavigator';
 import { MainStackNavigator } from './MainStackNavigator';
@@ -38,6 +39,7 @@ function trackCurrentScreen(name: string | undefined) {
 }
 
 export const AppNavigator = () => {
+  const { t } = useTranslation();
   const {
     isAuthenticated,
     initialize,
@@ -142,8 +144,8 @@ export const AppNavigator = () => {
 
   if (initializationError) {
     return <View style={styles.loadingContainer}>
-      <Text style={styles.errorText}>We couldn’t restore your session. Check your connection or wait a moment, then try again.</Text>
-      <TouchableOpacity accessibilityRole="button" onPress={() => initialize()} style={styles.retry}><Text style={styles.retryText}>Try again</Text></TouchableOpacity>
+      <Text style={styles.errorText}>{t('auth.restoreSessionError')}</Text>
+      <TouchableOpacity accessibilityRole="button" onPress={() => initialize()} style={styles.retry}><Text style={styles.retryText}>{t('common.tryAgain')}</Text></TouchableOpacity>
     </View>;
   }
 

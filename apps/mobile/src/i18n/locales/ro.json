@@ -16,7 +16,10 @@
     "search": "Căutare",
     "filter": "Filtra",
     "ok": "Bine",
-    "info": "Informații"
+    "info": "Informații",
+    "note": "Notă",
+    "tryAgain": "Reîncearcă",
+    "pleaseTryAgain": "Te rugăm să încerci din nou."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Raportează o problemă",
     "studyLanguage": "Limba pentru conținutul AI",
     "studyLanguageUpdated": "Limba conținutului AI a fost actualizată",
-    "studyLanguageUpdateFailed": "Nu s-a putut actualiza limba conținutului AI"
+    "studyLanguageUpdateFailed": "Nu s-a putut actualiza limba conținutului AI",
+    "updateId": "ID actualizare OTA",
+    "embeddedUpdate": "Versiune integrată (fără actualizare OTA)",
+    "updateUnavailable": "Indisponibil",
+    "updateChannel": "Canal",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Activează notificările",
-      "thisHelpsUsStayOnTrack": "Ne ajută să-ți personalizăm contul și să găsești mai ușor răspunsuri medicale sigure"
+      "thisHelpsUsStayOnTrack": "Ne ajută să-ți personalizăm contul și să găsești mai ușor răspunsuri medicale sigure",
+      "enableNotifications": "Activează notificările",
+      "saveErrorTitle": "Nu s-au putut salva setările de notificări",
+      "saveErrorBody": "Încearcă din nou sau continuă și activează notificările mai târziu din Setări.",
+      "retry": "Reîncearcă",
+      "notNow": "Nu acum"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Cod de verificare nevalid. Te rugăm să încerci din nou.",
@@ -402,7 +415,8 @@
         "otherExams": "Alte examene",
         "staySharp": "Vreau doar să mă mențin în formă"
       }
-    }
+    },
+    "restoreSessionError": "Nu am putut restaura sesiunea. Verifică conexiunea sau așteaptă un moment și încearcă din nou."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Se extrage textul...",
       "processingPDF": "Se procesează PDF-ul...",
       "upgradeToProToContinueChatting": "Treci la PRO pentru a continua conversația",
-      "queryremaining": "{{queriesRemaining}} ÎNTREBARE RĂMASĂ"
+      "queryremaining": "{{queriesRemaining}} ÎNTREBARE RĂMASĂ",
+      "uploadingFile": "Se încarcă…",
+      "readingPages": "S-au citit {{completed}} din {{total}} pagini…",
+      "readingFile": "Se citește documentul…",
+      "readyToSend": "Gata de trimitere",
+      "documentProgress": "Progres citire document",
+      "removeAttachment": "Elimină atașamentul",
+      "askAboutFile": "Întreabă despre acest fișier (opțional)",
+      "attachFile": "Atașează fișier",
+      "stopGenerating": "Oprește generarea",
+      "send": "Trimite"
     },
     "chatEmptyState": {
       "initializingChat": "Se inițializează chatul...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Nu s-a putut genera un răspuns.",
       "retry": "Reîncearcă",
       "alsoReferencedFromTheWeb": "Surse de referință de pe web",
-      "followUpQuestions": "Întrebări suplimentare"
+      "followUpQuestions": "Întrebări suplimentare",
+      "thinking": "Gândesc…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Întreabă orice din domeniul medical, primești răspunsuri citate din surse reale",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Mai conversează puțin înainte de a genera flashcarduri (minimum 100 de caractere).",
       "failedToGenerateFlashcards": "Generarea flashcardurilor a eșuat",
       "failedToRegenerateResponse": "Regenerarea răspunsului a eșuat",
-      "failedToRetryResponse": "Reîncercarea răspunsului a eșuat"
+      "failedToRetryResponse": "Reîncercarea răspunsului a eșuat",
+      "uploadingFile": "Se încarcă documentul…",
+      "readingPages": "S-au citit {{completed}} din {{total}} pagini…",
+      "readingDocument": "Se citește documentul…",
+      "preparingAnswer": "Se pregătește răspunsul…",
+      "documentProgress": "Progres citire document"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Atașarea notiței a eșuat",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Gata · atinge pentru a redenumi",
-      "processing": "Se procesează {{embeddingProgress}}%"
+      "processing": "Se procesează {{embeddingProgress}}%",
+      "indexingInBackground": "Se pregătește căutarea…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Vezi sursele ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Documentul nu a putut fi deschis",
+      "page": "Pagina {{page}}",
+      "openPage": "Deschide PDF · pagina {{page}}"
+    },
+    "attachment": {
+      "summarize": "Rezumați documentul atașat.",
+      "useContext": "Folosește documentul atașat în contextul conversației noastre."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Serverul a returnat un răspuns non-JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Eroare de rețea. Te rugăm să verifici conexiunea.",
-      "connectionErrorPleaseTryAgain": "Eroare de conexiune. Te rugăm să încerci din nou."
+      "connectionErrorPleaseTryAgain": "Eroare de conexiune. Te rugăm să încerci din nou.",
+      "restoreSessionFailed": "Sesiunea nu a putut fi restaurată. Te rugăm să încerci din nou.",
+      "processingCheckFailed": "Nu s-a putut verifica procesarea documentului.",
+      "extractionFailed": "Nu s-a putut extrage textul din acest document."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcarduri",
       "description": "Creează flashcarduri dintr-un chat, document, imagine sau fișier audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Preferințe notificări",
+    "back": "Înapoi la profil",
+    "categories": "Categorii",
+    "results": "Rezultate",
+    "studyReminders": "Mementouri de studiu",
+    "learningSuggestions": "Sugestii de învățare",
+    "account": "Cont",
+    "productUpdates": "Actualizări de produs",
+    "promotions": "Promoții",
+    "quietHours": "Ore de liniște",
+    "quietHelp": "Orele de liniște se aplică mementourilor, sugestiilor de învățare, actualizărilor și promoțiilor. Rezultatele și notificările despre cont pot sosi oricând dacă sunt activate.",
+    "quietEnabled": "Activează orele de liniște",
+    "start": "Oră de început",
+    "end": "Oră de sfârșit",
+    "timeZone": "Fus orar pentru ore de liniște și mementouri (IANA)",
+    "useDevice": "Folosește fusul orar al dispozitivului: {{zone}}",
+    "invalidZone": "Introdu un fus orar IANA valid, precum Europe/Bucharest.",
+    "reminderTiming": "Preferințe mementouri de studiu",
+    "notScheduled": "Când mementourile de studiu sunt activate, vom folosi zilele, ora și fusul orar selectate.",
+    "preferredTime": "Oră preferată",
+    "days": "Zile preferate",
+    "permission": "Permisiune notificări dispozitiv",
+    "permissionGranted": "Permis",
+    "permissionDenied": "Blocat",
+    "permissionUndetermined": "Nesolicitat",
+    "permissionUnknown": "Indisponibil",
+    "requestPermission": "Permite notificările",
+    "openSettings": "Deschide setările dispozitivului",
+    "permissionHelp": "Permisiunea la nivel de dispozitiv este separată de preferințele tale de notificări.",
+    "save": "Salvează preferințele",
+    "saving": "Se salvează…",
+    "saved": "Preferințe salvate.",
+    "loadError": "Nu s-au putut încărca preferințele. Verifică conexiunea și încearcă din nou.",
+    "saveError": "Nu s-au putut salva preferințele. Modificările tale au fost păstrate; încearcă din nou.",
+    "retry": "Reîncearcă",
+    "unsaved": "Modificări nesalvate",
+    "cancel": "Anulează",
+    "done": "Gata",
+    "loading": "Se încarcă preferințele…",
+    "settingsError": "Nu s-au putut deschide setările dispozitivului.",
+    "permissionError": "Nu s-a putut verifica permisiunea pentru notificări.",
+    "discardTitle": "Renunți la modificări?",
+    "discardBody": "Modificările tale nu au fost salvate.",
+    "discard": "Renunță la modificări",
+    "equalTimes": "Când ora de început și cea de sfârșit sunt identice, orele de liniște nu suprimă notificările.",
+    "dayNames": [
+      "Duminică",
+      "Luni",
+      "Marți",
+      "Miercuri",
+      "Joi",
+      "Vineri",
+      "Sâmbătă"
+    ]
   }
 }

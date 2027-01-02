@@ -16,7 +16,10 @@
     "search": "Поиск",
     "filter": "Фильтр",
     "ok": "ОК",
-    "info": "Инфо"
+    "info": "Инфо",
+    "note": "Заметка",
+    "tryAgain": "Попробовать снова",
+    "pleaseTryAgain": "Пожалуйста, попробуйте снова."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "ПРОБНЫЙ ПЕРИОД",
     "studyLanguage": "Язык контента AI",
     "studyLanguageUpdated": "Язык контента AI обновлен",
-    "studyLanguageUpdateFailed": "Не удалось обновить язык контента AI"
+    "studyLanguageUpdateFailed": "Не удалось обновить язык контента AI",
+    "updateId": "ID OTA-обновления",
+    "embeddedUpdate": "Встроенная версия (без OTA)",
+    "updateUnavailable": "Недоступно",
+    "updateChannel": "Канал",
+    "updateRuntime": "Среда выполнения"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Включить уведомления",
-      "thisHelpsUsStayOnTrack": "Это поможет персонализировать профиль и быстрее находить медицинские ответы"
+      "thisHelpsUsStayOnTrack": "Это поможет персонализировать профиль и быстрее находить медицинские ответы",
+      "enableNotifications": "Включить уведомления",
+      "saveErrorTitle": "Не удалось сохранить настройки уведомлений",
+      "saveErrorBody": "Попробуйте снова или продолжите и включите уведомления позже в настройках.",
+      "retry": "Повторить",
+      "notNow": "Не сейчас"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Неверный код подтверждения. Попробуйте еще раз.",
@@ -384,7 +397,8 @@
         "otherExams": "Другие экзамены",
         "staySharp": "Для поддержания знаний"
       }
-    }
+    },
+    "restoreSessionError": "Не удалось восстановить сеанс. Проверьте подключение к интернету или подождите немного и повторите попытку."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Извлечение текста...",
       "processingPDF": "Обработка PDF...",
       "upgradeToProToContinueChatting": "Перейдите на PRO, чтобы продолжить чат",
-      "queryremaining": "ОСТАЛСЯ ЗАПРОС: {{queriesRemaining}}"
+      "queryremaining": "ОСТАЛСЯ ЗАПРОС: {{queriesRemaining}}",
+      "uploadingFile": "Загрузка…",
+      "readingPages": "Прочитано {{completed}} из {{total}} стр.…",
+      "readingFile": "Чтение документа…",
+      "readyToSend": "Готово к отправке",
+      "documentProgress": "Обработка документа",
+      "removeAttachment": "Удалить вложение",
+      "askAboutFile": "Спросите об этом файле (необязательно)",
+      "attachFile": "Прикрепить файл",
+      "stopGenerating": "Остановить генерацию",
+      "send": "Отправить"
     },
     "chatEmptyState": {
       "initializingChat": "Инициализация чата...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Не удалось сформировать ответ.",
       "retry": "Повторить",
       "alsoReferencedFromTheWeb": "Другие источники из сети",
-      "followUpQuestions": "Связанные вопросы"
+      "followUpQuestions": "Связанные вопросы",
+      "thinking": "Думаю…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Задайте любой медицинский вопрос и получите проверенный факт со ссылками на источники",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Напишите чуть больше перед генерацией карточек (минимум 100 символов).",
       "failedToGenerateFlashcards": "Не удалось создать карточки",
       "failedToRegenerateResponse": "Не удалось сгенерировать ответ повторно",
-      "failedToRetryResponse": "Не удалось повторить попытку"
+      "failedToRetryResponse": "Не удалось повторить попытку",
+      "uploadingFile": "Загрузка документа…",
+      "readingPages": "Прочитано {{completed}} из {{total}} стр.…",
+      "readingDocument": "Чтение документа…",
+      "preparingAnswer": "Формирование ответа…",
+      "documentProgress": "Обработка документа"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Не удалось прикрепить заметку",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Готово · нажмите, чтобы переименовать",
-      "processing": "Обработка: {{embeddingProgress}}%"
+      "processing": "Обработка: {{embeddingProgress}}%",
+      "indexingInBackground": "Подготовка к поиску…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Смотреть источники ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Не удалось открыть документ",
+      "page": "Стр. {{page}}",
+      "openPage": "Открыть PDF · стр. {{page}}"
+    },
+    "attachment": {
+      "summarize": "Сделай краткую выжимку прикрепленного документа.",
+      "useContext": "Используй прикрепленный документ в контексте нашего диалога."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Сервер вернул ответ не в формате JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Ошибка сети. Проверьте подключение к интернету.",
-      "connectionErrorPleaseTryAgain": "Ошибка соединения. Попробуйте еще раз."
+      "connectionErrorPleaseTryAgain": "Ошибка соединения. Попробуйте еще раз.",
+      "restoreSessionFailed": "Не удалось восстановить сеанс. Пожалуйста, попробуйте снова.",
+      "processingCheckFailed": "Не удалось проверить статус обработки документа.",
+      "extractionFailed": "Не удалось извлечь текст из этого документа."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Карточки",
       "description": "Создавайте карточки на основе чата, документа, изображения или аудиофайла."
     }
+  },
+  "notificationPreferences": {
+    "title": "Настройки уведомлений",
+    "back": "Назад в профиль",
+    "categories": "Категории",
+    "results": "Результаты",
+    "studyReminders": "Напоминания об учебе",
+    "learningSuggestions": "Рекомендации по обучению",
+    "account": "Аккаунт",
+    "productUpdates": "Обновления продукта",
+    "promotions": "Акции и предложения",
+    "quietHours": "Тихие часы",
+    "quietHelp": "Тихие часы действуют для напоминаний, рекомендаций, обновлений продукта и акций. Уведомления о результатах и аккаунте приходят в любое время, если они включены.",
+    "quietEnabled": "Включить тихие часы",
+    "start": "Время начала",
+    "end": "Время окончания",
+    "timeZone": "Часовой пояс для тихих часов и напоминаний (IANA)",
+    "useDevice": "Часовой пояс устройства: {{zone}}",
+    "invalidZone": "Укажите корректный часовой пояс IANA, например Europe/Moscow.",
+    "reminderTiming": "Расписание напоминаний",
+    "notScheduled": "Когда напоминания включены, они приходят в выбранные дни, время и часовой пояс.",
+    "preferredTime": "Удобное время",
+    "days": "Дни недели",
+    "permission": "Разрешение на уведомления",
+    "permissionGranted": "Разрешено",
+    "permissionDenied": "Заблокировано",
+    "permissionUndetermined": "Не запрошено",
+    "permissionUnknown": "Недоступно",
+    "requestPermission": "Разрешить уведомления",
+    "openSettings": "Открыть настройки устройства",
+    "permissionHelp": "Разрешение на устройстве настраивается отдельно от параметров в приложении.",
+    "save": "Сохранить настройки",
+    "saving": "Сохранение…",
+    "saved": "Настройки сохранены.",
+    "loadError": "Не удалось загрузить настройки. Проверьте подключение и повторите попытку.",
+    "saveError": "Не удалось сохранить настройки. Изменения не сброшены, попробуйте еще раз.",
+    "retry": "Повторить",
+    "unsaved": "Несохраненные изменения",
+    "cancel": "Отмена",
+    "done": "Готово",
+    "loading": "Загрузка настроек…",
+    "settingsError": "Не удалось открыть настройки устройства.",
+    "permissionError": "Не удалось проверить разрешение на уведомления.",
+    "discardTitle": "Сбросить изменения?",
+    "discardBody": "Внесенные изменения не были сохранены.",
+    "discard": "Сбросить изменения",
+    "equalTimes": "Если время начала и окончания совпадает, уведомления не отключаются.",
+    "dayNames": [
+      "Воскресенье",
+      "Понедельник",
+      "Вторник",
+      "Среда",
+      "Четверг",
+      "Пятница",
+      "Суббота"
+    ]
   }
 }

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { navigationRef } from '../navigation/navigationRef';
@@ -55,13 +56,13 @@ export function useNotificationNavigation() {
         switch (data.jobType) {
           case 'note':
           case 'youtube':
-            navigationRef.navigate('NoteDetail', { noteId: id, title: 'Note' });
+            navigationRef.navigate('NoteDetail', { noteId: id, title: i18n.t('common.note') });
             break;
           case 'quiz':
-            navigationRef.navigate('QuizReview', { quizId: id, title: 'Quiz', mode: 'review' });
+            navigationRef.navigate('QuizReview', { quizId: id, title: i18n.t('quiz.title'), mode: 'review' });
             break;
           case 'flashcard':
-            navigationRef.navigate('FlashcardReview', { setId: id, title: 'Flashcards' });
+            navigationRef.navigate('FlashcardReview', { setId: id, title: i18n.t('flashcards.title') });
             break;
           case 'chat':
             navigationRef.navigate('ChatConversation', { chatId: id });

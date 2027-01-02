@@ -16,7 +16,10 @@
     "search": "Buscar",
     "filter": "Filtrar",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Nota",
+    "tryAgain": "Reintentar",
+    "pleaseTryAgain": "Por favor, inténtalo de nuevo."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "PRUEBA",
     "studyLanguage": "Idioma del contenido de la AI",
     "studyLanguageUpdated": "Idioma del contenido de la AI actualizado",
-    "studyLanguageUpdateFailed": "Error al actualizar el idioma del contenido de la AI"
+    "studyLanguageUpdateFailed": "Error al actualizar el idioma del contenido de la AI",
+    "updateId": "ID de actualización OTA",
+    "embeddedUpdate": "Versión integrada (sin actualización OTA)",
+    "updateUnavailable": "No disponible",
+    "updateChannel": "Canal",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Activar notificaciones",
-      "thisHelpsUsStayOnTrack": "Esto nos ayuda a personalizar tu cuenta y ayudarte a encontrar mejores respuestas médicas"
+      "thisHelpsUsStayOnTrack": "Esto nos ayuda a personalizar tu cuenta y ayudarte a encontrar mejores respuestas médicas",
+      "enableNotifications": "Activar notificaciones",
+      "saveErrorTitle": "No se pudo guardar la configuración",
+      "saveErrorBody": "Reinténtalo o continúa y activa las notificaciones más tarde en Ajustes.",
+      "retry": "Reintentar",
+      "notNow": "Ahora no"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Código de verificación no válido. Inténtalo de nuevo.",
@@ -384,7 +397,8 @@
         "otherExams": "Otros exámenes",
         "staySharp": "Solo mantenerme al día"
       }
-    }
+    },
+    "restoreSessionError": "No pudimos restaurar tu sesión. Comprueba tu conexión o espera un momento e inténtalo de nuevo."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Extrayendo texto...",
       "processingPDF": "Procesando PDF...",
       "upgradeToProToContinueChatting": "Pásate a PRO para seguir chateando",
-      "queryremaining": "{{queriesRemaining}} CONSULTA RESTANTE"
+      "queryremaining": "{{queriesRemaining}} CONSULTA RESTANTE",
+      "uploadingFile": "Subiendo…",
+      "readingPages": "Leídas {{completed}} de {{total}} páginas…",
+      "readingFile": "Leyendo documento…",
+      "readyToSend": "Listo para enviar",
+      "documentProgress": "Progreso de lectura del documento",
+      "removeAttachment": "Eliminar archivo adjunto",
+      "askAboutFile": "Pregunta sobre este archivo (opcional)",
+      "attachFile": "Adjuntar archivo",
+      "stopGenerating": "Detener respuesta",
+      "send": "Enviar"
     },
     "chatEmptyState": {
       "initializingChat": "Iniciando chat...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "No se pudo generar una respuesta.",
       "retry": "Reintentar",
       "alsoReferencedFromTheWeb": "También referenciado de la web",
-      "followUpQuestions": "Preguntas de seguimiento"
+      "followUpQuestions": "Preguntas de seguimiento",
+      "thinking": "Pensando…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Haz cualquier pregunta médica y obtén datos respaldados por fuentes reales",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Chatea un poco más antes de generar tarjetas de estudio (mínimo 100 caracteres).",
       "failedToGenerateFlashcards": "Error al generar las tarjetas de estudio",
       "failedToRegenerateResponse": "Error al regenerar la respuesta",
-      "failedToRetryResponse": "Error al reintentar la respuesta"
+      "failedToRetryResponse": "Error al reintentar la respuesta",
+      "uploadingFile": "Subiendo tu documento…",
+      "readingPages": "Leídas {{completed}} de {{total}} páginas…",
+      "readingDocument": "Leyendo tu documento…",
+      "preparingAnswer": "Preparando tu respuesta…",
+      "documentProgress": "Progreso de lectura del documento"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Error al adjuntar la nota",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Listo · toca para renombrar",
-      "processing": "Procesando {{embeddingProgress}}%"
+      "processing": "Procesando {{embeddingProgress}}%",
+      "indexingInBackground": "Preparando búsqueda de seguimiento…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Ver fuentes ({{total}})"
+    },
+    "citations": {
+      "openFailed": "No se pudo abrir el documento",
+      "page": "Página {{page}}",
+      "openPage": "Abrir PDF · pág. {{page}}"
+    },
+    "attachment": {
+      "summarize": "Resume el documento adjunto.",
+      "useContext": "Usa el documento adjunto en el contexto de nuestra conversación."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "El servidor devolvió una respuesta no válida ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Error de red. Comprueba tu conexión.",
-      "connectionErrorPleaseTryAgain": "Error de conexión. Inténtalo de nuevo."
+      "connectionErrorPleaseTryAgain": "Error de conexión. Inténtalo de nuevo.",
+      "restoreSessionFailed": "No se pudo restaurar tu sesión. Inténtalo de nuevo.",
+      "processingCheckFailed": "No se pudo comprobar el procesamiento del documento.",
+      "extractionFailed": "No se pudo extraer el texto de este documento."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcards",
       "description": "Crea flashcards a partir de un chat, documento, imagen o archivo de audio."
     }
+  },
+  "notificationPreferences": {
+    "title": "Preferencias de notificaciones",
+    "back": "Volver al perfil",
+    "categories": "Categorías",
+    "results": "Resultados",
+    "studyReminders": "Recordatorios de estudio",
+    "learningSuggestions": "Sugerencias de aprendizaje",
+    "account": "Cuenta",
+    "productUpdates": "Novedades del producto",
+    "promotions": "Promociones",
+    "quietHours": "Horas de silencio",
+    "quietHelp": "Las horas de silencio se aplican a recordatorios, sugerencias de aprendizaje, novedades y promociones. Los resultados y avisos de la cuenta pueden llegar en cualquier momento si están activados.",
+    "quietEnabled": "Activar horas de silencio",
+    "start": "Hora de inicio",
+    "end": "Hora de fin",
+    "timeZone": "Zona horaria para silencio y recordatorios (IANA)",
+    "useDevice": "Usar zona horaria del dispositivo: {{zone}}",
+    "invalidZone": "Introduce una zona horaria IANA válida, como Africa/Lagos.",
+    "reminderTiming": "Preferencias de recordatorios de estudio",
+    "notScheduled": "Al activar los recordatorios de estudio, usaremos los días, la hora y la zona horaria seleccionados.",
+    "preferredTime": "Hora preferida",
+    "days": "Días preferidos",
+    "permission": "Permiso de notificaciones del dispositivo",
+    "permissionGranted": "Permitido",
+    "permissionDenied": "Bloqueado",
+    "permissionUndetermined": "No solicitado",
+    "permissionUnknown": "No disponible",
+    "requestPermission": "Permitir notificaciones",
+    "openSettings": "Abrir ajustes del dispositivo",
+    "permissionHelp": "El permiso del dispositivo es independiente de tus preferencias de notificaciones.",
+    "save": "Guardar preferencias",
+    "saving": "Guardando…",
+    "saved": "Preferencias guardadas.",
+    "loadError": "No se pudieron cargar las preferencias. Comprueba tu conexión y reinténtalo.",
+    "saveError": "No se pudieron guardar las preferencias. Tus cambios siguen aquí; reinténtalo.",
+    "retry": "Reintentar",
+    "unsaved": "Cambios sin guardar",
+    "cancel": "Cancelar",
+    "done": "Listo",
+    "loading": "Cargando preferencias…",
+    "settingsError": "No se pudieron abrir los ajustes del dispositivo.",
+    "permissionError": "No se pudo verificar el permiso de notificaciones.",
+    "discardTitle": "¿Descartar cambios?",
+    "discardBody": "Tus cambios no se han guardado.",
+    "discard": "Descartar cambios",
+    "equalTimes": "Si el inicio y el fin coinciden, las horas de silencio no silenciarán las notificaciones.",
+    "dayNames": [
+      "Domingo",
+      "Lunes",
+      "Martes",
+      "Miércoles",
+      "Jueves",
+      "Viernes",
+      "Sábado"
+    ]
   }
 }

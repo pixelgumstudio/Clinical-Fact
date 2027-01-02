@@ -16,7 +16,10 @@
     "search": "Zoeken",
     "filter": "Filteren",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Notitie",
+    "tryAgain": "Opnieuw proberen",
+    "pleaseTryAgain": "Probeer het opnieuw."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "PROEFPERIODE",
     "studyLanguage": "Taal voor AI-inhoud",
     "studyLanguageUpdated": "Taal voor AI-inhoud bijgewerkt",
-    "studyLanguageUpdateFailed": "Bijwerken van taal voor AI-inhoud mislukt"
+    "studyLanguageUpdateFailed": "Bijwerken van taal voor AI-inhoud mislukt",
+    "updateId": "OTA-update-ID",
+    "embeddedUpdate": "Ingebouwde versie (geen OTA-update)",
+    "updateUnavailable": "Niet beschikbaar",
+    "updateChannel": "Kanaal",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Meldingen inschakelen",
-      "thisHelpsUsStayOnTrack": "Zo kunnen we je account personaliseren en je helpen sneller medische antwoorden te vinden"
+      "thisHelpsUsStayOnTrack": "Zo kunnen we je account personaliseren en je helpen sneller medische antwoorden te vinden",
+      "enableNotifications": "Meldingen inschakelen",
+      "saveErrorTitle": "Opslaan van meldingsinstellingen mislukt",
+      "saveErrorBody": "Probeer het opnieuw of ga door en schakel meldingen later in via Instellingen.",
+      "retry": "Opnieuw proberen",
+      "notNow": "Niet nu"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Ongeldige verificatiecode. Probeer het opnieuw.",
@@ -384,7 +397,8 @@
         "otherExams": "Andere examens",
         "staySharp": "Kennis op peil houden"
       }
-    }
+    },
+    "restoreSessionError": "We konden je sessie niet herstellen. Controleer je verbinding of wacht even en probeer het opnieuw."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Tekst extraheren...",
       "processingPDF": "Pdf verwerken...",
       "upgradeToProToContinueChatting": "Upgrade naar PRO om te blijven chatten",
-      "queryremaining": "{{queriesRemaining}} ZOEKOPDRACHT OVER"
+      "queryremaining": "{{queriesRemaining}} ZOEKOPDRACHT OVER",
+      "uploadingFile": "Uploaden…",
+      "readingPages": "{{completed}} van {{total}} pagina's gelezen…",
+      "readingFile": "Document lezen…",
+      "readyToSend": "Klaar om te versturen",
+      "documentProgress": "Voortgang document lezen",
+      "removeAttachment": "Bijlage verwijderen",
+      "askAboutFile": "Stel een vraag over dit bestand (optioneel)",
+      "attachFile": "Bestand bijvoegen",
+      "stopGenerating": "Genereren stoppen",
+      "send": "Versturen"
     },
     "chatEmptyState": {
       "initializingChat": "Chat initialiseren...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Kon geen antwoord genereren.",
       "retry": "Opnieuw proberen",
       "alsoReferencedFromTheWeb": "Ook geraadpleegd vanaf het web",
-      "followUpQuestions": "Vervolgvragen"
+      "followUpQuestions": "Vervolgvragen",
+      "thinking": "Aan het nadenken…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Stel elke medische vraag en krijg onderbouwde feiten met bronvermelding",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Chat nog iets meer voordat je flashcards genereert (minimaal 100 tekens).",
       "failedToGenerateFlashcards": "Genereren van flashcards mislukt",
       "failedToRegenerateResponse": "Opnieuw genereren van antwoord mislukt",
-      "failedToRetryResponse": "Opnieuw proberen van antwoord mislukt"
+      "failedToRetryResponse": "Opnieuw proberen van antwoord mislukt",
+      "uploadingFile": "Je document wordt geüpload…",
+      "readingPages": "{{completed}} van {{total}} pagina's gelezen…",
+      "readingDocument": "Je document wordt gelezen…",
+      "preparingAnswer": "Je antwoord wordt voorbereid…",
+      "documentProgress": "Voortgang document lezen"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Bijvoegen van notitie mislukt",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Gereed · tik om te hernoemen",
-      "processing": "Verwerken {{embeddingProgress}}%"
+      "processing": "Verwerken {{embeddingProgress}}%",
+      "indexingInBackground": "Vervolgzoekopdracht voorbereiden…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Bekijk bronnen ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Kan document niet openen",
+      "page": "Pagina {{page}}",
+      "openPage": "Open PDF · pagina {{page}}"
+    },
+    "attachment": {
+      "summarize": "Vat het bijgevoegde document samen.",
+      "useContext": "Gebruik het bijgevoegde document in de context van ons gesprek."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server retourneerde geen JSON-antwoord ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Netwerkfout. Controleer je internetverbinding.",
-      "connectionErrorPleaseTryAgain": "Verbindingsfout. Probeer het opnieuw."
+      "connectionErrorPleaseTryAgain": "Verbindingsfout. Probeer het opnieuw.",
+      "restoreSessionFailed": "Kan je sessie niet herstellen. Probeer het opnieuw.",
+      "processingCheckFailed": "Documentverwerking kon niet worden gecontroleerd.",
+      "extractionFailed": "Kon geen tekst uit dit document extraheren."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcards",
       "description": "Maak flashcards op basis van een chat, document, afbeelding of audiobestand."
     }
+  },
+  "notificationPreferences": {
+    "title": "Meldingsvoorkeuren",
+    "back": "Terug naar profiel",
+    "categories": "Categorieën",
+    "results": "Resultaten",
+    "studyReminders": "Studieherinneringen",
+    "learningSuggestions": "Suggesties voor het leren",
+    "account": "Account",
+    "productUpdates": "Productupdates",
+    "promotions": "Aanbiedingen",
+    "quietHours": "Stille uren",
+    "quietHelp": "Stille uren gelden voor herinneringen, leersuggesties, productupdates en aanbiedingen. Resultaten en accountmeldingen kunnen altijd binnenkomen mits ingeschakeld.",
+    "quietEnabled": "Stille uren inschakelen",
+    "start": "Begintijd",
+    "end": "Eindtijd",
+    "timeZone": "Tijdzone voor stille uren en herinneringen (IANA)",
+    "useDevice": "Tijdzone van apparaat gebruiken: {{zone}}",
+    "invalidZone": "Voer een geldige IANA-tijdzone in, zoals Africa/Lagos.",
+    "reminderTiming": "Voorkeuren voor studieherinneringen",
+    "notScheduled": "Als studieherinneringen zijn ingeschakeld, gebruiken we je geselecteerde dagen, tijd en tijdzone.",
+    "preferredTime": "Voorkeurstijd",
+    "days": "Voorkeursdagen",
+    "permission": "Meldingsrechten van apparaat",
+    "permissionGranted": "Toegestaan",
+    "permissionDenied": "Geblokkeerd",
+    "permissionUndetermined": "Niet gevraagd",
+    "permissionUnknown": "Niet beschikbaar",
+    "requestPermission": "Meldingen toestaan",
+    "openSettings": "Apparaatinstellingen openen",
+    "permissionHelp": "Machtigingen op je apparaat staan los van je meldingsvoorkeuren.",
+    "save": "Voorkeuren opslaan",
+    "saving": "Opslaan…",
+    "saved": "Voorkeuren opgeslagen.",
+    "loadError": "Kan voorkeuren niet laden. Controleer je verbinding en probeer het opnieuw.",
+    "saveError": "Kan voorkeuren niet opslaan. Je wijzigingen zijn bewaard; probeer het opnieuw.",
+    "retry": "Opnieuw proberen",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "cancel": "Annuleren",
+    "done": "Klaar",
+    "loading": "Voorkeuren laden…",
+    "settingsError": "Kan apparaatinstellingen niet openen.",
+    "permissionError": "Kan meldingsrechten niet controleren.",
+    "discardTitle": "Wijzigingen verwerpen?",
+    "discardBody": "Je wijzigingen zijn niet opgeslagen.",
+    "discard": "Wijzigingen verwerpen",
+    "equalTimes": "Wanneer de begin- en eindtijd hetzelfde zijn, worden meldingen tijdens stille uren niet onderdrukt.",
+    "dayNames": [
+      "Zondag",
+      "Maandag",
+      "Dinsdag",
+      "Woensdag",
+      "Donderdag",
+      "Vrijdag",
+      "Zaterdag"
+    ]
   }
 }

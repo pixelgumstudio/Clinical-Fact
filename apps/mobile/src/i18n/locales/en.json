@@ -16,7 +16,10 @@
     "search": "Search",
     "filter": "Filter",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Note",
+    "tryAgain": "Try again",
+    "pleaseTryAgain": "Please try again."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "upgradePlan": "Upgrade plan",
     "everyWeek": "Every week",
     "everyMonth": "Every month",
-    "everyYear": "Every year"
+    "everyYear": "Every year",
+    "updateId": "OTA update ID",
+    "embeddedUpdate": "Built-in version (no OTA update)",
+    "updateUnavailable": "Unavailable",
+    "updateChannel": "Channel",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -390,7 +398,8 @@
         "otherExams": "Other Exams",
         "staySharp": "Just want to stay sharp"
       }
-    }
+    },
+    "restoreSessionError": "We couldn’t restore your session. Check your connection or wait a moment, then try again."
   },
   "notes": {
     "noteTranscript": {
@@ -824,7 +833,17 @@
       "extractingText": "Extracting text...",
       "processingPDF": "Processing PDF...",
       "upgradeToProToContinueChatting": "Upgrade to Pro to continue chatting",
-      "queryremaining": "{{queriesRemaining}} QUERY REMAINING"
+      "queryremaining": "{{queriesRemaining}} QUERY REMAINING",
+      "uploadingFile": "Uploading…",
+      "readingPages": "Read {{completed}} of {{total}} pages…",
+      "readingFile": "Reading document…",
+      "readyToSend": "Ready to send",
+      "documentProgress": "Document reading progress",
+      "removeAttachment": "Remove attachment",
+      "askAboutFile": "Ask about this file (optional)",
+      "attachFile": "Attach file",
+      "stopGenerating": "Stop generating",
+      "send": "Send"
     },
     "chatEmptyState": {
       "initializingChat": "Initializing chat...",
@@ -863,7 +882,8 @@
       "couldnTGenerateAResponse": "Couldn't generate a response.",
       "retry": "Retry",
       "alsoReferencedFromTheWeb": "Also referenced from the web",
-      "followUpQuestions": "Follow up questions"
+      "followUpQuestions": "Follow up questions",
+      "thinking": "Thinking…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Ask anything medical, Get the Cited fact backed by real sources",
@@ -916,7 +936,12 @@
       "chatABitMoreBeforeGenerating2": "Chat a bit more before generating flashcards (minimum 100 characters).",
       "failedToGenerateFlashcards": "Failed to generate flashcards",
       "failedToRegenerateResponse": "Failed to regenerate response",
-      "failedToRetryResponse": "Failed to retry response"
+      "failedToRetryResponse": "Failed to retry response",
+      "uploadingFile": "Uploading your document…",
+      "readingPages": "Read {{completed}} of {{total}} pages…",
+      "readingDocument": "Reading your document…",
+      "preparingAnswer": "Preparing your answer…",
+      "documentProgress": "Document reading progress"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Failed to attach note",
@@ -985,7 +1010,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Ready · tap to rename",
-      "processing": "Processing {{embeddingProgress}}%"
+      "processing": "Processing {{embeddingProgress}}%",
+      "indexingInBackground": "Preparing follow-up search…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -996,6 +1022,15 @@
     },
     "sourcesRow": {
       "viewSources": "View sources ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Unable to open document",
+      "page": "Page {{page}}",
+      "openPage": "Open PDF · page {{page}}"
+    },
+    "attachment": {
+      "summarize": "Summarize the attached document.",
+      "useContext": "Use the attached document in the context of our conversation."
     }
   },
   "languageList": {
@@ -1446,7 +1481,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server returned non-JSON response ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Network error. Please check your connection.",
-      "connectionErrorPleaseTryAgain": "Connection error. Please try again."
+      "connectionErrorPleaseTryAgain": "Connection error. Please try again.",
+      "restoreSessionFailed": "Unable to restore your session. Please try again.",
+      "processingCheckFailed": "Could not check document processing.",
+      "extractionFailed": "Could not extract text from this document."
     }
   },
   "utils": {

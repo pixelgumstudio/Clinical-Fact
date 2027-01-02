@@ -16,7 +16,10 @@
     "search": "Søge",
     "filter": "Filter",
     "ok": "Okay",
-    "info": "Info"
+    "info": "Info",
+    "note": "Notat",
+    "tryAgain": "Prøv igen",
+    "pleaseTryAgain": "Prøv venligst igen."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Rapportér en fejl",
     "studyLanguage": "Sprog til AI-indhold",
     "studyLanguageUpdated": "Sprog til AI-indhold opdateret",
-    "studyLanguageUpdateFailed": "Kunne ikke opdatere sprog til AI-indhold"
+    "studyLanguageUpdateFailed": "Kunne ikke opdatere sprog til AI-indhold",
+    "updateId": "OTA-opdaterings-id",
+    "embeddedUpdate": "Indbygget version (ingen OTA-opdatering)",
+    "updateUnavailable": "Ikke tilgængelig",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Slå notifikationer til",
-      "thisHelpsUsStayOnTrack": "Dette hjælper os med at tilpasse din oplevelse og gøre det nemmere for dig at finde medicinske svar"
+      "thisHelpsUsStayOnTrack": "Dette hjælper os med at tilpasse din oplevelse og gøre det nemmere for dig at finde medicinske svar",
+      "enableNotifications": "Aktivér notifikationer",
+      "saveErrorTitle": "Notifikationsindstillingerne kunne ikke gemmes",
+      "saveErrorBody": "Prøv igen, eller fortsæt og aktivér notifikationer senere under Indstillinger.",
+      "retry": "Prøv igen",
+      "notNow": "Ikke nu"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Ugyldig bekræftelseskode. Prøv igen.",
@@ -402,7 +415,8 @@
         "otherExams": "Andre eksamener",
         "staySharp": "Vil bare holde mig skarp"
       }
-    }
+    },
+    "restoreSessionError": "Vi kunne ikke gendanne din session. Tjek din internetforbindelse, vent et øjeblik, og prøv så igen."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Udtrækker tekst...",
       "processingPDF": "Behandler PDF...",
       "upgradeToProToContinueChatting": "Opgrader til PRO for at fortsætte med at chatte",
-      "queryremaining": "{{queriesRemaining}} SPØRGSMÅL TILBAGE"
+      "queryremaining": "{{queriesRemaining}} SPØRGSMÅL TILBAGE",
+      "uploadingFile": "Uploader…",
+      "readingPages": "Læst {{completed}} af {{total}} sider…",
+      "readingFile": "Læser dokument…",
+      "readyToSend": "Klar til at sende",
+      "documentProgress": "Status for dokumentlæsning",
+      "removeAttachment": "Fjern vedhæftet fil",
+      "askAboutFile": "Stil et spørgsmål om denne fil (valgfrit)",
+      "attachFile": "Vedhæft fil",
+      "stopGenerating": "Stop generering",
+      "send": "Send"
     },
     "chatEmptyState": {
       "initializingChat": "Gør chatten klar...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Kunne ikke generere et svar.",
       "retry": "Prøv igen",
       "alsoReferencedFromTheWeb": "Også henvist fra nettet",
-      "followUpQuestions": "Opfølgende spørgsmål"
+      "followUpQuestions": "Opfølgende spørgsmål",
+      "thinking": "Tænker…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Spørg om alt medicinsk, og få fakta bakket op af kilder",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Chat lidt mere, før du opretter vendekort (mindst 100 tegn).",
       "failedToGenerateFlashcards": "Kunne ikke oprette vendekort",
       "failedToRegenerateResponse": "Kunne ikke regenerere svar",
-      "failedToRetryResponse": "Kunne ikke prøve svaret igen"
+      "failedToRetryResponse": "Kunne ikke prøve svaret igen",
+      "uploadingFile": "Uploader dit dokument…",
+      "readingPages": "Læst {{completed}} af {{total}} sider…",
+      "readingDocument": "Læser dit dokument…",
+      "preparingAnswer": "Forbereder dit svar…",
+      "documentProgress": "Status for dokumentlæsning"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Kunne ikke vedhæfte note",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Klar · tryk for at omdøbe",
-      "processing": "Behandler {{embeddingProgress}}%"
+      "processing": "Behandler {{embeddingProgress}}%",
+      "indexingInBackground": "Forbereder opfølgende søgning…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Se kilder ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Kunne ikke åbne dokumentet",
+      "page": "Side {{page}}",
+      "openPage": "Åbn PDF · side {{page}}"
+    },
+    "attachment": {
+      "summarize": "Opsummer det vedhæftede dokument.",
+      "useContext": "Brug det vedhæftede dokument i konteksten af vores samtale."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Serveren returnerede et svar, der ikke er JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Netværksfejl. Tjek venligst din internetforbindelse.",
-      "connectionErrorPleaseTryAgain": "Forbindelsesfejl. Prøv venligst igen."
+      "connectionErrorPleaseTryAgain": "Forbindelsesfejl. Prøv venligst igen.",
+      "restoreSessionFailed": "Kunne ikke gendanne din session. Prøv venligst igen.",
+      "processingCheckFailed": "Kunne ikke tjekke dokumentbehandlingen.",
+      "extractionFailed": "Kunne ikke udtrække tekst fra dette dokument."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "Opret flashcards ud fra en chat, et dokument, et billede eller en lydfil."
     }
+  },
+  "notificationPreferences": {
+    "title": "Notifikationsindstillinger",
+    "back": "Tilbage til profil",
+    "categories": "Kategorier",
+    "results": "Resultater",
+    "studyReminders": "Studiepåmindelser",
+    "learningSuggestions": "Læringsforslag",
+    "account": "Konto",
+    "productUpdates": "Produktopdateringer",
+    "promotions": "Kampagner",
+    "quietHours": "Forstyr ikke",
+    "quietHelp": "Forstyr ikke gælder for påmindelser, læringsforslag, produktopdateringer og kampagner. Resultater og kontonotifikationer kan modtages når som helst, hvis de er aktiveret.",
+    "quietEnabled": "Aktivér Forstyr ikke",
+    "start": "Starttidspunkt",
+    "end": "Sluttidspunkt",
+    "timeZone": "Tidszone for Forstyr ikke og påmindelser (IANA)",
+    "useDevice": "Brug enhedens tidszone: {{zone}}",
+    "invalidZone": "Indtast en gyldig IANA-tidszone, f.eks. Africa/Lagos.",
+    "reminderTiming": "Præferencer for studiepåmindelser",
+    "notScheduled": "Når studiepåmindelser er aktiveret, bruger vi dine valgte dage, tidspunkter og tidszone.",
+    "preferredTime": "Foretrukket tidspunkt",
+    "days": "Foretrukne dage",
+    "permission": "Enhedstilladelse til notifikationer",
+    "permissionGranted": "Tilladt",
+    "permissionDenied": "Blokeret",
+    "permissionUndetermined": "Ikke anmodet",
+    "permissionUnknown": "Ikke tilgængelig",
+    "requestPermission": "Tillad notifikationer",
+    "openSettings": "Åbn enhedsindstillinger",
+    "permissionHelp": "Enhedstilladelser er adskilt fra dine notifikationsindstillinger.",
+    "save": "Gem indstillinger",
+    "saving": "Gemmer…",
+    "saved": "Indstillinger gemt.",
+    "loadError": "Kunne ikke indlæse indstillinger. Tjek din internetforbindelse, og prøv igen.",
+    "saveError": "Kunne ikke gemme indstillinger. Dine ændringer er bevaret; prøv igen.",
+    "retry": "Prøv igen",
+    "unsaved": "Ikke-gemte ændringer",
+    "cancel": "Annuller",
+    "done": "Færdig",
+    "loading": "Indlæser indstillinger…",
+    "settingsError": "Kunne ikke åbne enhedsindstillinger.",
+    "permissionError": "Kunne ikke kontrollere notifikationstilladelse.",
+    "discardTitle": "Kassér ændringer?",
+    "discardBody": "Dine ændringer er ikke blevet gemt.",
+    "discard": "Kassér ændringer",
+    "equalTimes": "Når start og slut er ens, dæmper Forstyr ikke ingen notifikationer.",
+    "dayNames": [
+      "Søndag",
+      "Mandag",
+      "Tirsdag",
+      "Onsdag",
+      "Torsdag",
+      "Fredag",
+      "Lørdag"
+    ]
   }
 }

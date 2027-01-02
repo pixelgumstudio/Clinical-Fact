@@ -1,365 +1,102 @@
-// @ts-nocheck
-/**
- * Mobile Notification Service Unit Tests
- * Tests permission requests, token management, notification handlers
- */
-
-import notificationService from '../../src/services/notificationService';
-import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
+import { AppState, DeviceEventEmitter, Platform } from 'react-native';
+import { renderHook, waitFor, cleanup } from '@testing-library/react-native/pure';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
 import api from '../../src/services/api';
+import { useDevicePushRegistration } from '../../src/hooks/useDevicePushRegistration';
+import service from '../../src/services/notificationService';
 
-jest.mock('expo-device');
-jest.mock('expo-notifications');
-jest.mock('@react-native-async-storage/async-storage');
-jest.mock('../../src/services/api');
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: jest.fn(), requestPermissionsAsync: jest.fn(),
+  getExpoPushTokenAsync: jest.fn(), setNotificationHandler: jest.fn(),
+  addPushTokenListener: jest.fn(), setNotificationChannelAsync: jest.fn(),
+  scheduleNotificationAsync: jest.fn(), AndroidImportance: { DEFAULT: 3 },
+  SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
+}));
+jest.mock('expo-device', () => ({ __esModule: true, get isDevice() { return true; } }));
+jest.mock('expo-constants', () => ({ expoConfig: { extra: { eas: { projectId: 'test-project' } } } }));
+jest.mock('../../src/store/authStore', () => ({ useAuthStore: { getState: () => ({ user: { id: 'demo' } }) } }));
+jest.mock('../../src/services/api', () => ({ __esModule: true, default: { registerDeviceToken: jest.fn(), unregisterDeviceToken: jest.fn() } }));
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
-describe('Notification Service', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+const permission = (status: string) => ({ status } as Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>);
+const token = { type: 'expo', data: 'test-token' } as const;
 
-  describe('initializeNotifications', () => {
-    it('should request permissions on first initialization', async () => {
-      // Arrange
-      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({
-        granted: false,
-        ios: { status: 'undetermined' },
-      });
-      (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({
-        granted: true,
-        ios: { alert: true, badge: true, sound: true },
-      });
+afterEach(async () => {
+  await cleanup();
+  jest.restoreAllMocks();
+});
 
-      // Act
-      await notificationService.initializeNotifications();
+beforeEach(async () => {
+  jest.mocked(Notifications.getExpoPushTokenAsync).mockClear();
+  jest.mocked(Notifications.requestPermissionsAsync).mockClear();
+  jest.mocked(api.registerDeviceToken).mockClear();
+  await AsyncStorage.clear();
+  jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue(permission('granted'));
+  jest.mocked(Notifications.getExpoPushTokenAsync).mockResolvedValue(token);
+  jest.mocked(api.registerDeviceToken).mockResolvedValue({ success: true, message: 'ok' });
+  jest.mocked(api.unregisterDeviceToken).mockResolvedValue({ success: true, message: 'ok' });
+});
 
-      // Assert
-      expect(Notifications.requestPermissionsAsync).toHaveBeenCalled();
-    });
+test('requests permission only when needed and recovers after a denial', async () => {
+  jest.mocked(Notifications.getPermissionsAsync).mockResolvedValueOnce(permission('undetermined'));
+  jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValueOnce(permission('denied'));
+  expect(await service.initializeNotifications()).toBeNull();
+  expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  expect(await service.initializeNotifications()).toBe('test-token');
+  expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+  service.showLocalNotification('Ready', 'Open quiz', { jobType: 'quiz' });
+  expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(expect.objectContaining({
+    content: { title: 'Ready', body: 'Open quiz', data: { jobType: 'quiz' } },
+  }));
+});
 
-    it('should setup notification handlers', async () => {
-      // Arrange
-      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({
-        granted: true,
-      });
-      const addNotificationReceivedListener = jest.fn();
-      const addNotificationResponseReceivedListener = jest.fn();
+test('reports permission grants to the registration listener', async () => {
+  const emit = jest.spyOn(DeviceEventEmitter, 'emit');
+  jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValue(permission('granted'));
+  expect(await service.requestPermissions()).toBe(true);
+  expect(emit).toHaveBeenCalledWith('notificationPermissionGranted');
+});
 
-      Notifications.addNotificationReceivedListener = addNotificationReceivedListener;
-      Notifications.addNotificationResponseReceivedListener =
-        addNotificationResponseReceivedListener;
+test('returns null on simulators and token provider failures', async () => {
+  const physical = jest.spyOn(Device, 'isDevice', 'get').mockReturnValue(false);
+  expect(await service.getDevicePushToken()).toBeNull();
+  expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  physical.mockRestore();
+  jest.mocked(Notifications.getExpoPushTokenAsync).mockRejectedValueOnce(new Error('provider unavailable'));
+  expect(await service.getDevicePushToken()).toBeNull();
+});
 
-      // Act
-      await notificationService.initializeNotifications();
+test('registers the signed-in device, replaces its old token and removes listeners on unmount', async () => {
+  const removeToken = jest.fn(), removeState = jest.fn();
+  jest.mocked(Notifications.addPushTokenListener).mockReturnValue({ remove: removeToken });
+  jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove: removeState });
+  const permissions = jest.spyOn(DeviceEventEmitter, 'addListener');
+  await AsyncStorage.setItem('@clinicalfact:push-token:demo', 'previous');
+  const hook = await renderHook(() => useDevicePushRegistration('demo'));
+  await waitFor(async () => expect(await AsyncStorage.getItem('@clinicalfact:push-token:demo')).toBe('test-token'));
+  expect(api.registerDeviceToken).toHaveBeenCalledWith('test-token', Platform.OS);
+  expect(api.unregisterDeviceToken).toHaveBeenCalledWith('previous');
+  const index = permissions.mock.calls.findIndex(([name]) => name === 'notificationPermissionGranted');
+  const removePermission = jest.spyOn(permissions.mock.results[index].value, 'remove');
+  await hook.unmount();
+  for (const remove of [removeToken, removeState, removePermission]) expect(remove).toHaveBeenCalledTimes(1);
+});
 
-      // Assert
-      expect(addNotificationReceivedListener).toHaveBeenCalled();
-      expect(addNotificationResponseReceivedListener).toHaveBeenCalled();
-    });
+test('signed-out users do not register a device', async () => {
+  jest.mocked(api.registerDeviceToken).mockClear();
+  await renderHook(() => useDevicePushRegistration(undefined));
+  expect(api.registerDeviceToken).not.toHaveBeenCalled();
+});
 
-    it('should handle permission denial gracefully', async () => {
-      // Arrange
-      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({
-        granted: false,
-      });
-      (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({
-        granted: false,
-      });
-
-      // Act & Assert - should not throw
-      await expect(notificationService.initializeNotifications()).resolves.not.toThrow();
-    });
-  });
-
-  describe('getDevicePushToken', () => {
-    it('should retrieve device push token', async () => {
-      // Arrange
-      const mockToken = 'test_device_token_123';
-      (Device.isDevice as jest.Mock).mockReturnValue(true);
-      (Notifications.getExpoPushTokenAsync as jest.Mock).mockResolvedValue({
-        data: mockToken,
-      });
-
-      // Act
-      const token = await notificationService.getDevicePushToken();
-
-      // Assert
-      expect(token).toBe(mockToken);
-    });
-
-    it('should return null on simulator', async () => {
-      // Arrange
-      (Device.isDevice as jest.Mock).mockReturnValue(false);
-
-      // Act
-      const token = await notificationService.getDevicePushToken();
-
-      // Assert
-      expect(token).toBeNull();
-    });
-
-    it('should handle token retrieval failure gracefully', async () => {
-      // Arrange
-      (Device.isDevice as jest.Mock).mockReturnValue(true);
-      (Notifications.getExpoPushTokenAsync as jest.Mock).mockRejectedValue(
-        new Error('Token error')
-      );
-
-      // Act
-      const token = await notificationService.getDevicePushToken();
-
-      // Assert
-      expect(token).toBeNull();
-    });
-  });
-
-  describe('registerDeviceToken', () => {
-    it('should register token with backend', async () => {
-      // Arrange
-      const mockToken = 'device_token_xyz';
-      const mockBaseURL = 'http://localhost:3000';
-      const mockAuthToken = 'auth_token_123';
-
-      (api.registerDeviceToken as jest.Mock).mockResolvedValue({
-        success: true,
-      });
-
-      // Act
-      await notificationService.registerDeviceToken(mockBaseURL, mockAuthToken, mockToken);
-
-      // Assert
-      expect(api.registerDeviceToken).toHaveBeenCalledWith(
-        expect.objectContaining({
-          token: mockToken,
-        })
-      );
-    });
-
-    it('should detect platform and include it', async () => {
-      // Arrange
-      const mockToken = 'platform_test_token';
-      (Device.getDeviceTypeAsync as jest.Mock).mockResolvedValue(Device.DeviceType.PHONE);
-
-      (api.registerDeviceToken as jest.Mock).mockResolvedValue({
-        success: true,
-      });
-
-      // Act
-      await notificationService.registerDeviceToken(
-        'http://localhost:3000',
-        'auth_token',
-        mockToken
-      );
-
-      // Assert
-      expect(api.registerDeviceToken).toHaveBeenCalled();
-    });
-
-    it('should handle registration failure', async () => {
-      // Arrange
-      (api.registerDeviceToken as jest.Mock).mockRejectedValue(
-        new Error('Registration failed')
-      );
-
-      // Act & Assert
-      await expect(
-        notificationService.registerDeviceToken(
-          'http://localhost:3000',
-          'auth_token',
-          'token'
-        )
-      ).resolves.not.toThrow();
-    });
-  });
-
-  describe('handleNotificationReceived', () => {
-    it('should display local notification when app in foreground', async () => {
-      // Arrange
-      const mockNotification = {
-        request: {
-          content: {
-            title: 'Test Title',
-            body: 'Test Body',
-            data: {
-              jobId: 'job-123',
-              jobType: 'note',
-            },
-          },
-        },
-      };
-
-      (Notifications.scheduleNotificationAsync as jest.Mock).mockResolvedValue(
-        'notification-id'
-      );
-
-      // Act
-      await notificationService.handleNotificationReceived(mockNotification as any);
-
-      // Assert
-      expect(Notifications.scheduleNotificationAsync).toHaveBeenCalled();
-    });
-
-    it('should include job data in local notification', async () => {
-      // Arrange
-      const mockNotification = {
-        request: {
-          content: {
-            title: 'Note Complete',
-            body: 'Your note was created',
-            data: {
-              jobId: 'job-456',
-              jobType: 'note',
-            },
-          },
-        },
-      };
-
-      (Notifications.scheduleNotificationAsync as jest.Mock).mockResolvedValue(
-        'notif-id'
-      );
-
-      // Act
-      await notificationService.handleNotificationReceived(mockNotification as any);
-
-      // Assert
-      const callArgs = (Notifications.scheduleNotificationAsync as jest.Mock).mock
-        .calls[0][0];
-      expect(callArgs.content.data).toEqual(mockNotification.request.content.data);
-    });
-  });
-
-  describe('handleNotificationResponse', () => {
-    it('should handle notification tap', async () => {
-      // Arrange
-      const mockResponse = {
-        notification: {
-          request: {
-            content: {
-              data: {
-                jobId: 'job-789',
-                jobType: 'note',
-              },
-            },
-          },
-        },
-      };
-
-      // Act
-      const result = await notificationService.handleNotificationResponse(
-        mockResponse as any
-      );
-
-      // Assert
-      // In a real app, this would navigate using navigation prop
-      // We're just testing that the data is extracted correctly
-      expect(result).toBeDefined();
-    });
-
-    it('should extract jobId and jobType from notification', async () => {
-      // Arrange
-      const mockResponse = {
-        notification: {
-          request: {
-            content: {
-              data: {
-                jobId: 'chat-123',
-                jobType: 'chat',
-                status: 'completed',
-              },
-            },
-          },
-        },
-      };
-
-      // Act
-      const result = await notificationService.handleNotificationResponse(
-        mockResponse as any
-      );
-
-      // Assert - data should be accessible
-      expect(mockResponse.notification.request.content.data.jobId).toBe('chat-123');
-      expect(mockResponse.notification.request.content.data.jobType).toBe('chat');
-    });
-
-    it('should handle missing data gracefully', async () => {
-      // Arrange
-      const mockResponse = {
-        notification: {
-          request: {
-            content: {
-              data: {},
-            },
-          },
-        },
-      };
-
-      // Act & Assert
-      await expect(
-        notificationService.handleNotificationResponse(mockResponse as any)
-      ).resolves.not.toThrow();
-    });
-  });
-
-  describe('showLocalNotification', () => {
-    it('should schedule a local notification', async () => {
-      // Arrange
-      (Notifications.scheduleNotificationAsync as jest.Mock).mockResolvedValue(
-        'local-notif-id'
-      );
-
-      // Act
-      await notificationService.showLocalNotification(
-        'Test Title',
-        'Test Body',
-        { jobId: 'test-123' }
-      );
-
-      // Assert
-      expect(Notifications.scheduleNotificationAsync).toHaveBeenCalled();
-      const callArgs = (Notifications.scheduleNotificationAsync as jest.Mock).mock
-        .calls[0][0];
-      expect(callArgs.content.title).toBe('Test Title');
-      expect(callArgs.content.body).toBe('Test Body');
-    });
-
-    it('should include custom data in notification', async () => {
-      // Arrange
-      (Notifications.scheduleNotificationAsync as jest.Mock).mockResolvedValue(
-        'local-notif-2'
-      );
-
-      // Act
-      await notificationService.showLocalNotification(
-        'Title',
-        'Body',
-        { jobId: 'job-abc', custom: 'data' }
-      );
-
-      // Assert
-      const callArgs = (Notifications.scheduleNotificationAsync as jest.Mock).mock
-        .calls[0][0];
-      expect(callArgs.content.data).toEqual({ jobId: 'job-abc', custom: 'data' });
-    });
-  });
-
-  describe('cleanup', () => {
-    it('should remove all listeners on cleanup', () => {
-      // Arrange
-      const unsubscribe = jest.fn();
-      Notifications.addNotificationReceivedListener = jest
-        .fn()
-        .mockReturnValue(unsubscribe);
-      Notifications.addNotificationResponseReceivedListener = jest
-        .fn()
-        .mockReturnValue(unsubscribe);
-
-      // Act
-      notificationService.cleanup();
-
-      // Assert
-      expect(unsubscribe).toHaveBeenCalled();
-    });
-  });
+test('keeps the saved token when registration fails', async () => {
+  jest.mocked(api.registerDeviceToken).mockResolvedValueOnce({ success: false, message: 'offline' });
+  jest.mocked(api.unregisterDeviceToken).mockClear();
+  jest.mocked(Notifications.addPushTokenListener).mockReturnValue({ remove: jest.fn() });
+  await AsyncStorage.setItem('@clinicalfact:push-token:demo', 'previous');
+  await renderHook(() => useDevicePushRegistration('demo'));
+  await waitFor(() => expect(api.registerDeviceToken).toHaveBeenCalledWith('test-token', Platform.OS));
+  expect(await AsyncStorage.getItem('@clinicalfact:push-token:demo')).toBe('previous');
+  expect(api.unregisterDeviceToken).not.toHaveBeenCalled();
 });

@@ -16,7 +16,10 @@
     "search": "搜尋",
     "filter": "篩選",
     "ok": "確定",
-    "info": "資訊"
+    "info": "資訊",
+    "note": "筆記",
+    "tryAgain": "再試一次",
+    "pleaseTryAgain": "請再試一次。"
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "試用",
     "studyLanguage": "AI 內容語言",
     "studyLanguageUpdated": "已更新 AI 內容語言",
-    "studyLanguageUpdateFailed": "無法更新 AI 內容語言"
+    "studyLanguageUpdateFailed": "無法更新 AI 內容語言",
+    "updateId": "OTA 更新 ID",
+    "embeddedUpdate": "內建版本（無 OTA 更新）",
+    "updateUnavailable": "無法使用",
+    "updateChannel": "頻道",
+    "updateRuntime": "執行階段"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "開啟推播通知",
-      "thisHelpsUsStayOnTrack": "這有助於我們為您提供個人化帳戶體驗，並更有效率地尋找醫學解答"
+      "thisHelpsUsStayOnTrack": "這有助於我們為您提供個人化帳戶體驗，並更有效率地尋找醫學解答",
+      "enableNotifications": "開啟通知",
+      "saveErrorTitle": "無法儲存通知設定",
+      "saveErrorBody": "請再試一次，或先繼續並稍後在「設定」中開啟通知。",
+      "retry": "重試",
+      "notNow": "稍後再說"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "驗證碼無效，請重試。",
@@ -384,7 +397,8 @@
         "otherExams": "其他考試",
         "staySharp": "保持臨床敏銳度"
       }
-    }
+    },
+    "restoreSessionError": "無法還原您的工作階段。請檢查網路連線或稍後再試。"
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "正在擷取文字...",
       "processingPDF": "正在處理 PDF...",
       "upgradeToProToContinueChatting": "升級至 PRO 繼續對話",
-      "queryremaining": "剩餘 {{queriesRemaining}} 次提問機會"
+      "queryremaining": "剩餘 {{queriesRemaining}} 次提問機會",
+      "uploadingFile": "正在上傳…",
+      "readingPages": "已讀取 {{completed}} / {{total}} 頁…",
+      "readingFile": "正在讀取文件…",
+      "readyToSend": "已可傳送",
+      "documentProgress": "文件讀取進度",
+      "removeAttachment": "移除附件",
+      "askAboutFile": "詢問關於此文件的問題（選填）",
+      "attachFile": "附加檔案",
+      "stopGenerating": "停止產生",
+      "send": "傳送"
     },
     "chatEmptyState": {
       "initializingChat": "正在初始化對話...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "無法生成回覆。",
       "retry": "重試",
       "alsoReferencedFromTheWeb": "同時參考網路資料",
-      "followUpQuestions": "延伸問題"
+      "followUpQuestions": "延伸問題",
+      "thinking": "思考中…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "隨時詢問任何醫學問題，獲取有真實文獻佐證的解答",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "請再多聊幾句以生成單字卡（至少需要 100 字）。",
       "failedToGenerateFlashcards": "無法生成單字卡",
       "failedToRegenerateResponse": "無法重新生成回覆",
-      "failedToRetryResponse": "無法重試回覆"
+      "failedToRetryResponse": "無法重試回覆",
+      "uploadingFile": "正在上傳您的文件…",
+      "readingPages": "已讀取 {{completed}} / {{total}} 頁…",
+      "readingDocument": "正在讀取您的文件…",
+      "preparingAnswer": "正在準備您的回答…",
+      "documentProgress": "文件讀取進度"
     },
     "chatFileSelect": {
       "failedToAttachNote": "無法附加筆記",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "就緒 · 點選以重新命名",
-      "processing": "處理中 {{embeddingProgress}}%"
+      "processing": "處理中 {{embeddingProgress}}%",
+      "indexingInBackground": "正在準備後續搜尋…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "查看來源（{{total}}）"
+    },
+    "citations": {
+      "openFailed": "無法開啟文件",
+      "page": "第 {{page}} 頁",
+      "openPage": "開啟 PDF · 第 {{page}} 頁"
+    },
+    "attachment": {
+      "summarize": "摘要附件文件內容。",
+      "useContext": "結合附件文件內容至我們的對話中。"
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "伺服器回傳非 JSON 回應（{{status}}）",
       "networkErrorPleaseCheckYourConnection": "網路錯誤，請檢查網路連線。",
-      "connectionErrorPleaseTryAgain": "連線錯誤，請稍後再試。"
+      "connectionErrorPleaseTryAgain": "連線錯誤，請稍後再試。",
+      "restoreSessionFailed": "無法還原工作階段，請再試一次。",
+      "processingCheckFailed": "無法檢查文件處理進度。",
+      "extractionFailed": "無法擷取此文件的文字內容。"
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "字卡",
       "description": "從對話、文件、圖片或音訊檔案建立字卡。"
     }
+  },
+  "notificationPreferences": {
+    "title": "通知偏好設定",
+    "back": "返回個人檔案",
+    "categories": "類別",
+    "results": "測驗結果",
+    "studyReminders": "複習提醒",
+    "learningSuggestions": "學習建議",
+    "account": "帳號",
+    "productUpdates": "產品更新",
+    "promotions": "優惠與推廣",
+    "quietHours": "勿擾時段",
+    "quietHelp": "勿擾時段適用於提醒、學習建議、產品更新及優惠推廣。若已開啟，測驗結果與帳號通知仍可隨時傳送。",
+    "quietEnabled": "開啟勿擾時段",
+    "start": "開始時間",
+    "end": "結束時間",
+    "timeZone": "勿擾時段與提醒時區 (IANA)",
+    "useDevice": "使用裝置時區：{{zone}}",
+    "invalidZone": "請輸入有效的 IANA 時區，例如 Africa/Lagos。",
+    "reminderTiming": "複習提醒設定",
+    "notScheduled": "開啟複習提醒後，我們將依照您選擇的星期、時間與時區發送提醒。",
+    "preferredTime": "偏好時間",
+    "days": "偏好星期",
+    "permission": "裝置通知權限",
+    "permissionGranted": "已允許",
+    "permissionDenied": "已封鎖",
+    "permissionUndetermined": "未要求",
+    "permissionUnknown": "無法取得",
+    "requestPermission": "允許通知",
+    "openSettings": "前往裝置設定",
+    "permissionHelp": "裝置權限與您的通知偏好設定各自獨立。",
+    "save": "儲存設定",
+    "saving": "正在儲存…",
+    "saved": "設定已儲存。",
+    "loadError": "無法載入設定。請檢查網路連線後再試一次。",
+    "saveError": "無法儲存設定。您的變更仍已保留，請再試一次。",
+    "retry": "重試",
+    "unsaved": "未儲存的變更",
+    "cancel": "取消",
+    "done": "完成",
+    "loading": "正在載入設定…",
+    "settingsError": "無法開啟裝置設定。",
+    "permissionError": "無法檢查通知權限。",
+    "discardTitle": "放棄變更？",
+    "discardBody": "您的變更尚未儲存。",
+    "discard": "放棄變更",
+    "equalTimes": "當開始與結束時間相同時，勿擾時段不會靜音通知。",
+    "dayNames": [
+      "星期日",
+      "星期一",
+      "星期二",
+      "星期三",
+      "星期四",
+      "星期五",
+      "星期六"
+    ]
   }
 }

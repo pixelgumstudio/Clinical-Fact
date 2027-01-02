@@ -16,7 +16,10 @@
     "search": "Sök",
     "filter": "Filtrera",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Anteckning",
+    "tryAgain": "Försök igen",
+    "pleaseTryAgain": "Försök igen."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "PROVPERIOD",
     "studyLanguage": "Språk för AI-innehåll",
     "studyLanguageUpdated": "Språk för AI-innehåll har uppdaterats",
-    "studyLanguageUpdateFailed": "Kunde inte uppdatera språket för AI-innehåll"
+    "studyLanguageUpdateFailed": "Kunde inte uppdatera språket för AI-innehåll",
+    "updateId": "OTA-uppdaterings-ID",
+    "embeddedUpdate": "Inbyggd version (ingen OTA-uppdatering)",
+    "updateUnavailable": "Inte tillgänglig",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Körtid"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Aktivera aviseringar",
-      "thisHelpsUsStayOnTrack": "Detta hjälper oss att anpassa ditt konto och göra det lättare för dig att hitta medicinska svar"
+      "thisHelpsUsStayOnTrack": "Detta hjälper oss att anpassa ditt konto och göra det lättare för dig att hitta medicinska svar",
+      "enableNotifications": "Aktivera aviseringar",
+      "saveErrorTitle": "Kunde inte spara aviseringsinställningar",
+      "saveErrorBody": "Försök igen, eller fortsätt och aktivera aviseringar senare i Inställningar.",
+      "retry": "Försök igen",
+      "notNow": "Inte nu"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Ogiltig verifieringskod. Försök igen.",
@@ -384,7 +397,8 @@
         "otherExams": "Andra tentor/prov",
         "staySharp": "Vill bara hålla kunskapen färsk"
       }
-    }
+    },
+    "restoreSessionError": "Det gick inte att återställa din session. Kontrollera anslutningen eller vänta en stund och försök igen."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Extraherar text...",
       "processingPDF": "Bearbetar PDF...",
       "upgradeToProToContinueChatting": "Uppgradera till PRO för att fortsätta chatta",
-      "queryremaining": "{{queriesRemaining}} SÖKNING KVAR"
+      "queryremaining": "{{queriesRemaining}} SÖKNING KVAR",
+      "uploadingFile": "Laddar upp…",
+      "readingPages": "Läst {{completed}} av {{total}} sidor…",
+      "readingFile": "Läser dokument…",
+      "readyToSend": "Klar att skicka",
+      "documentProgress": "Dokumentinläsning",
+      "removeAttachment": "Ta bort bilaga",
+      "askAboutFile": "Fråga om den här filen (valfritt)",
+      "attachFile": "Bifoga fil",
+      "stopGenerating": "Avbryt",
+      "send": "Skicka"
     },
     "chatEmptyState": {
       "initializingChat": "Initierar chatt...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Kunde inte generera ett svar.",
       "retry": "Försök igen",
       "alsoReferencedFromTheWeb": "Hänvisar även till webbkällor",
-      "followUpQuestions": "Följdfrågor"
+      "followUpQuestions": "Följdfrågor",
+      "thinking": "Tänker…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Fråga vad som helst om medicin – få källhänvisade fakta",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Chatta lite mer innan du skapar flashcards (minst 100 tecken).",
       "failedToGenerateFlashcards": "Kunde inte skapa flashcards",
       "failedToRegenerateResponse": "Kunde inte återskapa svaret",
-      "failedToRetryResponse": "Kunde inte försöka svara igen"
+      "failedToRetryResponse": "Kunde inte försöka svara igen",
+      "uploadingFile": "Laddar upp ditt dokument…",
+      "readingPages": "Läst {{completed}} av {{total}} sidor…",
+      "readingDocument": "Läser ditt dokument…",
+      "preparingAnswer": "Förbereder ditt svar…",
+      "documentProgress": "Dokumentinläsning"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Kunde inte bifoga anteckningen",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Klar · tryck för att byta namn",
-      "processing": "Bearbetar {{embeddingProgress}} %"
+      "processing": "Bearbetar {{embeddingProgress}} %",
+      "indexingInBackground": "Förbereder uppföljningssökning…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Visa källor ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Kunde inte öppna dokumentet",
+      "page": "Sida {{page}}",
+      "openPage": "Öppna PDF · sida {{page}}"
+    },
+    "attachment": {
+      "summarize": "Sammanfatta det bifogade dokumentet.",
+      "useContext": "Använd det bifogade dokumentet som kontext i vår konversation."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Servern returnerade ett icke-JSON-svar ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Nätverksfel. Kontrollera din internetanslutning.",
-      "connectionErrorPleaseTryAgain": "Anslutningsfel. Försök igen."
+      "connectionErrorPleaseTryAgain": "Anslutningsfel. Försök igen.",
+      "restoreSessionFailed": "Kunde inte återställa sessionen. Försök igen.",
+      "processingCheckFailed": "Kunde inte kontrollera dokumentbearbetningen.",
+      "extractionFailed": "Kunde inte läsa in text från detta dokument."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Flashcards",
       "description": "Skapa flashcards från en chatt, ett dokument, en bild eller en ljudfil."
     }
+  },
+  "notificationPreferences": {
+    "title": "Aviseringsinställningar",
+    "back": "Tillbaka till profilen",
+    "categories": "Kategorier",
+    "results": "Resultat",
+    "studyReminders": "Studiepåminnelser",
+    "learningSuggestions": "Studieförslag",
+    "account": "Konto",
+    "productUpdates": "Produktuppdateringar",
+    "promotions": "Erbjudanden",
+    "quietHours": "Stör ej-läge",
+    "quietHelp": "Stör ej-läge gäller påminnelser, studieförslag, produktuppdateringar och erbjudanden. Resultat och kontoaviseringar kan skickas när som helst om de är aktiverade.",
+    "quietEnabled": "Aktivera Stör ej-läge",
+    "start": "Starttid",
+    "end": "Sluttid",
+    "timeZone": "Tidszon för Stör ej och påminnelser (IANA)",
+    "useDevice": "Använd enhetens tidszon: {{zone}}",
+    "invalidZone": "Ange en giltig IANA-tidszon, t.ex. Africa/Lagos.",
+    "reminderTiming": "Inställningar för studiepåminnelser",
+    "notScheduled": "När studiepåminnelser är aktiverade används dina valda dagar, tider och tidszon.",
+    "preferredTime": "Önskad tid",
+    "days": "Önskade dagar",
+    "permission": "Enhetsbehörighet för aviseringar",
+    "permissionGranted": "Tillåtet",
+    "permissionDenied": "Blockerat",
+    "permissionUndetermined": "Inte efterfrågad",
+    "permissionUnknown": "Inte tillgänglig",
+    "requestPermission": "Tillåt aviseringar",
+    "openSettings": "Öppna enhetsinställningar",
+    "permissionHelp": "Enhetsbehörigheten hanteras separat från dina aviseringsinställningar i appen.",
+    "save": "Spara inställningar",
+    "saving": "Sparar…",
+    "saved": "Inställningarna har sparats.",
+    "loadError": "Kunde inte hämta inställningarna. Kontrollera anslutningen och försök igen.",
+    "saveError": "Kunde inte spara inställningarna. Dina ändringar finns kvar; försök igen.",
+    "retry": "Försök igen",
+    "unsaved": "Osparade ändringar",
+    "cancel": "Avbryt",
+    "done": "Klar",
+    "loading": "Laddar inställningar…",
+    "settingsError": "Kunde inte öppna enhetsinställningarna.",
+    "permissionError": "Kunde inte kontrollera aviseringsbehörighet.",
+    "discardTitle": "Vill du kasta ändringarna?",
+    "discardBody": "Dina ändringar har inte sparats.",
+    "discard": "Kasta ändringar",
+    "equalTimes": "Om start- och sluttid är samma pausas inga aviseringar.",
+    "dayNames": [
+      "Söndag",
+      "Måndag",
+      "Tisdag",
+      "Onsdag",
+      "Torsdag",
+      "Fredag",
+      "Lördag"
+    ]
   }
 }

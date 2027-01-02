@@ -52,7 +52,7 @@ const writeLocale = (file, json, { crlf, endsWithNewline }) => {
   if (crlf) out = out.replace(/\n/g, '\r\n');
   fs.writeFileSync(file, out);
 };
-const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const isObject = (v) => v !== null && typeof v === 'object';
 const flatten = (obj, prefix = '', out = {}) => {
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k;
@@ -71,8 +71,9 @@ const addMissing = (locale, filled) => {
   for (const [flatKey, value] of Object.entries(filled)) {
     const parts = flatKey.split('.');
     let node = out;
-    for (const part of parts.slice(0, -1)) {
-      if (!isObject(node[part])) node[part] = {};
+    for (let i = 0; i < parts.length - 1; i++) {
+      const part = parts[i];
+      if (!isObject(node[part])) node[part] = /^\d+$/.test(parts[i + 1]) ? [] : {};
       node = node[part];
     }
     node[parts[parts.length - 1]] = value;

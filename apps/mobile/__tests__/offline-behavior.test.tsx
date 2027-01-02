@@ -196,10 +196,11 @@ function buildPersistedCache(notes: object[]): string {
 function buildTestClient() {
   const queryClient = new QueryClient({
     defaultOptions: {
+      mutations: { gcTime: Infinity },
       queries: {
         retry: 0,
         staleTime: 5 * 60 * 1000,
-        gcTime: 24 * 60 * 60 * 1000,
+        gcTime: Infinity, // Avoid a long-lived cleanup timer for this disposable test client.
         networkMode: 'offlineFirst',
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
@@ -338,7 +339,7 @@ describe('Test 1: The Read-Only Cold Boot', () => {
 
     const { queryClient, persister } = buildTestClient();
 
-    render(
+    await render(
       <Wrapper queryClient={queryClient} persister={persister}>
         <NotesListComponent />
       </Wrapper>
@@ -389,7 +390,7 @@ describe('Test 2: The Offline Mutation Hang', () => {
 
     const { queryClient, persister } = buildTestClient();
 
-    render(
+    await render(
       <Wrapper queryClient={queryClient} persister={persister}>
         <DeleteNoteComponent noteId="note-1" />
       </Wrapper>
@@ -403,7 +404,7 @@ describe('Test 2: The Offline Mutation Hang', () => {
 
     // Simulate tapping "Delete" while offline.
     await act(async () => {
-      fireEvent.press(screen.getByTestId('delete-btn'));
+      await fireEvent.press(screen.getByTestId('delete-btn'));
     });
 
     // The mutation should now be in the error state (thrown by onMutate).
@@ -429,7 +430,7 @@ describe('Test 2: The Offline Mutation Hang', () => {
 
     const { queryClient, persister } = buildTestClient();
 
-    render(
+    await render(
       <Wrapper queryClient={queryClient} persister={persister}>
         <DeleteNoteComponent noteId="note-1" />
       </Wrapper>
@@ -441,7 +442,7 @@ describe('Test 2: The Offline Mutation Hang', () => {
     });
 
     await act(async () => {
-      fireEvent.press(screen.getByTestId('delete-btn'));
+      await fireEvent.press(screen.getByTestId('delete-btn'));
     });
 
     await waitFor(() => {

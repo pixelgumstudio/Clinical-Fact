@@ -16,7 +16,10 @@
     "search": "بحث",
     "filter": "تصفية",
     "ok": "موافق",
-    "info": "معلومات"
+    "info": "معلومات",
+    "note": "ملاحظة",
+    "tryAgain": "حاول مجدداً",
+    "pleaseTryAgain": "يرجى المحاولة مجدداً."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "تجريبي",
     "studyLanguage": "لغة محتوى الـ AI",
     "studyLanguageUpdated": "تم تحديث لغة محتوى الـ AI",
-    "studyLanguageUpdateFailed": "تعذر تحديث لغة محتوى الـ AI"
+    "studyLanguageUpdateFailed": "تعذر تحديث لغة محتوى الـ AI",
+    "updateId": "معرّف تحديث OTA",
+    "embeddedUpdate": "الإصدار المدمج (لا يوجد تحديث OTA)",
+    "updateUnavailable": "غير متوفر",
+    "updateChannel": "القناة",
+    "updateRuntime": "بيئة التشغيل"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "تفعيل الإشعارات",
-      "thisHelpsUsStayOnTrack": "يساعدنا هذا في تخصيص حسابك ومساعدتك في العثور على إجابات طبية بشكل أفضل"
+      "thisHelpsUsStayOnTrack": "يساعدنا هذا في تخصيص حسابك ومساعدتك في العثور على إجابات طبية بشكل أفضل",
+      "enableNotifications": "تفعيل الإشعارات",
+      "saveErrorTitle": "تعذر حفظ إعدادات الإشعارات",
+      "saveErrorBody": "حاول مرة أخرى، أو تابع وفعّل الإشعارات لاحقاً من الإعدادات.",
+      "retry": "إعادة المحاولة",
+      "notNow": "ليس الآن"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "رمز التحقق غير صالح. يُرجى المحاولة مرة أخرى.",
@@ -384,7 +397,8 @@
         "otherExams": "امتحانات أخرى",
         "staySharp": "تنشيط معلوماتي فقط"
       }
-    }
+    },
+    "restoreSessionError": "تعذر استعادة جلستك. تحقق من اتصالك أو انتظر لحظة ثم حاول مجدداً."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "جارٍ استخراج النص...",
       "processingPDF": "جارٍ معالجة PDF...",
       "upgradeToProToContinueChatting": "قم بالترقية إلى Pro لمواصلة المحادثة",
-      "queryremaining": "{{queriesRemaining}} استفسار متبقٍ"
+      "queryremaining": "{{queriesRemaining}} استفسار متبقٍ",
+      "uploadingFile": "جارٍ الرفع…",
+      "readingPages": "تمت قراءة {{completed}} من {{total}} صفحة…",
+      "readingFile": "جارٍ قراءة المستند…",
+      "readyToSend": "جاهز للإرسال",
+      "documentProgress": "تقدم قراءة المستند",
+      "removeAttachment": "إزالة المرفق",
+      "askAboutFile": "اسأل عن هذا الملف (اختياري)",
+      "attachFile": "إرفاق ملف",
+      "stopGenerating": "إيقاف الإنشاء",
+      "send": "إرسال"
     },
     "chatEmptyState": {
       "initializingChat": "جارٍ تهيئة المحادثة...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "تعذّر إنشاء رد.",
       "retry": "إعادة المحاولة",
       "alsoReferencedFromTheWeb": "تمت الاستعانة بمراجع من الويب أيضاً",
-      "followUpQuestions": "أسئلة متابعة"
+      "followUpQuestions": "أسئلة متابعة",
+      "thinking": "يفكّر…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "اسأل عن أي موضوع طبي، واحصل على حقائق موثّقة بمصادر حقيقية",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "تحدث أكثر قليلاً قبل إنشاء بطاقات تعليمية (100 حرف كحد أدنى).",
       "failedToGenerateFlashcards": "تعذّر إنشاء البطاقات التعليمية",
       "failedToRegenerateResponse": "تعذّر إعادة إنشاء الرد",
-      "failedToRetryResponse": "تعذّرت إعادة محاولة الحصول على الرد"
+      "failedToRetryResponse": "تعذّرت إعادة محاولة الحصول على الرد",
+      "uploadingFile": "جارٍ رفع مستندك…",
+      "readingPages": "تمت قراءة {{completed}} من {{total}} صفحة…",
+      "readingDocument": "جارٍ قراءة مستندك…",
+      "preparingAnswer": "جارٍ إعداد الإجابة…",
+      "documentProgress": "تقدم قراءة المستند"
     },
     "chatFileSelect": {
       "failedToAttachNote": "تعذّر إرفاق الملاحظة",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "جاهز · اضغط لإعادة التسمية",
-      "processing": "جارٍ المعالجة {{embeddingProgress}}%"
+      "processing": "جارٍ المعالجة {{embeddingProgress}}%",
+      "indexingInBackground": "جارٍ تجهيز البحث التكميلي…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "عرض المصادر ({{total}})"
+    },
+    "citations": {
+      "openFailed": "تعذر فتح المستند",
+      "page": "صفحة {{page}}",
+      "openPage": "فتح ملف PDF · صفحة {{page}}"
+    },
+    "attachment": {
+      "summarize": "لخّص المستند المرفق.",
+      "useContext": "استخدم المستند المرفق في سياق محادثتنا."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "أرجع الخادم استجابة بتنسيق غير JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "خطأ في الشبكة. يرجى التحقق من اتصالك.",
-      "connectionErrorPleaseTryAgain": "خطأ في الاتصال. يرجى المحاولة مجدداً."
+      "connectionErrorPleaseTryAgain": "خطأ في الاتصال. يرجى المحاولة مجدداً.",
+      "restoreSessionFailed": "تعذر استعادة جلستك. يرجى المحاولة مجدداً.",
+      "processingCheckFailed": "تعذر التحقق من معالجة المستند.",
+      "extractionFailed": "تعذر استخراج النص من هذا المستند."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "البطاقات التعليمية",
       "description": "أنشئ بطاقات استذكار من محادثة، أو مستند، أو صورة، أو ملف صوتي."
     }
+  },
+  "notificationPreferences": {
+    "title": "تفضيلات الإشعارات",
+    "back": "الرجوع إلى الملف الشخصي",
+    "categories": "الفئات",
+    "results": "النتائج",
+    "studyReminders": "تذكيرات المذاكرة",
+    "learningSuggestions": "اقتراحات تعليمية",
+    "account": "الحساب",
+    "productUpdates": "تحديثات التطبيق",
+    "promotions": "العروض الترويجية",
+    "quietHours": "ساعات الهدوء",
+    "quietHelp": "تنطبق ساعات الهدوء على التذكيرات، والاقتراحات التعليمية، وتحديثات التطبيق، والعروض. أما إشعارات النتائج والحساب فيمكن وصولها في أي وقت إذا كانت مفعّلة.",
+    "quietEnabled": "تفعيل ساعات الهدوء",
+    "start": "وقت البدء",
+    "end": "وقت الانتهاء",
+    "timeZone": "المنطقة الزمنية لساعات الهدوء والتذكيرات (IANA)",
+    "useDevice": "استخدام توقيت الجهاز: {{zone}}",
+    "invalidZone": "أدخل منطقة زمنية صالحة وفق IANA، مثل Africa/Lagos.",
+    "reminderTiming": "تفضيلات تذكيرات المذاكرة",
+    "notScheduled": "عند تفعيل تذكيرات المذاكرة، سنعتمد الأيام والوقت والمنطقة الزمنية المحددة.",
+    "preferredTime": "الوقت المفضل",
+    "days": "الأيام المفضلة",
+    "permission": "إذن الإشعارات على الجهاز",
+    "permissionGranted": "مسموح",
+    "permissionDenied": "محظور",
+    "permissionUndetermined": "لم يُطلب",
+    "permissionUnknown": "غير متوفر",
+    "requestPermission": "السماح بالإشعارات",
+    "openSettings": "فتح إعدادات الجهاز",
+    "permissionHelp": "إذن الجهاز منفصل عن تفضيلات الإشعارات الخاصة بك.",
+    "save": "حفظ التفضيلات",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم حفظ التفضيلات.",
+    "loadError": "تعذر تحميل التفضيلات. تحقق من اتصالك وحاول مرة أخرى.",
+    "saveError": "تعذر حفظ التفضيلات. تغييراتك ما زالت موجودة؛ حاول مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "unsaved": "تغييرات غير محفوظة",
+    "cancel": "إلغاء",
+    "done": "تم",
+    "loading": "جارٍ تحميل التفضيلات…",
+    "settingsError": "تعذر فتح إعدادات الجهاز.",
+    "permissionError": "تعذر التحقق من إذن الإشعارات.",
+    "discardTitle": "تجاهل التغييرات؟",
+    "discardBody": "لم يتم حفظ التغييرات التي أجريتها.",
+    "discard": "تجاهل التغييرات",
+    "equalTimes": "عند تطابق وقتي البدء والانتهاء، لن تكتم ساعات الهدوء الإشعارات.",
+    "dayNames": [
+      "الأحد",
+      "الإثنين",
+      "الثلاثاء",
+      "الأربعاء",
+      "الخميس",
+      "الجمعة",
+      "السبت"
+    ]
   }
 }

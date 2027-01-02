@@ -16,7 +16,10 @@
     "search": "Suchen",
     "filter": "Filtern",
     "ok": "OK",
-    "info": "Info"
+    "info": "Info",
+    "note": "Notiz",
+    "tryAgain": "Erneut versuchen",
+    "pleaseTryAgain": "Bitte versuche es erneut."
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "TESTPHASE",
     "studyLanguage": "Sprache für AI-Inhalte",
     "studyLanguageUpdated": "Sprache für AI-Inhalte aktualisiert",
-    "studyLanguageUpdateFailed": "Fehler beim Aktualisieren der Sprache für AI-Inhalte"
+    "studyLanguageUpdateFailed": "Fehler beim Aktualisieren der Sprache für AI-Inhalte",
+    "updateId": "OTA-Update-ID",
+    "embeddedUpdate": "Integrierte Version (kein OTA-Update)",
+    "updateUnavailable": "Nicht verfügbar",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Benachrichtigungen aktivieren",
-      "thisHelpsUsStayOnTrack": "So können wir dein Konto personalisieren und dir helfen, schneller fundierte medizinische Antworten zu finden"
+      "thisHelpsUsStayOnTrack": "So können wir dein Konto personalisieren und dir helfen, schneller fundierte medizinische Antworten zu finden",
+      "enableNotifications": "Mitteilungen aktivieren",
+      "saveErrorTitle": "Mitteilungseinstellungen konnten nicht gespeichert werden",
+      "saveErrorBody": "Versuche es erneut oder aktiviere Mitteilungen später in den Einstellungen.",
+      "retry": "Erneut versuchen",
+      "notNow": "Nicht jetzt"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Ungültiger Bestätigungscode. Bitte versuche es erneut.",
@@ -384,7 +397,8 @@
         "otherExams": "Andere Prüfungen",
         "staySharp": "Einfach fit bleiben"
       }
-    }
+    },
+    "restoreSessionError": "Deine Sitzung konnte nicht wiederhergestellt werden. Prüfe deine Verbindung oder warte kurz und versuche es erneut."
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "Text wird extrahiert...",
       "processingPDF": "PDF wird verarbeitet...",
       "upgradeToProToContinueChatting": "Upgrade auf PRO, um weiterzuchatten",
-      "queryremaining": "{{queriesRemaining}} ANFRAGE ÜBRIG"
+      "queryremaining": "{{queriesRemaining}} ANFRAGE ÜBRIG",
+      "uploadingFile": "Wird hochgeladen…",
+      "readingPages": "Seite {{completed}} von {{total}} gelesen…",
+      "readingFile": "Dokument wird gelesen…",
+      "readyToSend": "Bereit zum Senden",
+      "documentProgress": "Fortschritt beim Einlesen",
+      "removeAttachment": "Anhang entfernen",
+      "askAboutFile": "Frage zu dieser Datei stellen (optional)",
+      "attachFile": "Datei anhängen",
+      "stopGenerating": "Generierung stoppen",
+      "send": "Senden"
     },
     "chatEmptyState": {
       "initializingChat": "Chat wird initialisiert...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "Antwort konnte nicht generiert werden.",
       "retry": "Wiederholen",
       "alsoReferencedFromTheWeb": "Zusätzliche Webreferenzen",
-      "followUpQuestions": "Weiterführende Fragen"
+      "followUpQuestions": "Weiterführende Fragen",
+      "thinking": "Denkt nach…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Stelle medizinische Fragen und erhalte belegte Fakten mit echten Quellen",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "Chatte noch etwas mehr, bevor du Karteikarten erstellst (mindestens 100 Zeichen).",
       "failedToGenerateFlashcards": "Karteikarten konnten nicht erstellt werden",
       "failedToRegenerateResponse": "Antwort konnte nicht neu generiert werden",
-      "failedToRetryResponse": "Erneuter Versuch fehlgeschlagen"
+      "failedToRetryResponse": "Erneuter Versuch fehlgeschlagen",
+      "uploadingFile": "Dein Dokument wird hochgeladen…",
+      "readingPages": "Seite {{completed}} von {{total}} gelesen…",
+      "readingDocument": "Dein Dokument wird gelesen…",
+      "preparingAnswer": "Antwort wird vorbereitet…",
+      "documentProgress": "Fortschritt beim Einlesen"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Notiz konnte nicht angehängt werden",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Bereit · Zum Umbenennen tippen",
-      "processing": "Wird verarbeitet: {{embeddingProgress}}%"
+      "processing": "Wird verarbeitet: {{embeddingProgress}}%",
+      "indexingInBackground": "Folgesuche wird vorbereitet…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "Quellen anzeigen ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Dokument konnte nicht geöffnet werden",
+      "page": "Seite {{page}}",
+      "openPage": "PDF öffnen · Seite {{page}}"
+    },
+    "attachment": {
+      "summarize": "Fasse das angehängte Dokument zusammen.",
+      "useContext": "Nutze das angehängte Dokument als Kontext für unser Gespräch."
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server hat keine JSON-Antwort geliefert ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Netzwerkfehler. Bitte überprüfe deine Verbindung.",
-      "connectionErrorPleaseTryAgain": "Verbindungsfehler. Bitte versuche es erneut."
+      "connectionErrorPleaseTryAgain": "Verbindungsfehler. Bitte versuche es erneut.",
+      "restoreSessionFailed": "Sitzung konnte nicht wiederhergestellt werden. Bitte versuche es erneut.",
+      "processingCheckFailed": "Dokumentenverarbeitung konnte nicht überprüft werden.",
+      "extractionFailed": "Text konnte aus diesem Dokument nicht extrahiert werden."
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "Karteikarten",
       "description": "Erstelle Karteikarten aus einem Chat, Dokument, Bild oder einer Audiodatei."
     }
+  },
+  "notificationPreferences": {
+    "title": "Benachrichtigungseinstellungen",
+    "back": "Zurück zum Profil",
+    "categories": "Kategorien",
+    "results": "Ergebnisse",
+    "studyReminders": "Lernerinnerungen",
+    "learningSuggestions": "Lernvorschläge",
+    "account": "Konto",
+    "productUpdates": "Produkt-Updates",
+    "promotions": "Angebote & Aktionen",
+    "quietHours": "Ruhezeiten",
+    "quietHelp": "Ruhezeiten gelten für Erinnerungen, Lernvorschläge, Produkt-Updates und Aktionen. Ergebnisse und Kontobenachrichtigungen werden bei Aktivierung jederzeit zugestellt.",
+    "quietEnabled": "Ruhezeiten aktivieren",
+    "start": "Startzeit",
+    "end": "Endzeit",
+    "timeZone": "Zeitzone für Ruhezeiten und Erinnerungen (IANA)",
+    "useDevice": "Geräte-Zeitzone nutzen: {{zone}}",
+    "invalidZone": "Gib eine gültige IANA-Zeitzone ein, z. B. Europe/Berlin.",
+    "reminderTiming": "Einstellungen für Lernerinnerungen",
+    "notScheduled": "Wenn Lernerinnerungen aktiv sind, nutzen wir deine gewählten Tage, Zeiten und Zeitzonen.",
+    "preferredTime": "Bevorzugte Uhrzeit",
+    "days": "Bevorzugte Tage",
+    "permission": "Mitteilungsberechtigung des Geräts",
+    "permissionGranted": "Erlaubt",
+    "permissionDenied": "Blockiert",
+    "permissionUndetermined": "Nicht angefragt",
+    "permissionUnknown": "Nicht verfügbar",
+    "requestPermission": "Mitteilungen erlauben",
+    "openSettings": "Geräteeinstellungen öffnen",
+    "permissionHelp": "Die Geräteberechtigung ist unabhängig von deinen App-Benachrichtigungseinstellungen.",
+    "save": "Einstellungen speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Einstellungen gespeichert.",
+    "loadError": "Einstellungen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "saveError": "Einstellungen konnten nicht gespeichert werden. Deine Änderungen bleiben erhalten; versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "unsaved": "Ungespeicherte Änderungen",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "loading": "Einstellungen werden geladen…",
+    "settingsError": "Geräteeinstellungen konnten nicht geöffnet werden.",
+    "permissionError": "Mitteilungsberechtigung konnte nicht überprüft werden.",
+    "discardTitle": "Änderungen verwerfen?",
+    "discardBody": "Deine Änderungen wurden noch nicht gespeichert.",
+    "discard": "Änderungen verwerfen",
+    "equalTimes": "Wenn Start- und Endzeit identisch sind, werden Benachrichtigungen während der Ruhezeiten nicht stummgeschaltet.",
+    "dayNames": [
+      "Sonntag",
+      "Montag",
+      "Dienstag",
+      "Mittwoch",
+      "Donnerstag",
+      "Freitag",
+      "Samstag"
+    ]
   }
 }

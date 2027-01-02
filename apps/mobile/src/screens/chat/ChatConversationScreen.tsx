@@ -20,6 +20,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { summaryPrompt, contextPrompt } from './ChatConversation/attachmentPrompts';
 import api, { MedicalChatFilters, MedicalChatSource, MedicalChatGroundingSource, MedicalChatImage, ChatStreamMetadataPayload, ChatStreamDonePayload } from '../../services/api';
 import { useAIConsentStore } from '../../store/aiConsentStore';
 import {
@@ -852,8 +853,8 @@ export const ChatConversationScreen = () => {
     // wait" alert that made it look like the tap hadn't registered.
     const hasQuestion = !!message.trim();
     const msgContent = message.trim() || (messages.length > 0
-      ? 'Use the attached document in the context of our conversation.'
-      : 'Summarize the attached document.');
+      ? contextPrompt
+      : summaryPrompt);
     const tempId = `temp-${Date.now()}`;
     const userMessage: Message = {
       id: tempId,
@@ -1124,7 +1125,7 @@ export const ChatConversationScreen = () => {
       const useLiveSearch = isMedical || liveSearchEnabled || !!userMessage.attachmentFileId;
       await streamChatResponse(sessionId, userMessage.content, useLiveSearch, {
         attachmentFileId: userMessage.attachmentFileId,
-        documentOnly: !!userMessage.attachmentFileId && ['Summarize the attached document.', 'Use the attached document in the context of our conversation.'].includes(userMessage.content),
+        documentOnly: !!userMessage.attachmentFileId && [summaryPrompt, contextPrompt].includes(userMessage.content),
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(priorMessages),
       });
@@ -1172,7 +1173,7 @@ export const ChatConversationScreen = () => {
       const useLiveSearch = isMedical || liveSearchEnabled || !!userMessage.attachmentFileId;
       await streamChatResponse(sessionId, userMessage.content, useLiveSearch, {
         attachmentFileId: userMessage.attachmentFileId,
-        documentOnly: !!userMessage.attachmentFileId && ['Summarize the attached document.', 'Use the attached document in the context of our conversation.'].includes(userMessage.content),
+        documentOnly: !!userMessage.attachmentFileId && [summaryPrompt, contextPrompt].includes(userMessage.content),
         filters: medicalFilters,
         excludeImageUrls: getShownImageUrls(messages.slice(0, failedMessageIndex)),
         reuseMessageId: failedMessage.id,

@@ -16,7 +16,10 @@
     "search": "శోధన",
     "filter": "ఫిల్టర్",
     "ok": "సరే",
-    "info": "సమాచారం"
+    "info": "సమాచారం",
+    "note": "గమనిక",
+    "tryAgain": "మళ్ళీ ప్రయత్నించండి",
+    "pleaseTryAgain": "దయచేసి మళ్ళీ ప్రయత్నించండి."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "సమస్యను నివేదించండి",
     "studyLanguage": "AI కంటెంట్ కోసం భాష",
     "studyLanguageUpdated": "AI కంటెంట్ భాష అప్‌డేట్ చేయబడింది",
-    "studyLanguageUpdateFailed": "AI కంటెంట్ భాషను అప్‌డేట్ చేయడం విఫలమైంది"
+    "studyLanguageUpdateFailed": "AI కంటెంట్ భాషను అప్‌డేట్ చేయడం విఫలమైంది",
+    "updateId": "OTA అప్‌డేట్ ID",
+    "embeddedUpdate": "అంతర్నిర్మిత వెర్షన్ (OTA అప్‌డేట్ లేదు)",
+    "updateUnavailable": "అందుబాటులో లేదు",
+    "updateChannel": "ఛానల్",
+    "updateRuntime": "రన్‌టైమ్"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "నోటిఫికేషన్‌లను ఆన్ చేయండి",
-      "thisHelpsUsStayOnTrack": "ఇది మీ ఖాతాను వ్యక్తిగతీకరించడానికి మరియు వైద్య సమాధానాలను సులభంగా కనుగొనడానికి మాకు సహాయపడుతుంది"
+      "thisHelpsUsStayOnTrack": "ఇది మీ ఖాతాను వ్యక్తిగతీకరించడానికి మరియు వైద్య సమాధానాలను సులభంగా కనుగొనడానికి మాకు సహాయపడుతుంది",
+      "enableNotifications": "నోటిఫికేషన్‌లను ప్రారంభించండి",
+      "saveErrorTitle": "నోటిఫికేషన్ సెట్టింగ్‌లను సేవ్ చేయడం విఫలమైంది",
+      "saveErrorBody": "మళ్లీ ప్రయత్నించండి, లేదా కొనసాగించి తర్వాత సెట్టింగ్స్‌లో నోటిఫికేషన్‌లను ఆన్ చేయండి.",
+      "retry": "మళ్లీ ప్రయత్నించండి",
+      "notNow": "ఇప్పుడు వద్దు"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "చెల్లని ధృవీకరణ కోడ్. దయచేసి మళ్ళీ ప్రయత్నించండి.",
@@ -402,7 +415,8 @@
         "otherExams": "ఇతర పరీక్షలు",
         "staySharp": "నాలెడ్జ్ పెంచుకోవడానికి మాత్రమే"
       }
-    }
+    },
+    "restoreSessionError": "మీ సెషన్‌ను పునరుద్ధరించడం సాధ్యపడలేదు. ఇంటర్నెట్ కనెక్షన్‌ని తనిఖీ చేసి, కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "టెక్స్ట్‌ను సంగ్రహిస్తోంది...",
       "processingPDF": "PDF ప్రాసెస్ అవుతోంది...",
       "upgradeToProToContinueChatting": "చాట్ చేయడం కొనసాగించడానికి PRO కు అప్‌గ్రేడ్ అవ్వండి",
-      "queryremaining": "{{queriesRemaining}} ప్రశ్న మిగిలి ఉంది"
+      "queryremaining": "{{queriesRemaining}} ప్రశ్న మిగిలి ఉంది",
+      "uploadingFile": "అప్‌లోడ్ అవుతోంది…",
+      "readingPages": "{{total}} పేజీలలో {{completed}} చదవడం జరిగింది…",
+      "readingFile": "డాక్యుమెంట్‌ను చదువుతోంది…",
+      "readyToSend": "పంపడానికి సిద్ధంగా ఉంది",
+      "documentProgress": "డాక్యుమెంట్ రీడింగ్ ప్రోగ్రెస్",
+      "removeAttachment": "జతచేసిన ఫైల్‌ను తీసివేయండి",
+      "askAboutFile": "ఈ ఫైల్ గురించి అడగండి (ఐచ్ఛికం)",
+      "attachFile": "ఫైల్‌ను జతచేయండి",
+      "stopGenerating": "సమాధానాన్ని ఆపండి",
+      "send": "పంపు"
     },
     "chatEmptyState": {
       "initializingChat": "చాట్‌ను ప్రారంభిస్తోంది...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "సమాధానాన్ని రూపొందించడం సాధ్యపడలేదు.",
       "retry": "మళ్లీ ప్రయత్నించండి",
       "alsoReferencedFromTheWeb": "వెబ్ నుండి కూడా సూచించబడింది",
-      "followUpQuestions": "తదుపరి ప్రశ్నలు"
+      "followUpQuestions": "తదుపరి ప్రశ్నలు",
+      "thinking": "ఆలోచిస్తోంది…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "వైద్యపరమైన ప్రశ్న ఏదైనా అడగండి, సరైన ఆధారాలతో కూడిన సమాధానం పొందండి",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "ఫ్లాష్‌కార్డ్‌లను రూపొందించే ముందు మరికొంత చాట్ చేయండి (కనీసం 100 అక్షరాలు).",
       "failedToGenerateFlashcards": "ఫ్లాష్‌కార్డ్‌లను రూపొందించడం విఫలమైంది",
       "failedToRegenerateResponse": "సమాధానాన్ని మళ్లీ రూపొందించడం విఫలమైంది",
-      "failedToRetryResponse": "మళ్లీ ప్రయత్నించడం విఫలమైంది"
+      "failedToRetryResponse": "మళ్లీ ప్రయత్నించడం విఫలమైంది",
+      "uploadingFile": "మీ డాక్యుమెంట్ అప్‌లోడ్ అవుతోంది…",
+      "readingPages": "{{total}} పేజీలలో {{completed}} చదవడం జరిగింది…",
+      "readingDocument": "మీ డాక్యుమెంట్‌ను చదువుతోంది…",
+      "preparingAnswer": "మీ సమాధానాన్ని సిద్ధం చేస్తోంది…",
+      "documentProgress": "డాక్యుమెంట్ రీడింగ్ ప్రోగ్రెస్"
     },
     "chatFileSelect": {
       "failedToAttachNote": "నోట్‌ను జోడించడం విఫలమైంది",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "సిద్ధంగా ఉంది · పేరు మార్చడానికి నొక్కండి",
-      "processing": "ప్రాసెస్ అవుతోంది {{embeddingProgress}}%"
+      "processing": "ప్రాసెస్ అవుతోంది {{embeddingProgress}}%",
+      "indexingInBackground": "తదుపరి శోధన కోసం సిద్ధం చేస్తోంది…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "మూలాలను చూడండి ({{total}})"
+    },
+    "citations": {
+      "openFailed": "డాక్యుమెంట్‌ను తెరవడం సాధ్యపడలేదు",
+      "page": "పేజీ {{page}}",
+      "openPage": "PDFని తెరవండి · పేజీ {{page}}"
+    },
+    "attachment": {
+      "summarize": "జతచేసిన డాక్యుమెంట్‌ను సంక్షిప్తీకరించండి.",
+      "useContext": "మన సంభాషణ సందర్భంలో ఈ జతచేసిన డాక్యుమెంట్‌ను ఉపయోగించండి."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "సర్వర్ నాన్-JSON ప్రతిస్పందనను ఇచ్చింది ({{status}})",
       "networkErrorPleaseCheckYourConnection": "నెట్‌వర్క్ లోపం. దయచేసి మీ కనెక్షన్‌ని తనిఖీ చేయండి.",
-      "connectionErrorPleaseTryAgain": "కనెక్షన్ లోపం. దయచేసి మళ్లీ ప్రయత్నించండి."
+      "connectionErrorPleaseTryAgain": "కనెక్షన్ లోపం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+      "restoreSessionFailed": "మీ సెషన్‌ను పునరుద్ధరించడం సాధ్యపడలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+      "processingCheckFailed": "డాక్యుమెంట్ ప్రాసెసింగ్‌ను తనిఖీ చేయడం సాధ్యపడలేదు.",
+      "extractionFailed": "ఈ డాక్యుమెంట్ నుండి టెక్స్ట్‌ను సంగ్రహించడం సాధ్యపడలేదు."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "చాట్, డాక్యుమెంట్, ఇమేజ్ లేదా ఆడియో ఫైల్ నుండి flashcards రూపొందించండి."
     }
+  },
+  "notificationPreferences": {
+    "title": "నోటిఫికేషన్ ప్రాధాన్యతలు",
+    "back": "ప్రొఫైల్‌కు తిరిగి వెళ్లండి",
+    "categories": "వర్గాలు",
+    "results": "ఫలితాలు",
+    "studyReminders": "స్టడీ రిమైండర్‌లు",
+    "learningSuggestions": "లెర్నింగ్ సూచనలు",
+    "account": "ఖాతా",
+    "productUpdates": "యాప్ అప్‌డేట్‌లు",
+    "promotions": "ప్రమోషన్‌లు",
+    "quietHours": "క్వైట్ అవర్స్ (సైలెంట్ సమయం)",
+    "quietHelp": "క్వైట్ అవర్స్ రిమైండర్‌లు, లెర్నింగ్ సూచనలు, యాప్ అప్‌డేట్‌లు మరియు ప్రమోషన్‌లకు వర్తిస్తాయి. ఫలితాలు మరియు ఖాతా నోటిఫికేషన్‌లు ఆన్‌లో ఉంటే ఎప్పుడైనా రావచ్చు.",
+    "quietEnabled": "క్వైట్ అవర్స్ ఆన్ చేయండి",
+    "start": "ప్రారంభ సమయం",
+    "end": "ముగింపు సమయం",
+    "timeZone": "క్వైట్ అవర్స్ మరియు రిమైండర్‌ల కోసం టైమ్ జోన్ (IANA)",
+    "useDevice": "డివైస్ టైమ్ జోన్‌ను ఉపయోగించండి: {{zone}}",
+    "invalidZone": "సరైన IANA టైమ్ జోన్‌ను నమోదు చేయండి (ఉదా. Africa/Lagos).",
+    "reminderTiming": "స్టడీ రిమైండర్ ప్రాధాన్యతలు",
+    "notScheduled": "స్టడీ రిమైండర్‌లు ఆన్ చేసినప్పుడు, మీరు ఎంచుకున్న రోజులు, సమయం మరియు టైమ్ జోన్ ఉపయోగించబడతాయి.",
+    "preferredTime": "అనుకూల సమయం",
+    "days": "అనుకూల రోజులు",
+    "permission": "డివైస్ నోటిఫికేషన్ అనుమతి",
+    "permissionGranted": "అనుమతించబడింది",
+    "permissionDenied": "బ్లాక్ చేయబడింది",
+    "permissionUndetermined": "అనుమతి కోరలేదు",
+    "permissionUnknown": "అందుబాటులో లేదు",
+    "requestPermission": "నోటిఫికేషన్‌లను అనుమతించండి",
+    "openSettings": "డివైస్ సెట్టింగ్‌లను తెరవండి",
+    "permissionHelp": "డివైస్ అనుమతి అనేది మీ నోటిఫికేషన్ ప్రాధాన్యతలకు భిన్నంగా ఉంటుంది.",
+    "save": "ప్రాధాన్యతలను సేవ్ చేయండి",
+    "saving": "సేవ్ చేస్తోంది…",
+    "saved": "ప్రాధాన్యతలు సేవ్ చేయబడ్డాయి.",
+    "loadError": "ప్రాధాన్యతలను లోడ్ చేయడం సాధ్యం కాలేదు. ఇంటర్నెట్ కనెక్షన్‌ని తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
+    "saveError": "ప్రాధాన్యతలను సేవ్ చేయడం సాధ్యం కాలేదు. మీరు చేసిన మార్పులు అలాగే ఉన్నాయి; మళ్లీ ప్రయత్నించండి.",
+    "retry": "మళ్లీ ప్రయత్నించండి",
+    "unsaved": "సేవ్ చేయని మార్పులు",
+    "cancel": "రద్దు చేయండి",
+    "done": "పూర్తయింది",
+    "loading": "ప్రాధాన్యతలను లోడ్ చేస్తోంది…",
+    "settingsError": "డివైస్ సెట్టింగ్‌లను తెరవడం సాధ్యం కాలేదు.",
+    "permissionError": "నోటిఫికేషన్ అనుమతిని తనిఖీ చేయడం సాధ్యం కాలేదు.",
+    "discardTitle": "మార్పులను తీసివేయాలా?",
+    "discardBody": "మీరు చేసిన మార్పులు సేవ్ చేయబడలేదు.",
+    "discard": "మార్పులను తీసివేయండి",
+    "equalTimes": "ప్రారంభ మరియు ముగింపు సమయాలు ఒకేలా ఉన్నప్పుడు, క్వైట్ అవర్స్ నోటిఫికేషన్‌లను ఆపవు.",
+    "dayNames": [
+      "ఆదివారం",
+      "సోమవారం",
+      "మంగళవారం",
+      "బుధవారం",
+      "గురువారం",
+      "శుక్రవారం",
+      "శనివారం"
+    ]
   }
 }

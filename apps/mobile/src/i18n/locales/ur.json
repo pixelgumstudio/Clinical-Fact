@@ -16,7 +16,10 @@
     "search": "تلاش کریں۔",
     "filter": "فلٹر",
     "ok": "ٹھیک ہے",
-    "info": "معلومات"
+    "info": "معلومات",
+    "note": "نوٹ",
+    "tryAgain": "دوبارہ کوشش کریں",
+    "pleaseTryAgain": "براہ کرم دوبارہ کوشش کریں۔"
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "خرابی کی اطلاع دیں",
     "studyLanguage": "AI مواد کی زبان",
     "studyLanguageUpdated": "AI مواد کی زبان اپ ڈیٹ ہو گئی",
-    "studyLanguageUpdateFailed": "AI مواد کی زبان اپ ڈیٹ کرنے میں ناکامی"
+    "studyLanguageUpdateFailed": "AI مواد کی زبان اپ ڈیٹ کرنے میں ناکامی",
+    "updateId": "OTA اپ ڈیٹ ID",
+    "embeddedUpdate": "بلٹ ان ورژن (کوئی OTA اپ ڈیٹ نہیں)",
+    "updateUnavailable": "دستیاب نہیں ہے",
+    "updateChannel": "چینل",
+    "updateRuntime": "رن ٹائم"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "نوٹیفیکیشنز آن کریں",
-      "thisHelpsUsStayOnTrack": "اس سے ہمیں آپ کے اکاؤنٹ کو ذاتی نوعیت کا بنانے اور طبی جوابات تلاش کرنے میں مدد ملتی ہے"
+      "thisHelpsUsStayOnTrack": "اس سے ہمیں آپ کے اکاؤنٹ کو ذاتی نوعیت کا بنانے اور طبی جوابات تلاش کرنے میں مدد ملتی ہے",
+      "enableNotifications": "نوٹیفیکیشنز فعال کریں",
+      "saveErrorTitle": "نوٹیفکیشن کی ترتیبات محفوظ نہیں ہو سکیں",
+      "saveErrorBody": "دوبارہ کوشش کریں، یا آگے بڑھیں اور بعد میں ترتیبات میں جا کر نوٹیفیکیشنز فعال کریں۔",
+      "retry": "دوبارہ کوشش کریں",
+      "notNow": "ابھی نہیں"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "غلط تصدیقی کوڈ۔ براہ کرم دوبارہ کوشش کریں۔",
@@ -402,7 +415,8 @@
         "otherExams": "دیگر امتحانات",
         "staySharp": "صرف معلومات تازہ رکھنی ہیں"
       }
-    }
+    },
+    "restoreSessionError": "ہم آپ کا سیشن بحال نہیں کر سکے۔ اپنا انٹرنیٹ کنکشن چیک کریں یا کچھ دیر بعد دوبارہ کوشش کریں۔"
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "متن نکالا جا رہا ہے...",
       "processingPDF": "PDF پروسیس ہو رہی ہے...",
       "upgradeToProToContinueChatting": "چیٹ جاری رکھنے کے لیے PRO پر اپ گریڈ کریں",
-      "queryremaining": "{{queriesRemaining}} سوال باقی ہے"
+      "queryremaining": "{{queriesRemaining}} سوال باقی ہے",
+      "uploadingFile": "اپ لوڈ ہو رہا ہے…",
+      "readingPages": "{{total}} میں سے {{completed}} صفحات پڑھ لیے…",
+      "readingFile": "دستاویز پڑھی جا رہی ہے…",
+      "readyToSend": "بھیجنے کے لیے تیار ہے",
+      "documentProgress": "دستاویز پڑھنے کی پیش رفت",
+      "removeAttachment": "منسلک فائل ہٹائیں",
+      "askAboutFile": "اس فائل کے بارے میں پوچھیں (اختیاری)",
+      "attachFile": "فائل منسلک کریں",
+      "stopGenerating": "روک دیں",
+      "send": "بھیجیں"
     },
     "chatEmptyState": {
       "initializingChat": "چیٹ شروع کی جا رہی ہے...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "جواب تیار نہیں کیا جا سکا۔",
       "retry": "دوبارہ کوشش کریں",
       "alsoReferencedFromTheWeb": "ویب سے بھی حوالہ دیا گیا ہے",
-      "followUpQuestions": "متعلقہ سوالات"
+      "followUpQuestions": "متعلقہ سوالات",
+      "thinking": "سوچ رہا ہے…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "کوئی بھی طبی سوال پوچھیں، مستند ذرائع سے مصدقہ حقائق حاصل کریں",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "فلیش کارڈز بنانے سے پہلے تھوڑی مزید چیٹ کریں (کم از کم 100 حروف)۔",
       "failedToGenerateFlashcards": "فلیش کارڈز بنانے میں ناکامی ہوئی",
       "failedToRegenerateResponse": "جواب دوبارہ بنانے میں ناکامی ہوئی",
-      "failedToRetryResponse": "جواب کے لیے دوبارہ کوشش ناکام رہی"
+      "failedToRetryResponse": "جواب کے لیے دوبارہ کوشش ناکام رہی",
+      "uploadingFile": "آپ کی دستاویز اپ لوڈ ہو رہی ہے…",
+      "readingPages": "{{total}} میں سے {{completed}} صفحات پڑھ لیے…",
+      "readingDocument": "آپ کی دستاویز پڑھی جا رہی ہے…",
+      "preparingAnswer": "آپ کا جواب تیار کیا جا رہا ہے…",
+      "documentProgress": "دستاویز پڑھنے کی پیش رفت"
     },
     "chatFileSelect": {
       "failedToAttachNote": "نوٹ منسلک کرنے میں ناکامی ہوئی",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "تیار ہے · نام تبدیل کرنے کے لیے ٹیپ کریں",
-      "processing": "پروسیسنگ ہو رہی ہے {{embeddingProgress}}%"
+      "processing": "پروسیسنگ ہو رہی ہے {{embeddingProgress}}%",
+      "indexingInBackground": "تلاش کا عمل تیار کیا جا رہا ہے…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "ذرائع دیکھیں ({{total}})"
+    },
+    "citations": {
+      "openFailed": "دستاویز کھولنے میں ناکامی",
+      "page": "صفحہ {{page}}",
+      "openPage": "PDF کھولیں · صفحہ {{page}}"
+    },
+    "attachment": {
+      "summarize": "منسلک دستاویز کا خلاصہ کریں۔",
+      "useContext": "گفتگو کے تناظر میں منسلک دستاویز کا استعمال کریں۔"
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "سرور نے غیر JSON جواب دیا ({{status}})",
       "networkErrorPleaseCheckYourConnection": "نیٹ ورک کی خرابی۔ برائے مہربانی اپنا کنکشن چیک کریں۔",
-      "connectionErrorPleaseTryAgain": "کنکشن کی خرابی۔ برائے مہربانی دوبارہ کوشش کریں۔"
+      "connectionErrorPleaseTryAgain": "کنکشن کی خرابی۔ برائے مہربانی دوبارہ کوشش کریں۔",
+      "restoreSessionFailed": "آپ کا سیشن بحال کرنے میں ناکامی۔ براہ کرم دوبارہ کوشش کریں۔",
+      "processingCheckFailed": "دستاویز کی پروسیسنگ چیک نہیں کی جا سکی۔",
+      "extractionFailed": "اس دستاویز سے متن اخذ نہیں کیا جا سکا۔"
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "فلیش کارڈز",
       "description": "کسی بھی چیٹ، دستاویز، تصویر یا آڈیو فائل سے فلیش کارڈز بنائیں۔"
     }
+  },
+  "notificationPreferences": {
+    "title": "نوٹیفکیشن کی ترجیحات",
+    "back": "پروفائل پر واپس جائیں",
+    "categories": "کیٹیگریز",
+    "results": "نتائج",
+    "studyReminders": "پڑھائی کے ریمائنڈرز",
+    "learningSuggestions": "مطالعے کی تجاویز",
+    "account": "اکاؤنٹ",
+    "productUpdates": "پروڈکٹ اپ ڈیٹس",
+    "promotions": "پروموشنز",
+    "quietHours": "خاموش اوقات",
+    "quietHelp": "خاموش اوقات کا اطلاق ریمائنڈرز، مطالعے کی تجاویز، پروڈکٹ اپ ڈیٹس اور پروموشنز پر ہوتا ہے۔ نتائج اور اکاؤنٹ کے نوٹیفیکیشنز آن ہونے کی صورت میں کسی بھی وقت آ سکتے ہیں۔",
+    "quietEnabled": "خاموش اوقات فعال کریں",
+    "start": "شروع کا وقت",
+    "end": "ختم ہونے کا وقت",
+    "timeZone": "خاموش اوقات اور ریمائنڈرز کا ٹائم زون (IANA)",
+    "useDevice": "ڈیوائس کا ٹائم زون استعمال کریں: {{zone}}",
+    "invalidZone": "درست IANA ٹائم زون درج کریں، جیسے Africa/Lagos۔",
+    "reminderTiming": "مطالعے کے ریمائنڈر کی ترجیحات",
+    "notScheduled": "جب مطالعے کے ریمائنڈرز فعال ہوں گے، تو ہم آپ کے منتخب کردہ دن، وقت اور ٹائم زون کا استعمال کریں گے۔",
+    "preferredTime": "پسندیدہ وقت",
+    "days": "پسندیدہ دن",
+    "permission": "ڈیوائس نوٹیفکیشن کی اجازت",
+    "permissionGranted": "اجازت ہے",
+    "permissionDenied": "بلاک شدہ",
+    "permissionUndetermined": "درخواست نہیں کی گئی",
+    "permissionUnknown": "دستیاب نہیں ہے",
+    "requestPermission": "نوٹیفیکیشنز کی اجازت دیں",
+    "openSettings": "ڈیوائس کی ترتیبات کھولیں",
+    "permissionHelp": "ڈیوائس کی اجازت آپ کی نوٹیفکیشن ترجیحات سے الگ ہے۔",
+    "save": "ترجیحات محفوظ کریں",
+    "saving": "محفوظ ہو رہا ہے…",
+    "saved": "ترجیحات محفوظ ہو گئیں۔",
+    "loadError": "ترجیحات لوڈ نہیں ہو سکیں۔ اپنا انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔",
+    "saveError": "ترجیحات محفوظ نہیں ہو سکیں۔ آپ کی تبدیلیاں برقرار ہیں؛ دوبارہ کوشش کریں۔",
+    "retry": "دوبارہ کوشش کریں",
+    "unsaved": "غیر محفوظ شدہ تبدیلیاں",
+    "cancel": "منسوخ کریں",
+    "done": "مکمل",
+    "loading": "ترجیحات لوڈ ہو رہی ہیں…",
+    "settingsError": "ڈیوائس کی ترتیبات نہیں کھولی جا سکیں۔",
+    "permissionError": "نوٹیفکیشن کی اجازت چیک نہیں کی جا سکی۔",
+    "discardTitle": "تبدیلیاں ختم کریں؟",
+    "discardBody": "آپ کی تبدیلیاں محفوظ نہیں کی گئی ہیں۔",
+    "discard": "تبدیلیاں ختم کریں",
+    "equalTimes": "جب شروع اور ختم ہونے کا وقت ایک ہی ہو، تو خاموش اوقات نوٹیفیکیشنز کو نہیں روکتے۔",
+    "dayNames": [
+      "اتوار",
+      "پیر",
+      "منگل",
+      "بدھ",
+      "جمعرات",
+      "جمعہ",
+      "ہفتہ"
+    ]
   }
 }

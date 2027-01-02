@@ -16,7 +16,10 @@
     "search": "Pretraživanje",
     "filter": "Filtar",
     "ok": "U REDU",
-    "info": "Info"
+    "info": "Info",
+    "note": "Bilješka",
+    "tryAgain": "Pokušaj ponovno",
+    "pleaseTryAgain": "Pokušajte ponovno."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Prijavi grešku",
     "studyLanguage": "Jezik za AI sadržaj",
     "studyLanguageUpdated": "Jezik AI sadržaja je ažuriran",
-    "studyLanguageUpdateFailed": "Ažuriranje jezika AI sadržaja nije uspjelo"
+    "studyLanguageUpdateFailed": "Ažuriranje jezika AI sadržaja nije uspjelo",
+    "updateId": "ID OTA ažuriranja",
+    "embeddedUpdate": "Ugrađena verzija (nema OTA ažuriranja)",
+    "updateUnavailable": "Nedostupno",
+    "updateChannel": "Kanal",
+    "updateRuntime": "Runtime okruženje"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Uključi obavijesti",
-      "thisHelpsUsStayOnTrack": "Ovo nam pomaže prilagoditi tvoj račun i olakšati pronalaženje medicinskih odgovora"
+      "thisHelpsUsStayOnTrack": "Ovo nam pomaže prilagoditi tvoj račun i olakšati pronalaženje medicinskih odgovora",
+      "enableNotifications": "Omogući obavijesti",
+      "saveErrorTitle": "Spremanje postavki obavijesti nije uspjelo",
+      "saveErrorBody": "Pokušaj ponovno ili nastavi i omogući obavijesti kasnije u Postavkama.",
+      "retry": "Pokušaj ponovno",
+      "notNow": "Ne sada"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Nevažeći verifikacijski kod. Pokušaj ponovno.",
@@ -402,7 +415,8 @@
         "otherExams": "Ostali ispiti",
         "staySharp": "Samo želim održati znanje"
       }
-    }
+    },
+    "restoreSessionError": "Nismo uspjeli obnoviti vašu sesiju. Provjerite vezu ili pričekajte trenutak pa pokušajte ponovno."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Izdvajanje teksta...",
       "processingPDF": "Obrada PDF-a...",
       "upgradeToProToContinueChatting": "Nadogradi na PRO za nastavak razgovora",
-      "queryremaining": "{{queriesRemaining}} PREOSTALI UPIT"
+      "queryremaining": "{{queriesRemaining}} PREOSTALI UPIT",
+      "uploadingFile": "Prijenos…",
+      "readingPages": "Pročitano {{completed}} od {{total}} stranica…",
+      "readingFile": "Čitanje dokumenta…",
+      "readyToSend": "Spremno za slanje",
+      "documentProgress": "Napredak čitanja dokumenta",
+      "removeAttachment": "Ukloni privitak",
+      "askAboutFile": "Postavi pitanje o ovoj datoteci (neobavezno)",
+      "attachFile": "Priloži datoteku",
+      "stopGenerating": "Zaustavi generiranje",
+      "send": "Pošalji"
     },
     "chatEmptyState": {
       "initializingChat": "Pokretanje razgovora...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Nije bilo moguće generirati odgovor.",
       "retry": "Pokušaj ponovno",
       "alsoReferencedFromTheWeb": "Također referencirano s weba",
-      "followUpQuestions": "Dodatna pitanja"
+      "followUpQuestions": "Dodatna pitanja",
+      "thinking": "Razmišljam…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Pitaj bilo što o medicini, saznaj činjenice potkrijepljene izvorima",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Porazgovaraj još malo prije generiranja kartica za učenje (najmanje 100 znakova).",
       "failedToGenerateFlashcards": "Generiranje kartica za učenje nije uspjelo",
       "failedToRegenerateResponse": "Ponovno generiranje odgovora nije uspjelo",
-      "failedToRetryResponse": "Ponovni pokušaj odgovora nije uspio"
+      "failedToRetryResponse": "Ponovni pokušaj odgovora nije uspio",
+      "uploadingFile": "Prijenos tvog dokumenta…",
+      "readingPages": "Pročitano {{completed}} od {{total}} stranica…",
+      "readingDocument": "Čitanje tvog dokumenta…",
+      "preparingAnswer": "Priprema odgovora…",
+      "documentProgress": "Napredak čitanja dokumenta"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Prilaganje bilješke nije uspjelo",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Spremno · dodirni za preimenovanje",
-      "processing": "Obrada {{embeddingProgress}}%"
+      "processing": "Obrada {{embeddingProgress}}%",
+      "indexingInBackground": "Priprema naknadnog pretraživanja…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Prikaži izvore ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Dokument se ne može otvoriti",
+      "page": "Stranica {{page}}",
+      "openPage": "Otvori PDF · stranica {{page}}"
+    },
+    "attachment": {
+      "summarize": "Sažmi priloženi dokument.",
+      "useContext": "Uključi priloženi dokument u kontekst našeg razgovora."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Poslužitelj je vratio odgovor koji nije JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Mrežna pogreška. Provjeri internetsku vezu.",
-      "connectionErrorPleaseTryAgain": "Pogreška u povezivanju. Pokušaj ponovno."
+      "connectionErrorPleaseTryAgain": "Pogreška u povezivanju. Pokušaj ponovno.",
+      "restoreSessionFailed": "Nije moguće obnoviti sesiju. Pokušajte ponovno.",
+      "processingCheckFailed": "Nije bilo moguće provjeriti obradu dokumenta.",
+      "extractionFailed": "Iz ovog dokumenta nije moguće izdvojiti tekst."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Kartice",
       "description": "Izradi kartice za ponavljanje iz chata, dokumenta, slike ili audiozapisa."
     }
+  },
+  "notificationPreferences": {
+    "title": "Postavke obavijesti",
+    "back": "Natrag na profil",
+    "categories": "Kategorije",
+    "results": "Rezultati",
+    "studyReminders": "Podsjetnici za učenje",
+    "learningSuggestions": "Prijedlozi za učenje",
+    "account": "Račun",
+    "productUpdates": "Novosti o proizvodu",
+    "promotions": "Promocije",
+    "quietHours": "Vrijeme mirovanja",
+    "quietHelp": "Vrijeme mirovanja primjenjuje se na podsjetnike, prijedloge za učenje, novosti i promocije. Obavijesti o rezultatima i računu mogu stići u bilo koje vrijeme ako su omogućene.",
+    "quietEnabled": "Omogući vrijeme mirovanja",
+    "start": "Vrijeme početka",
+    "end": "Vrijeme završetka",
+    "timeZone": "Vremenska zona za mirovanje i podsjetnike (IANA)",
+    "useDevice": "Koristi vremensku zonu uređaja: {{zone}}",
+    "invalidZone": "Unesi valjanu IANA vremensku zonu, npr. Europe/Zagreb.",
+    "reminderTiming": "Postavke podsjetnika za učenje",
+    "notScheduled": "Kada su podsjetnici za učenje uključeni, koristit ćemo odabrane dane, vrijeme i vremensku zonu.",
+    "preferredTime": "Željeno vrijeme",
+    "days": "Željeni dani",
+    "permission": "Dozvola za obavijesti na uređaju",
+    "permissionGranted": "Dozvoljeno",
+    "permissionDenied": "Blokirano",
+    "permissionUndetermined": "Nije zatraženo",
+    "permissionUnknown": "Nedostupno",
+    "requestPermission": "Dozvoli obavijesti",
+    "openSettings": "Otvori postavke uređaja",
+    "permissionHelp": "Dozvola uređaja odvojena je od tvojih postavki obavijesti u aplikaciji.",
+    "save": "Spremi postavke",
+    "saving": "Spremanje…",
+    "saved": "Postavke su spremljene.",
+    "loadError": "Učitavanje postavki nije uspjelo. Provjeri vezu i pokušaj ponovno.",
+    "saveError": "Spremanje postavki nije uspjelo. Promjene su zadržane; pokušaj ponovno.",
+    "retry": "Pokušaj ponovno",
+    "unsaved": "Nespremljene promjene",
+    "cancel": "Odustani",
+    "done": "Gotovo",
+    "loading": "Učitavanje postavki…",
+    "settingsError": "Otvaranje postavki uređaja nije uspjelo.",
+    "permissionError": "Provjera dozvole za obavijesti nije uspjela.",
+    "discardTitle": "Odbaciti promjene?",
+    "discardBody": "Tvoje promjene nisu spremljene.",
+    "discard": "Odbaci promjene",
+    "equalTimes": "Ako su početak i kraj isti, vrijeme mirovanja neće utišavati obavijesti.",
+    "dayNames": [
+      "Nedjelja",
+      "Ponedjeljak",
+      "Utorak",
+      "Srijeda",
+      "Četvrtak",
+      "Petak",
+      "Subota"
+    ]
   }
 }

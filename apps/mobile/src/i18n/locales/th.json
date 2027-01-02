@@ -16,7 +16,10 @@
     "search": "ค้นหา",
     "filter": "กรอง",
     "ok": "ตกลง",
-    "info": "ข้อมูล"
+    "info": "ข้อมูล",
+    "note": "โน้ต",
+    "tryAgain": "ลองใหม่",
+    "pleaseTryAgain": "โปรดลองอีกครั้ง"
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "ทดลองใช้",
     "studyLanguage": "ภาษาสำหรับเนื้อหา AI",
     "studyLanguageUpdated": "อัปเดตภาษาของเนื้อหา AI แล้ว",
-    "studyLanguageUpdateFailed": "ไม่สามารถอัปเดตภาษาของเนื้อหา AI ได้"
+    "studyLanguageUpdateFailed": "ไม่สามารถอัปเดตภาษาของเนื้อหา AI ได้",
+    "updateId": "ID การอัปเดต OTA",
+    "embeddedUpdate": "เวอร์ชันในตัวแอป (ไม่มีการอัปเดต OTA)",
+    "updateUnavailable": "ไม่มีข้อมูล",
+    "updateChannel": "แชนเนล",
+    "updateRuntime": "รันไทม์"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "เปิดการแจ้งเตือน",
-      "thisHelpsUsStayOnTrack": "ช่วยให้เราปรับแต่งบัญชีของคุณได้ตรงจุด และช่วยให้คุณค้นหาคำตอบทางการแพทย์ได้ดียิ่งขึ้น"
+      "thisHelpsUsStayOnTrack": "ช่วยให้เราปรับแต่งบัญชีของคุณได้ตรงจุด และช่วยให้คุณค้นหาคำตอบทางการแพทย์ได้ดียิ่งขึ้น",
+      "enableNotifications": "เปิดการแจ้งเตือน",
+      "saveErrorTitle": "ไม่สามารถบันทึกการตั้งค่าการแจ้งเตือน",
+      "saveErrorBody": "ลองอีกครั้ง หรือดำเนินการต่อแล้วเปิดการแจ้งเตือนภายหลังในการตั้งค่า",
+      "retry": "ลองอีกครั้ง",
+      "notNow": "ไม่ใช่ตอนนี้"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "รหัสยืนยันไม่ถูกต้อง โปรดลองอีกครั้ง",
@@ -384,7 +397,8 @@
         "otherExams": "การสอบอื่นๆ",
         "staySharp": "ต้องการทบทวนความรู้อย่างต่อเนื่อง"
       }
-    }
+    },
+    "restoreSessionError": "ไม่สามารถกู้คืนเซสชันของคุณได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต รอสักครู่ แล้วลองใหม่อีกครั้ง"
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "กำลังแยกข้อความ...",
       "processingPDF": "กำลังประมวลผล PDF...",
       "upgradeToProToContinueChatting": "อัปเกรดเป็น PRO เพื่อแชทต่อ",
-      "queryremaining": "เหลือคำถามอีก {{queriesRemaining}} ข้อ"
+      "queryremaining": "เหลือคำถามอีก {{queriesRemaining}} ข้อ",
+      "uploadingFile": "กำลังอัปโหลด…",
+      "readingPages": "อ่านแล้ว {{completed}} จาก {{total}} หน้า…",
+      "readingFile": "กำลังอ่านเอกสาร…",
+      "readyToSend": "พร้อมส่ง",
+      "documentProgress": "ความคืบหน้าการอ่านเอกสาร",
+      "removeAttachment": "ลบไฟล์แนบ",
+      "askAboutFile": "ถามเกี่ยวกับไฟล์นี้ (ไม่บังคับ)",
+      "attachFile": "แนบไฟล์",
+      "stopGenerating": "หยุดสร้างข้อความ",
+      "send": "ส่ง"
     },
     "chatEmptyState": {
       "initializingChat": "กำลังเริ่มระบบแชท...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "ไม่สามารถสร้างคำตอบได้",
       "retry": "ลองใหม่",
       "alsoReferencedFromTheWeb": "อ้างอิงเพิ่มเติมจากเว็บไซต์",
-      "followUpQuestions": "คำถามต่อเนื่องที่เกี่ยวข้อง"
+      "followUpQuestions": "คำถามต่อเนื่องที่เกี่ยวข้อง",
+      "thinking": "กำลังคิด…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "ถามเรื่องการแพทย์ได้ทุกเรื่อง พร้อมข้อมูลอ้างอิงจากแหล่งที่เชื่อถือได้จริง",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "คุยเพิ่มเติมอีกนิดก่อนสร้างแฟลชการ์ด (ขั้นต่ำ 100 ตัวอักษร)",
       "failedToGenerateFlashcards": "สร้างแฟลชการ์ดไม่สำเร็จ",
       "failedToRegenerateResponse": "สร้างคำตอบใหม่ไม่สำเร็จ",
-      "failedToRetryResponse": "ลองตอบใหม่อีกครั้งไม่สำเร็จ"
+      "failedToRetryResponse": "ลองตอบใหม่อีกครั้งไม่สำเร็จ",
+      "uploadingFile": "กำลังอัปโหลดเอกสารของคุณ…",
+      "readingPages": "อ่านแล้ว {{completed}} จาก {{total}} หน้า…",
+      "readingDocument": "กำลังอ่านเอกสารของคุณ…",
+      "preparingAnswer": "กำลังเตรียมคำตอบของคุณ…",
+      "documentProgress": "ความคืบหน้าการอ่านเอกสาร"
     },
     "chatFileSelect": {
       "failedToAttachNote": "แนบโน้ตไม่สำเร็จ",
@@ -984,7 +1014,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "พร้อมแล้ว · แตะเพื่อเปลี่ยนชื่อ",
-      "processing": "กำลังประมวลผล {{embeddingProgress}}%"
+      "processing": "กำลังประมวลผล {{embeddingProgress}}%",
+      "indexingInBackground": "กำลังเตรียมการค้นหาสำหรับคำถามถัดไป…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -995,6 +1026,15 @@
     },
     "sourcesRow": {
       "viewSources": "ดูแหล่งข้อมูล ({{total}})"
+    },
+    "citations": {
+      "openFailed": "ไม่สามารถเปิดเอกสารได้",
+      "page": "หน้า {{page}}",
+      "openPage": "เปิด PDF · หน้า {{page}}"
+    },
+    "attachment": {
+      "summarize": "สรุปเนื้อหาจากเอกสารแนบนี้",
+      "useContext": "ใช้เอกสารแนบนี้เป็นข้อมูลประกอบการสนทนา"
     }
   },
   "languages": {
@@ -1440,7 +1480,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "เซิร์ฟเวอร์ส่งการตอบกลับที่ไม่ใช่ JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "ข้อผิดพลาดของเครือข่าย โปรดตรวจสอบการเชื่อมต่อของคุณ",
-      "connectionErrorPleaseTryAgain": "การเชื่อมต่อขัดข้อง โปรดลองใหม่อีกครั้ง"
+      "connectionErrorPleaseTryAgain": "การเชื่อมต่อขัดข้อง โปรดลองใหม่อีกครั้ง",
+      "restoreSessionFailed": "ไม่สามารถกู้คืนเซสชันของคุณได้ โปรดลองอีกครั้ง",
+      "processingCheckFailed": "ไม่สามารถตรวจสอบสถานะการประมวลผลเอกสารได้",
+      "extractionFailed": "ไม่สามารถดึงข้อความจากเอกสารนี้ได้"
     }
   },
   "utils": {
@@ -1604,5 +1647,61 @@
       "title": "แฟลชการ์ด",
       "description": "สร้างแฟลชการ์ดจากแชท เอกสาร รูปภาพ หรือไฟล์เสียง"
     }
+  },
+  "notificationPreferences": {
+    "title": "การตั้งค่าการแจ้งเตือน",
+    "back": "กลับไปที่โปรไฟล์",
+    "categories": "หมวดหมู่",
+    "results": "ผลลัพธ์",
+    "studyReminders": "เตือนให้อ่านหนังสือ",
+    "learningSuggestions": "คำแนะนำการเรียนรู้",
+    "account": "บัญชี",
+    "productUpdates": "อัปเดตผลิตภัณฑ์",
+    "promotions": "โปรโมชัน",
+    "quietHours": "ช่วงเวลาห้ามรบกวน",
+    "quietHelp": "ช่วงเวลาห้ามรบกวนจะมีผลกับการแจ้งเตือนอ่านหนังสือ คำแนะนำการเรียนรู้ อัปเดตผลิตภัณฑ์ และโปรโมชัน ส่วนผลลัพธ์และการแจ้งเตือนบัญชีจะส่งได้ตลอดเวลาหากเปิดใช้งานไว้",
+    "quietEnabled": "เปิดใช้ช่วงเวลาห้ามรบกวน",
+    "start": "เวลาเริ่มต้น",
+    "end": "เวลาสิ้นสุด",
+    "timeZone": "เขตเวลาสำหรับเวลาห้ามรบกวนและการแจ้งเตือน (IANA)",
+    "useDevice": "ใช้เขตเวลาของอุปกรณ์: {{zone}}",
+    "invalidZone": "โปรดป้อนเขตเวลา IANA ที่ถูกต้อง เช่น Asia/Bangkok",
+    "reminderTiming": "การตั้งค่าเวลาเตือนให้อ่านหนังสือ",
+    "notScheduled": "เมื่อเปิดใช้การเตือนอ่านหนังสือ เราจะแจ้งเตือนตามวัน เวลา และเขตเวลาที่คุณเลือก",
+    "preferredTime": "เวลาที่สะดวก",
+    "days": "วันที่สะดวก",
+    "permission": "สิทธิ์การแจ้งเตือนของอุปกรณ์",
+    "permissionGranted": "อนุญาตแล้ว",
+    "permissionDenied": "ถูกบล็อก",
+    "permissionUndetermined": "ยังไม่ได้ขอสิทธิ์",
+    "permissionUnknown": "ไม่มีข้อมูล",
+    "requestPermission": "อนุญาตการแจ้งเตือน",
+    "openSettings": "เปิดการตั้งค่าอุปกรณ์",
+    "permissionHelp": "สิทธิ์ของอุปกรณ์จะแยกต่างหากจากการตั้งค่าการแจ้งเตือนของคุณ",
+    "save": "บันทึกการตั้งค่า",
+    "saving": "กำลังบันทึก…",
+    "saved": "บันทึกการตั้งค่าแล้ว",
+    "loadError": "ไม่สามารถโหลดการตั้งค่าได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "saveError": "ไม่สามารถบันทึกการตั้งค่าได้ ข้อมูลที่คุณแก้ไขยังคงอยู่ โปรดลองอีกครั้ง",
+    "retry": "ลองอีกครั้ง",
+    "unsaved": "การเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+    "cancel": "ยกเลิก",
+    "done": "เสร็จสิ้น",
+    "loading": "กำลังโหลดการตั้งค่า…",
+    "settingsError": "ไม่สามารถเปิดการตั้งค่าอุปกรณ์ได้",
+    "permissionError": "ไม่สามารถตรวจสอบสิทธิ์การแจ้งเตือนได้",
+    "discardTitle": "ละทิ้งการเปลี่ยนแปลงหรือไม่?",
+    "discardBody": "การเปลี่ยนแปลงของคุณยังไม่ได้รับการบันทึก",
+    "discard": "ละทิ้งการเปลี่ยนแปลง",
+    "equalTimes": "หากเวลาเริ่มต้นและเวลาสิ้นสุดตรงกัน ระบบจะไม่ระงับการแจ้งเตือนในช่วงเวลาห้ามรบกวน",
+    "dayNames": [
+      "วันอาทิตย์",
+      "วันจันทร์",
+      "วันอังคาร",
+      "วันพุธ",
+      "วันพฤหัสบดี",
+      "วันศุกร์",
+      "วันเสาร์"
+    ]
   }
 }

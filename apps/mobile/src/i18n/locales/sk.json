@@ -16,7 +16,10 @@
     "search": "Hľadať",
     "filter": "Filter",
     "ok": "V poriadku",
-    "info": "Informácie"
+    "info": "Informácie",
+    "note": "Poznámka",
+    "tryAgain": "Skúsiť znova",
+    "pleaseTryAgain": "Skúste to znova, prosím."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Nahlásiť chybu",
     "studyLanguage": "Jazyk obsahu AI",
     "studyLanguageUpdated": "Jazyk obsahu AI bol aktualizovaný",
-    "studyLanguageUpdateFailed": "Aktualizácia jazyka obsahu AI zlyhala"
+    "studyLanguageUpdateFailed": "Aktualizácia jazyka obsahu AI zlyhala",
+    "updateId": "ID OTA aktualizácie",
+    "embeddedUpdate": "Zabudovaná verzia (bez OTA aktualizácie)",
+    "updateUnavailable": "Nedostupné",
+    "updateChannel": "Kanál",
+    "updateRuntime": "Runtime"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Zapnúť upozornenia",
-      "thisHelpsUsStayOnTrack": "Pomôže nám to prispôsobiť tvoj účet a uľahčí hľadanie medicínskych odpovedí"
+      "thisHelpsUsStayOnTrack": "Pomôže nám to prispôsobiť tvoj účet a uľahčí hľadanie medicínskych odpovedí",
+      "enableNotifications": "Povoliť hlásenia",
+      "saveErrorTitle": "Nastavenia hlásení sa nepodarilo uložiť",
+      "saveErrorBody": "Skús to znova alebo pokračuj a hlásenia povoľ neskôr v Nastaveniach.",
+      "retry": "Skúsiť znova",
+      "notNow": "Teraz nie"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Neplatný overovací kód. Skús to znova.",
@@ -402,7 +415,8 @@
         "otherExams": "Iné skúšky",
         "staySharp": "Chcem sa len udržiavať v obraze"
       }
-    }
+    },
+    "restoreSessionError": "Nepodarilo sa obnoviť reláciu. Skontrolujte pripojenie alebo chvíľu počkajte a skúste to znova."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Extrahovanie textu...",
       "processingPDF": "Spracovanie PDF...",
       "upgradeToProToContinueChatting": "Prejdite na PRO a pokračujte v čete",
-      "queryremaining": "ZOSTÁVA {{queriesRemaining}} OTÁZKA"
+      "queryremaining": "ZOSTÁVA {{queriesRemaining}} OTÁZKA",
+      "uploadingFile": "Nahráva sa…",
+      "readingPages": "Prečítaných {{completed}} z {{total}} strán…",
+      "readingFile": "Dokument sa číta…",
+      "readyToSend": "Pripravené na odoslanie",
+      "documentProgress": "Priebeh čítania dokumentu",
+      "removeAttachment": "Odstrániť prílohu",
+      "askAboutFile": "Opýtaj sa na tento súbor (voliteľné)",
+      "attachFile": "Priložiť súbor",
+      "stopGenerating": "Zastaviť generovanie",
+      "send": "Odoslať"
     },
     "chatEmptyState": {
       "initializingChat": "Inicializácia četu...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Nepodarilo sa vygenerovať odpoveď.",
       "retry": "Skúsiť znova",
       "alsoReferencedFromTheWeb": "Odkazované aj z webu",
-      "followUpQuestions": "Doplňujúce otázky"
+      "followUpQuestions": "Doplňujúce otázky",
+      "thinking": "Premýšľam…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Opýtaj sa čokoľvek z medicíny a získaj fakty podložené reálnymi zdrojmi",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Pred vygenerovaním kartičiek ešte chvíľu chatuj (minimálne 100 znakov).",
       "failedToGenerateFlashcards": "Nepodarilo sa vygenerovať kartičky",
       "failedToRegenerateResponse": "Nepodarilo sa znova vygenerovať odpoveď",
-      "failedToRetryResponse": "Odpoveď sa nepodarilo zopakovať"
+      "failedToRetryResponse": "Odpoveď sa nepodarilo zopakovať",
+      "uploadingFile": "Nahráva sa tvoj dokument…",
+      "readingPages": "Prečítaných {{completed}} z {{total}} strán…",
+      "readingDocument": "Číta sa tvoj dokument…",
+      "preparingAnswer": "Pripravuje sa odpoveď…",
+      "documentProgress": "Priebeh čítania dokumentu"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Nepodarilo sa priložiť poznámku",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Pripravené · klepnutím premenujte",
-      "processing": "Spracúva sa {{embeddingProgress}} %"
+      "processing": "Spracúva sa {{embeddingProgress}} %",
+      "indexingInBackground": "Pripravuje sa ďalšie vyhľadávanie…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Zobraziť zdroje ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Dokument sa nepodarilo otvoriť",
+      "page": "Strana {{page}}",
+      "openPage": "Otvoriť PDF · strana {{page}}"
+    },
+    "attachment": {
+      "summarize": "Zhrň priložený dokument.",
+      "useContext": "Použi priložený dokument v kontexte našej konverzácie."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Server vrátil odpoveď mimo formátu JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Chyba siete. Skontroluj pripojenie k internetu.",
-      "connectionErrorPleaseTryAgain": "Chyba pripojenia. Skús to znova."
+      "connectionErrorPleaseTryAgain": "Chyba pripojenia. Skús to znova.",
+      "restoreSessionFailed": "Nepodarilo sa obnoviť reláciu. Skúste to znova, prosím.",
+      "processingCheckFailed": "Nepodarilo sa skontrolovať spracovanie dokumentu.",
+      "extractionFailed": "Z tohto dokumentu sa nepodarilo extrahovať text."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Kartičky",
       "description": "Vytváraj študijné kartičky z chatu, dokumentu, obrázka alebo zvukového súboru."
     }
+  },
+  "notificationPreferences": {
+    "title": "Predvoľby hlásení",
+    "back": "Späť na profil",
+    "categories": "Kategórie",
+    "results": "Výsledky",
+    "studyReminders": "Pripomienky štúdia",
+    "learningSuggestions": "Návrhy na štúdium",
+    "account": "Účet",
+    "productUpdates": "Novinky v aplikácii",
+    "promotions": "Akcie a ponuky",
+    "quietHours": "Tichý režim",
+    "quietHelp": "Tichý režim platí pre pripomienky, návrhy na štúdium, novinky a akcie. Hlásenia o výsledkoch a účte môžu chodiť kedykoľvek, ak sú povolené.",
+    "quietEnabled": "Zapnúť tichý režim",
+    "start": "Čas začiatku",
+    "end": "Čas konca",
+    "timeZone": "Časové pásmo pre tichý režim a pripomienky (IANA)",
+    "useDevice": "Použiť časové pásmo zariadenia: {{zone}}",
+    "invalidZone": "Zadaj platné IANA časové pásmo, napríklad Africa/Lagos.",
+    "reminderTiming": "Nastavenie pripomienok štúdia",
+    "notScheduled": "Keď sú pripomienky štúdia zapnuté, použijeme tvoje vybrané dni, čas a časové pásmo.",
+    "preferredTime": "Preferovaný čas",
+    "days": "Preferované dni",
+    "permission": "Povolenie hlásení v zariadení",
+    "permissionGranted": "Povolené",
+    "permissionDenied": "Zablokované",
+    "permissionUndetermined": "Nevyžiadané",
+    "permissionUnknown": "Nedostupné",
+    "requestPermission": "Povoliť hlásenia",
+    "openSettings": "Otvoriť nastavenia zariadenia",
+    "permissionHelp": "Povolenie v zariadení je nezávislé od tvojich predvolieb hlásení.",
+    "save": "Uložiť predvoľby",
+    "saving": "Ukladá sa…",
+    "saved": "Predvoľby boli uložené.",
+    "loadError": "Predvoľby sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.",
+    "saveError": "Predvoľby sa nepodarilo uložiť. Tvoje zmeny zostali zachované, skús to znova.",
+    "retry": "Skúsiť znova",
+    "unsaved": "Neuložené zmeny",
+    "cancel": "Zrušiť",
+    "done": "Hotovo",
+    "loading": "Načítavajú sa predvoľby…",
+    "settingsError": "Nepodarilo sa otvoriť nastavenia zariadenia.",
+    "permissionError": "Nepodarilo sa overiť povolenie hlásení.",
+    "discardTitle": "Zahodiť zmeny?",
+    "discardBody": "Tvoje zmeny neboli uložené.",
+    "discard": "Zahodiť zmeny",
+    "equalTimes": "Ak je čas začiatku a konca rovnaký, tichý režim hlásenia nepotláča.",
+    "dayNames": [
+      "Nedeľa",
+      "Pondelok",
+      "Utorok",
+      "Streda",
+      "Štvrtok",
+      "Piatok",
+      "Sobota"
+    ]
   }
 }

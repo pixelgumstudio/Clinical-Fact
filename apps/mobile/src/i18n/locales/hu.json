@@ -16,7 +16,10 @@
     "search": "Keresés",
     "filter": "Szűrő",
     "ok": "RENDBEN",
-    "info": "Infó"
+    "info": "Infó",
+    "note": "Jegyzet",
+    "tryAgain": "Próbáld újra",
+    "pleaseTryAgain": "Kérjük, próbáld újra."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Hiba bejelentése",
     "studyLanguage": "AI-tartalom nyelve",
     "studyLanguageUpdated": "Az AI-tartalom nyelve frissítve",
-    "studyLanguageUpdateFailed": "Nem sikerült frissíteni az AI-tartalom nyelvét"
+    "studyLanguageUpdateFailed": "Nem sikerült frissíteni az AI-tartalom nyelvét",
+    "updateId": "OTA-frissítés azonosítója",
+    "embeddedUpdate": "Beépített verzió (nincs OTA-frissítés)",
+    "updateUnavailable": "Nem érhető el",
+    "updateChannel": "Csatorna",
+    "updateRuntime": "Futtatókörnyezet"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Értesítések bekapcsolása",
-      "thisHelpsUsStayOnTrack": "Így személyre szabhatjuk a fiókodat, és segíthetünk gyorsabban megbízható orvosi válaszokat találni"
+      "thisHelpsUsStayOnTrack": "Így személyre szabhatjuk a fiókodat, és segíthetünk gyorsabban megbízható orvosi válaszokat találni",
+      "enableNotifications": "Értesítések bekapcsolása",
+      "saveErrorTitle": "Nem sikerült menteni az értesítési beállításokat",
+      "saveErrorBody": "Próbáld újra, vagy folytasd, és kapcsold be az értesítéseket később a Beállításokban.",
+      "retry": "Újra",
+      "notNow": "Most nem"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Érvénytelen ellenőrző kód. Kérjük, próbáld újra.",
@@ -402,7 +415,8 @@
         "otherExams": "Egyéb vizsgák",
         "staySharp": "Csak szinten szeretném tartani a tudásom"
       }
-    }
+    },
+    "restoreSessionError": "Nem sikerült visszaállítani a munkamenetedet. Ellenőrizd a kapcsolatot, vagy várj egy kicsit, majd próbáld újra."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Szöveg kinyerése...",
       "processingPDF": "PDF feldolgozása...",
       "upgradeToProToContinueChatting": "Válts PRO csomagra a beszélgetés folytatásához",
-      "queryremaining": "{{queriesRemaining}} KÉRDÉS MARADT"
+      "queryremaining": "{{queriesRemaining}} KÉRDÉS MARADT",
+      "uploadingFile": "Feltöltés…",
+      "readingPages": "{{completed}} / {{total}} oldal beolvasva…",
+      "readingFile": "Dokumentum beolvasása…",
+      "readyToSend": "Küldésre kész",
+      "documentProgress": "Dokumentum feldolgozása",
+      "removeAttachment": "Melléklet eltávolítása",
+      "askAboutFile": "Kérdezz a fájlról (nem kötelező)",
+      "attachFile": "Fájl csatolása",
+      "stopGenerating": "Generálás leállítása",
+      "send": "Küldés"
     },
     "chatEmptyState": {
       "initializingChat": "Csevegés indítása...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Nem sikerült választ generálni.",
       "retry": "Újra",
       "alsoReferencedFromTheWeb": "Internetes források alapján is",
-      "followUpQuestions": "Kapcsolódó kérdések"
+      "followUpQuestions": "Kapcsolódó kérdések",
+      "thinking": "Gondolkodom…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Kérdezz bármit orvosi témában, hiteles forrásokkal alátámasztva",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Beszélgess még egy kicsit a tanulókártyák létrehozása előtt (legalább 100 karakter szükséges).",
       "failedToGenerateFlashcards": "Nem sikerült létrehozni a tanulókártyákat",
       "failedToRegenerateResponse": "Nem sikerült újragenerálni a választ",
-      "failedToRetryResponse": "Nem sikerült újrapróbálni a választ"
+      "failedToRetryResponse": "Nem sikerült újrapróbálni a választ",
+      "uploadingFile": "Dokumentum feltöltése…",
+      "readingPages": "{{completed}} / {{total}} oldal beolvasva…",
+      "readingDocument": "Dokumentum beolvasása…",
+      "preparingAnswer": "Válasz előkészítése…",
+      "documentProgress": "Dokumentum feldolgozása"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Nem sikerült csatolni a jegyzetet",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Kész · koppints az átnevezéshez",
-      "processing": "Feldolgozás: {{embeddingProgress}}%"
+      "processing": "Feldolgozás: {{embeddingProgress}}%",
+      "indexingInBackground": "Keresés előkészítése a folytatáshoz…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Források megtekintése ({{total}})"
+    },
+    "citations": {
+      "openFailed": "A dokumentum megnyitása sikertelen",
+      "page": "{{page}}. oldal",
+      "openPage": "PDF megnyitása · {{page}}. oldal"
+    },
+    "attachment": {
+      "summarize": "Foglald össze a csatolt dokumentumot.",
+      "useContext": "Használd a csatolt dokumentumot a beszélgetésünk kontextusaként."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "A szerver nem JSON formátumú választ adott ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Hálózati hiba. Kérjük, ellenőrizd az internetkapcsolatot.",
-      "connectionErrorPleaseTryAgain": "Kapcsolódási hiba. Kérjük, próbáld újra."
+      "connectionErrorPleaseTryAgain": "Kapcsolódási hiba. Kérjük, próbáld újra.",
+      "restoreSessionFailed": "Nem sikerült visszaállítani a munkamenetet. Kérjük, próbáld újra.",
+      "processingCheckFailed": "A dokumentum feldolgozásának ellenőrzése sikertelen.",
+      "extractionFailed": "Nem sikerült kinyerni a szöveget a dokumentumból."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Tanulókártyák",
       "description": "Készíts tanulókártyákat csevegésből, dokumentumból, képből vagy hangfájlból."
     }
+  },
+  "notificationPreferences": {
+    "title": "Értesítési beállítások",
+    "back": "Vissza a profilhoz",
+    "categories": "Kategóriák",
+    "results": "Eredmények",
+    "studyReminders": "Tanulási emlékeztetők",
+    "learningSuggestions": "Tanulási javaslatok",
+    "account": "Fiók",
+    "productUpdates": "Termékújdonságok",
+    "promotions": "Ajánlatok",
+    "quietHours": "Csendes időszak",
+    "quietHelp": "A csendes időszak az emlékeztetőkre, tanulási javaslatokra, termékújdonságokra és ajánlatokra vonatkozik. Az eredmények és fiókértesítések bármikor megérkezhetnek, ha engedélyezve vannak.",
+    "quietEnabled": "Csendes időszak bekapcsolása",
+    "start": "Kezdés",
+    "end": "Befejezés",
+    "timeZone": "Csendes időszak és emlékeztetők időzónája (IANA)",
+    "useDevice": "Eszköz időzónájának használata: {{zone}}",
+    "invalidZone": "Adj meg egy érvényes IANA időzónát (pl. Africa/Lagos).",
+    "reminderTiming": "Tanulási emlékeztetők beállításai",
+    "notScheduled": "Ha be vannak kapcsolva a tanulási emlékeztetők, a kiválasztott napokat, időpontot és időzónát vesszük alapul.",
+    "preferredTime": "Előnyben részesített időpont",
+    "days": "Megfelelő napok",
+    "permission": "Eszközértesítési engedély",
+    "permissionGranted": "Engedélyezve",
+    "permissionDenied": "Letiltva",
+    "permissionUndetermined": "Nincs kérve",
+    "permissionUnknown": "Nem érhető el",
+    "requestPermission": "Értesítések engedélyezése",
+    "openSettings": "Eszközbeállítások megnyitása",
+    "permissionHelp": "A készülékszintű engedély független az alkalmazáson belüli beállításaidtól.",
+    "save": "Beállítások mentése",
+    "saving": "Mentés…",
+    "saved": "Beállítások elmentve.",
+    "loadError": "Nem sikerült betölteni a beállításokat. Ellenőrizd a kapcsolatot, majd próbáld újra.",
+    "saveError": "Nem sikerült menteni a beállításokat. A módosításaid megmaradtak; próbáld újra.",
+    "retry": "Újra",
+    "unsaved": "Nem mentett módosítások",
+    "cancel": "Mégse",
+    "done": "Kész",
+    "loading": "Beállítások betöltése…",
+    "settingsError": "Nem sikerült megnyitni a készülék beállításait.",
+    "permissionError": "Nem sikerült ellenőrizni az értesítési engedélyt.",
+    "discardTitle": "Elveted a módosításokat?",
+    "discardBody": "A módosításaid nem lettek elmentve.",
+    "discard": "Módosítások elvetése",
+    "equalTimes": "Ha a kezdés és a befejezés megegyezik, a csendes időszak nem némítja el az értesítéseket.",
+    "dayNames": [
+      "Vasárnap",
+      "Hétfő",
+      "Kedd",
+      "Szerda",
+      "Csütörtök",
+      "Péntek",
+      "Szombat"
+    ]
   }
 }

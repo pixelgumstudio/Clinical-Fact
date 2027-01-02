@@ -7,21 +7,29 @@ interface InFlightJob {
   createdAt: number;
 }
 
-class AppLifecycleService {
+export class AppLifecycleService {
+  private hydration?: Promise<void>;
   private appStateSubscription: any = null;
   private inFlightJobs: Map<string, InFlightJob> = new Map();
 
+  private restoreJobs(): Promise<void> {
+    if (!this.hydration) {
+      this.hydration = AsyncStorage.getItem('inFlightJobs').then((stored) => {
+        if (!stored) return;
+        const jobs: InFlightJob[] = JSON.parse(stored);
+        for (const job of jobs) this.inFlightJobs.set(job.jobId, job);
+      }).catch((error) => {
+        this.hydration = undefined;
+        throw error;
+      });
+    }
+    return this.hydration;
+  }
+
   async initializeLifecycleTracking(): Promise<void> {
     try {
-      // Load in-flight jobs from storage
-      const stored = await AsyncStorage.getItem('inFlightJobs');
-      if (stored) {
-        const jobs = JSON.parse(stored);
-        jobs.forEach((job: InFlightJob) => {
-          this.inFlightJobs.set(job.jobId, job);
-        });
-      }
-
+      await this.restoreJobs();
+      if (this.appStateSubscription) return;
       // Listen for app state changes
       this.appStateSubscription = AppState.addEventListener(
         'change',
@@ -44,6 +52,7 @@ class AppLifecycleService {
 
   async trackInFlightJob(jobId: string, jobType: InFlightJob['jobType']): Promise<void> {
     try {
+      await this.restoreJobs();
       const job: InFlightJob = {
         jobId,
         jobType,
@@ -59,6 +68,7 @@ class AppLifecycleService {
 
   async removeInFlightJob(jobId: string): Promise<void> {
     try {
+      await this.restoreJobs();
       this.inFlightJobs.delete(jobId);
       await this.persistJobs();
       console.log(`Removed job ${jobId} from tracking`);
@@ -68,12 +78,17 @@ class AppLifecycleService {
   }
 
   async getInFlightJobs(): Promise<InFlightJob[]> {
+    await this.restoreJobs();
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    for (const [id, job] of this.inFlightJobs) {
+      if (!(new Date(job.createdAt).getTime() > cutoff)) this.inFlightJobs.delete(id);
+    }
     return Array.from(this.inFlightJobs.values());
   }
 
   private async persistJobs(): Promise<void> {
     try {
-      const jobs = Array.from(this.inFlightJobs.values());
+      const jobs = await this.getInFlightJobs();
       await AsyncStorage.setItem('inFlightJobs', JSON.stringify(jobs));
     } catch (error) {
       console.error('Error persisting jobs:', error);
@@ -96,6 +111,7 @@ class AppLifecycleService {
   cleanup(): void {
     if (this.appStateSubscription) {
       this.appStateSubscription.remove();
+      this.appStateSubscription = null;
     }
   }
 }

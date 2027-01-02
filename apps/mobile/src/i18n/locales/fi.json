@@ -16,7 +16,10 @@
     "search": "Haku",
     "filter": "Suodattaa",
     "ok": "OK",
-    "info": "Tiedot"
+    "info": "Tiedot",
+    "note": "Muistiinpano",
+    "tryAgain": "Yritä uudelleen",
+    "pleaseTryAgain": "Yritä uudelleen."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Ilmoita virheestä",
     "studyLanguage": "AI-sisällön kieli",
     "studyLanguageUpdated": "AI-sisällön kieli päivitetty",
-    "studyLanguageUpdateFailed": "AI-sisällön kielen päivitys epäonnistui"
+    "studyLanguageUpdateFailed": "AI-sisällön kielen päivitys epäonnistui",
+    "updateId": "OTA-päivitystunnus",
+    "embeddedUpdate": "Sisäinen versio (ei OTA-päivitystä)",
+    "updateUnavailable": "Ei saatavilla",
+    "updateChannel": "Kanava",
+    "updateRuntime": "Ajoympäristö"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Ota ilmoitukset käyttöön",
-      "thisHelpsUsStayOnTrack": "Tämä auttaa meitä räätälöimään tiliäsi ja auttamaan sinua löytämään lääketieteellisiä vastauksia helpommin"
+      "thisHelpsUsStayOnTrack": "Tämä auttaa meitä räätälöimään tiliäsi ja auttamaan sinua löytämään lääketieteellisiä vastauksia helpommin",
+      "enableNotifications": "Ota ilmoitukset käyttöön",
+      "saveErrorTitle": "Ilmoitusasetuksia ei voitu tallentaa",
+      "saveErrorBody": "Yritä uudelleen tai jatka ja ota ilmoitukset käyttöön myöhemmin asetuksista.",
+      "retry": "Yritä uudelleen",
+      "notNow": "Ei nyt"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Virheellinen vahvistuskoodi. Yritä uudelleen.",
@@ -402,7 +415,8 @@
         "otherExams": "Muut tentit",
         "staySharp": "Haluan vain ylläpitää osaamistani"
       }
-    }
+    },
+    "restoreSessionError": "Istunnon palauttaminen epäonnistui. Tarkista verkkoyhteys tai odota hetki ja yritä uudelleen."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Poimitaan tekstiä...",
       "processingPDF": "Käsitellään PDF-tiedostoa...",
       "upgradeToProToContinueChatting": "Päivitä PRO-versioon jatkaaksesi keskustelua",
-      "queryremaining": "{{queriesRemaining}} KYSYMYS JÄLJELLÄ"
+      "queryremaining": "{{queriesRemaining}} KYSYMYS JÄLJELLÄ",
+      "uploadingFile": "Ladataan…",
+      "readingPages": "Luettu {{completed}} / {{total}} sivua…",
+      "readingFile": "Luetaan asiakirjaa…",
+      "readyToSend": "Valmis lähetettäväksi",
+      "documentProgress": "Asiakirjan lukemisen edistyminen",
+      "removeAttachment": "Poista liite",
+      "askAboutFile": "Kysy tästä tiedostosta (valinnainen)",
+      "attachFile": "Liitä tiedosto",
+      "stopGenerating": "Pysäytä luonti",
+      "send": "Lähetä"
     },
     "chatEmptyState": {
       "initializingChat": "Alustetaan chattia...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Vastauksen luominen epäonnistui.",
       "retry": "Yritä uudelleen",
       "alsoReferencedFromTheWeb": "Viitteenä myös verkosta",
-      "followUpQuestions": "Jatkokysymykset"
+      "followUpQuestions": "Jatkokysymykset",
+      "thinking": "Ajatellaan…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Kysy mitä tahansa lääketieteestä – saat lähteistettyä tietoa luotettavista lähteistä",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Keskustele hieman lisää ennen muistikorttien luomista (vähintään 100 merkkiä).",
       "failedToGenerateFlashcards": "Muistikorttien luominen epäonnistui",
       "failedToRegenerateResponse": "Vastauksen luominen uudelleen epäonnistui",
-      "failedToRetryResponse": "Vastauksen uudelleenyritys epäonnistui"
+      "failedToRetryResponse": "Vastauksen uudelleenyritys epäonnistui",
+      "uploadingFile": "Ladataan asiakirjaasi…",
+      "readingPages": "Luettu {{completed}} / {{total}} sivua…",
+      "readingDocument": "Luetaan asiakirjaasi…",
+      "preparingAnswer": "Valmistellaan vastausta…",
+      "documentProgress": "Asiakirjan lukemisen edistyminen"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Muistiinpanon liittäminen epäonnistui",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Valmis · nimeä uudelleen napauttamalla",
-      "processing": "Käsitellään {{embeddingProgress}} %"
+      "processing": "Käsitellään {{embeddingProgress}} %",
+      "indexingInBackground": "Valmistellaan jatkohakua…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Näytä lähteet ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Asiakirjaa ei voitu avata",
+      "page": "Sivu {{page}}",
+      "openPage": "Avaa PDF · sivu {{page}}"
+    },
+    "attachment": {
+      "summarize": "Tee tiivistelmä liitetystä asiakirjasta.",
+      "useContext": "Käytä liitettyä asiakirjaa keskustelun taustatietona."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Palvelin ei palauttanut JSON-vastausta ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Verkkovirhe. Tarkista verkkoyhteytesi.",
-      "connectionErrorPleaseTryAgain": "Yhteysvirhe. Yritä uudelleen."
+      "connectionErrorPleaseTryAgain": "Yhteysvirhe. Yritä uudelleen.",
+      "restoreSessionFailed": "Istuntoa ei voitu palauttaa. Yritä uudelleen.",
+      "processingCheckFailed": "Asiakirjan käsittelyn tilaa ei voitu tarkistaa.",
+      "extractionFailed": "Tekstin erottaminen asiakirjasta epäonnistui."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Kertauskortit",
       "description": "Luo kertauskortteja chatista, asiakirjasta, kuvasta tai äänitiedostosta."
     }
+  },
+  "notificationPreferences": {
+    "title": "Ilmoitusasetukset",
+    "back": "Takaisin profiiliin",
+    "categories": "Kategoriat",
+    "results": "Tulokset",
+    "studyReminders": "Opiskelumuistutukset",
+    "learningSuggestions": "Oppimisehdotukset",
+    "account": "Tili",
+    "productUpdates": "Tuotepäivitykset",
+    "promotions": "Tarjoukset",
+    "quietHours": "Hiljaiset tunnit",
+    "quietHelp": "Hiljaiset tunnit koskevat muistutuksia, oppimisehdotuksia, tuotepäivityksiä ja tarjouksia. Tuloksiin ja tiliin liittyvät ilmoitukset toimitetaan aina, jos ne ovat käytössä.",
+    "quietEnabled": "Ota hiljaiset tunnit käyttöön",
+    "start": "Alkamisaika",
+    "end": "Päättymisaika",
+    "timeZone": "Hiljaisten tuntien ja muistutusten aikavyöhyke (IANA)",
+    "useDevice": "Käytä laitteen aikavyöhykettä: {{zone}}",
+    "invalidZone": "Anna kelvollinen IANA-aikavyöhyke, kuten Africa/Lagos.",
+    "reminderTiming": "Opiskelumuistutusten asetukset",
+    "notScheduled": "Kun opiskelumuistutukset ovat käytössä, käytämme valitsemiasi päiviä, kellonaikaa ja aikavyöhykettä.",
+    "preferredTime": "Toivottu kellonaika",
+    "days": "Valitut päivät",
+    "permission": "Laitteen ilmoituslupa",
+    "permissionGranted": "Sallittu",
+    "permissionDenied": "Estetty",
+    "permissionUndetermined": "Ei pyydetty",
+    "permissionUnknown": "Ei saatavilla",
+    "requestPermission": "Salli ilmoitukset",
+    "openSettings": "Avaa laitteen asetukset",
+    "permissionHelp": "Laitteen käyttöoikeus on erillinen sovelluksen ilmoitusasetuksista.",
+    "save": "Tallenna asetukset",
+    "saving": "Tallennetaan…",
+    "saved": "Asetukset tallennettu.",
+    "loadError": "Asetuksia ei voitu ladata. Tarkista verkkoyhteys ja yritä uudelleen.",
+    "saveError": "Asetuksia ei voitu tallentaa. Muutoksesi ovat yhä tallella; yritä uudelleen.",
+    "retry": "Yritä uudelleen",
+    "unsaved": "Tallentamattomia muutoksia",
+    "cancel": "Kumoa",
+    "done": "Valmis",
+    "loading": "Ladataan asetuksia…",
+    "settingsError": "Laitteen asetuksia ei voitu avata.",
+    "permissionError": "Ilmoituslupaa ei voitu tarkistaa.",
+    "discardTitle": "Hylätäänkö muutokset?",
+    "discardBody": "Muutoksiasi ei ole tallennettu.",
+    "discard": "Hylkää muutokset",
+    "equalTimes": "Kun alkamis- ja päättymisaika ovat samat, hiljaiset tunnit eivät mykistä ilmoituksia.",
+    "dayNames": [
+      "Sunnuntai",
+      "Maanantai",
+      "Tiistai",
+      "Keskiviikko",
+      "Torstai",
+      "Perjantai",
+      "Lauantai"
+    ]
   }
 }

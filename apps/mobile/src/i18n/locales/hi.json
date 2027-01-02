@@ -16,7 +16,10 @@
     "search": "खोजें",
     "filter": "फ़िल्टर",
     "ok": "ठीक है",
-    "info": "जानकारी"
+    "info": "जानकारी",
+    "note": "नोट",
+    "tryAgain": "पुनः प्रयास करें",
+    "pleaseTryAgain": "कृपया पुनः प्रयास करें।"
   },
   "home": {
     "title": "Clinical Fact",
@@ -77,7 +80,12 @@
     "trial": "ट्रायल",
     "studyLanguage": "AI सामग्री की भाषा",
     "studyLanguageUpdated": "AI सामग्री की भाषा अपडेट कर दी गई",
-    "studyLanguageUpdateFailed": "AI सामग्री की भाषा अपडेट नहीं हो सकी"
+    "studyLanguageUpdateFailed": "AI सामग्री की भाषा अपडेट नहीं हो सकी",
+    "updateId": "OTA अपडेट ID",
+    "embeddedUpdate": "बिल्ट-इन वर्शन (कोई OTA अपडेट नहीं)",
+    "updateUnavailable": "अनुपलब्ध",
+    "updateChannel": "चैनल",
+    "updateRuntime": "रनटाइम"
   },
   "auth": {
     "welcome": {
@@ -284,7 +292,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "सूचनाएं चालू करें",
-      "thisHelpsUsStayOnTrack": "यह आपके खाते को मनमुताबिक बनाने और मेडिकल उत्तर तेज़ी से ढूंढने में हमारी मदद करता है"
+      "thisHelpsUsStayOnTrack": "यह आपके खाते को मनमुताबिक बनाने और मेडिकल उत्तर तेज़ी से ढूंढने में हमारी मदद करता है",
+      "enableNotifications": "नोटिफ़िकेशन चालू करें",
+      "saveErrorTitle": "नोटिफ़िकेशन सेटिंग सेव नहीं हो सकी",
+      "saveErrorBody": "फिर कोशिश करें, या आगे बढ़ें और बाद में सेटिंग्स में जाकर नोटिफ़िकेशन चालू करें।",
+      "retry": "फिर कोशिश करें",
+      "notNow": "अभी नहीं"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "अमान्य सत्यापन कोड। कृपया पुनः प्रयास करें।",
@@ -384,7 +397,8 @@
         "otherExams": "अन्य परीक्षाएं",
         "staySharp": "बस अपनी तैयारी बनाए रखनी है"
       }
-    }
+    },
+    "restoreSessionError": "हम आपका सत्र पुनर्स्थापित नहीं कर सके। अपना इंटरनेट कनेक्शन जांचें या कुछ देर बाद पुनः प्रयास करें।"
   },
   "notes": {
     "noteTranscript": {
@@ -818,7 +832,17 @@
       "extractingText": "टेक्स्ट निकाला जा रहा है...",
       "processingPDF": "PDF प्रोसेस किया जा रहा है...",
       "upgradeToProToContinueChatting": "चैट जारी रखने के लिए PRO में अपग्रेड करें",
-      "queryremaining": "{{queriesRemaining}} प्रश्न शेष"
+      "queryremaining": "{{queriesRemaining}} प्रश्न शेष",
+      "uploadingFile": "अपलोड हो रहा है…",
+      "readingPages": "{{total}} में से {{completed}} पेज पढ़ लिए गए हैं…",
+      "readingFile": "डॉक्यूमेंट पढ़ा जा रहा है…",
+      "readyToSend": "भेजने के लिए तैयार",
+      "documentProgress": "डॉक्यूमेंट प्रोसेस की प्रगति",
+      "removeAttachment": "अटैचमेंट हटाएं",
+      "askAboutFile": "इस फ़ाइल के बारे में पूछें (वैकल्पिक)",
+      "attachFile": "फ़ाइल अटैच करें",
+      "stopGenerating": "रोकें",
+      "send": "भेजें"
     },
     "chatEmptyState": {
       "initializingChat": "चैट शुरू की जा रही है...",
@@ -857,7 +881,8 @@
       "couldnTGenerateAResponse": "उत्तर जनरेट नहीं किया जा सका।",
       "retry": "पुनः प्रयास करें",
       "alsoReferencedFromTheWeb": "वेब से भी संदर्भित",
-      "followUpQuestions": "आगे के प्रश्न"
+      "followUpQuestions": "आगे के प्रश्न",
+      "thinking": "सोच रहा है…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "मेडिकल से जुड़ा कुछ भी पूछें, प्रामाणिक स्रोतों से सत्यापित तथ्य पाएं",
@@ -910,7 +935,12 @@
       "chatABitMoreBeforeGenerating2": "फ़्लैशकार्ड बनाने से पहले थोड़ी और चैट करें (कम से कम 100 वर्ण)।",
       "failedToGenerateFlashcards": "फ़्लैशकार्ड जनरेट करने में विफल",
       "failedToRegenerateResponse": "उत्तर दोबारा जनरेट करने में विफल",
-      "failedToRetryResponse": "उत्तर पुन: प्रयास करने में विफल"
+      "failedToRetryResponse": "उत्तर पुन: प्रयास करने में विफल",
+      "uploadingFile": "आपका डॉक्यूमेंट अपलोड हो रहा है…",
+      "readingPages": "{{total}} में से {{completed}} पेज पढ़ लिए गए हैं…",
+      "readingDocument": "आपका डॉक्यूमेंट पढ़ा जा रहा है…",
+      "preparingAnswer": "आपका उत्तर तैयार किया जा रहा है…",
+      "documentProgress": "डॉक्यूमेंट प्रोसेस की प्रगति"
     },
     "chatFileSelect": {
       "failedToAttachNote": "नोट अटैच करने में विफल",
@@ -979,7 +1009,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "तैयार · नाम बदलने के लिए टैप करें",
-      "processing": "प्रोसेसिंग {{embeddingProgress}}%"
+      "processing": "प्रोसेसिंग {{embeddingProgress}}%",
+      "indexingInBackground": "सर्च तैयार की जा रही है…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -990,6 +1021,15 @@
     },
     "sourcesRow": {
       "viewSources": "स्रोत देखें ({{total}})"
+    },
+    "citations": {
+      "openFailed": "दस्तावेज़ खोलने में असमर्थ",
+      "page": "पृष्ठ {{page}}",
+      "openPage": "PDF खोलें · पृष्ठ {{page}}"
+    },
+    "attachment": {
+      "summarize": "संलग्न दस्तावेज़ का सारांश दें।",
+      "useContext": "हमारी बातचीत के संदर्भ में संलग्न दस्तावेज़ का उपयोग करें।"
     }
   },
   "languages": {
@@ -1435,7 +1475,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "सर्वर से नॉन-JSON रिस्पॉन्स मिला ({{status}})",
       "networkErrorPleaseCheckYourConnection": "नेटवर्क त्रुटि। कृपया अपना इंटरनेट कनेक्शन जांचें।",
-      "connectionErrorPleaseTryAgain": "कनेक्शन त्रुटि। कृपया पुनः प्रयास करें।"
+      "connectionErrorPleaseTryAgain": "कनेक्शन त्रुटि। कृपया पुनः प्रयास करें।",
+      "restoreSessionFailed": "आपका सत्र पुनर्स्थापित करने में असमर्थ। कृपया पुनः प्रयास करें।",
+      "processingCheckFailed": "दस्तावेज़ प्रोसेसिंग की जांच नहीं की जा सकी।",
+      "extractionFailed": "इस दस्तावेज़ से टेक्स्ट निकाला नहीं जा सका।"
     }
   },
   "utils": {
@@ -1599,5 +1642,61 @@
       "title": "फ्लैशकार्ड्स",
       "description": "किसी चैट, दस्तावेज़, इमेज या ऑडियो फ़ाइल से फ्लैशकार्ड्स बनाएं।"
     }
+  },
+  "notificationPreferences": {
+    "title": "नोटिफ़िकेशन प्राथमिकताएं",
+    "back": "प्रोफ़ाइल पर वापस जाएं",
+    "categories": "कैटगरी",
+    "results": "परिणाम",
+    "studyReminders": "स्टडी रिमाइंडर",
+    "learningSuggestions": "लर्निंग सुझाव",
+    "account": "अकाउंट",
+    "productUpdates": "प्रोडक्ट अपडेट",
+    "promotions": "प्रमोशन",
+    "quietHours": "शांत समय (Quiet hours)",
+    "quietHelp": "शांत समय रिमाइंडर, लर्निंग सुझावों, प्रोडक्ट अपडेट और प्रमोशन पर लागू होता है। चालू रहने पर परिणाम और अकाउंट नोटिफ़िकेशन किसी भी समय आ सकते हैं।",
+    "quietEnabled": "शांत समय चालू करें",
+    "start": "शुरू होने का समय",
+    "end": "समाप्त होने का समय",
+    "timeZone": "शांत समय और रिमाइंडर के लिए टाइम ज़ोन (IANA)",
+    "useDevice": "डिवाइस टाइम ज़ोन का उपयोग करें: {{zone}}",
+    "invalidZone": "मान्य IANA टाइम ज़ोन दर्ज करें, जैसे Africa/Lagos।",
+    "reminderTiming": "स्टडी रिमाइंडर प्राथमिकताएं",
+    "notScheduled": "स्टडी रिमाइंडर चालू होने पर, हम आपके चुने हुए दिन, समय और टाइम ज़ोन का उपयोग करेंगे।",
+    "preferredTime": "पसंदीदा समय",
+    "days": "पसंदीदा दिन",
+    "permission": "डिवाइस नोटिफ़िकेशन अनुमति",
+    "permissionGranted": "अनुमति दी गई",
+    "permissionDenied": "ब्लॉक किया गया",
+    "permissionUndetermined": "अनुरोध नहीं किया गया",
+    "permissionUnknown": "अनुपलब्ध",
+    "requestPermission": "नोटिफ़िकेशन की अनुमति दें",
+    "openSettings": "डिवाइस सेटिंग्स खोलें",
+    "permissionHelp": "डिवाइस अनुमति आपकी नोटिफ़िकेशन प्राथमिकताओं से अलग है।",
+    "save": "प्राथमिकताएं सेव करें",
+    "saving": "सेव हो रहा है…",
+    "saved": "प्राथमिकताएं सेव हो गईं।",
+    "loadError": "प्राथमिकताएं लोड नहीं हो सकीं। अपना इंटरनेट कनेक्शन जांचें और फिर कोशिश करें।",
+    "saveError": "प्राथमिकताएं सेव नहीं हो सकीं। आपके बदलाव सुरक्षित हैं; फिर कोशिश करें।",
+    "retry": "फिर कोशिश करें",
+    "unsaved": "अनसेव किए गए बदलाव",
+    "cancel": "रद्द करें",
+    "done": "हो गया",
+    "loading": "प्राथमिकताएं लोड हो रही हैं…",
+    "settingsError": "डिवाइस सेटिंग्स नहीं खोली जा सकीं।",
+    "permissionError": "नोटिफ़िकेशन अनुमति की जांच नहीं हो सकी।",
+    "discardTitle": "बदलाव हटाएं?",
+    "discardBody": "आपके बदलाव सेव नहीं किए गए हैं।",
+    "discard": "बदलाव हटाएं",
+    "equalTimes": "शुरू और समाप्त होने का समय एक ही होने पर शांत समय नोटिफ़िकेशन को नहीं रोकेगा।",
+    "dayNames": [
+      "रविवार",
+      "सोमवार",
+      "मंगलवार",
+      "बुधवार",
+      "गुरुवार",
+      "शुक्रवार",
+      "शनिवार"
+    ]
   }
 }

@@ -7,6 +7,7 @@ import { RichText } from '../../../components/RichText';
 import { Message } from './types';
 import { stripCitationMarkers } from './citationHelpers';
 import { SourcesRow } from './SourcesRow';
+import { summaryPrompt, contextPrompt } from './attachmentPrompts';
 import { useTranslation } from 'react-i18next';
 
 interface ChatMessageBubbleProps {
@@ -59,7 +60,8 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
           )}
           <View style={styles.userMessage}>
             {!!item.attachmentName && <Text style={styles.attachmentName} numberOfLines={2}>📄 {item.attachmentName}</Text>}
-            <Text style={styles.userMessageText}>{item.content}</Text>
+            <Text style={styles.userMessageText}>{item.content === summaryPrompt ? t('chat.attachment.summarize') :
+              item.content === contextPrompt ? t('chat.attachment.useContext') : item.content}</Text>
           </View>
         </PostHogMaskView>
       ) : (

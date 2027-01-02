@@ -1,12 +1,14 @@
 // @ts-nocheck
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { renderHook, act, cleanup } from '@testing-library/react-native/pure';
+afterEach(cleanup);
 import { useFlashcardSync } from '../useFlashcardSync';
 import { useFlashcardStore } from '../../store/flashcardStore';
 import api from '../../services/api';
 
 // Mock dependencies
-jest.mock('../../services/api');
-jest.mock('../../store/flashcardStore');
+jest.mock('../../services/api', () => ({ __esModule: true, default: {} }));
+import '../../i18n';
+jest.mock('../../store/flashcardStore', () => ({ useFlashcardStore: jest.fn() }));
 
 describe('useFlashcardSync Hook', () => {
   let mockCreateFlashcardSet: jest.Mock;
@@ -40,15 +42,15 @@ describe('useFlashcardSync Hook', () => {
   });
 
   describe('Hook Initialization', () => {
-    test('initializes with correct state', () => {
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+    test('initializes with correct state', async () => {
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       expect(result.current.isSyncing).toBe(false);
       expect(result.current.syncError).toBeNull();
     });
 
-    test('returns all required functions', () => {
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+    test('returns all required functions', async () => {
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       expect(result.current.loadFlashcardsFromBackend).toBeDefined();
       expect(result.current.syncFlashcardSetToBackend).toBeDefined();
@@ -64,7 +66,7 @@ describe('useFlashcardSync Hook', () => {
       };
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -82,7 +84,7 @@ describe('useFlashcardSync Hook', () => {
         () => new Promise((resolve) => setTimeout(() => resolve(mockResponse), 100))
       );
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       const syncPromise = act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -110,7 +112,7 @@ describe('useFlashcardSync Hook', () => {
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
       mockGetFlashcardSet.mockReturnValue(null); // Set doesn't exist locally
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -139,7 +141,7 @@ describe('useFlashcardSync Hook', () => {
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
       mockGetFlashcardSet.mockReturnValue({ id: 'set1', title: 'Local Set' }); // Set exists
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -167,7 +169,7 @@ describe('useFlashcardSync Hook', () => {
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
       mockGetFlashcardSet.mockReturnValue(null);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -195,7 +197,7 @@ describe('useFlashcardSync Hook', () => {
       };
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -211,7 +213,7 @@ describe('useFlashcardSync Hook', () => {
       };
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -228,7 +230,7 @@ describe('useFlashcardSync Hook', () => {
       };
       (api.getFlashcardSets as jest.Mock).mockResolvedValue(mockResponse);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -242,7 +244,7 @@ describe('useFlashcardSync Hook', () => {
         new Error('Network error')
       );
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -275,7 +277,7 @@ describe('useFlashcardSync Hook', () => {
         data: { id: 'set1' },
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncFlashcardSetToBackend('localSet1');
@@ -307,7 +309,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncFlashcardSetToBackend('localSet1');
@@ -335,7 +337,7 @@ describe('useFlashcardSync Hook', () => {
         () => new Promise((resolve) => setTimeout(() => resolve({ success: true }), 1000))
       );
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         // Function should return immediately without waiting for API
@@ -349,7 +351,7 @@ describe('useFlashcardSync Hook', () => {
     test('handles set not found in local store', async () => {
       mockGetFlashcardSet.mockReturnValue(null);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncFlashcardSetToBackend('nonexistent');
@@ -371,7 +373,7 @@ describe('useFlashcardSync Hook', () => {
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncFlashcardSetToBackend('localSet1');
@@ -390,7 +392,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', { mastered: true });
@@ -408,7 +410,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', {
@@ -425,7 +427,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', {
@@ -442,7 +444,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', {
@@ -459,7 +461,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', {
@@ -476,7 +478,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', {
@@ -490,7 +492,7 @@ describe('useFlashcardSync Hook', () => {
     });
 
     test('validates required parameters', async () => {
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('', 'card1', {});
@@ -504,7 +506,7 @@ describe('useFlashcardSync Hook', () => {
         () => new Promise((resolve) => setTimeout(() => resolve({ success: true }), 1000))
       );
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         result.current.syncCardUpdate('set1', 'card1', { mastered: true });
@@ -518,7 +520,7 @@ describe('useFlashcardSync Hook', () => {
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', { mastered: true });
@@ -535,7 +537,7 @@ describe('useFlashcardSync Hook', () => {
         success: true,
       });
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncCardUpdate('set1', 'card1', { mastered: true });
@@ -551,7 +553,7 @@ describe('useFlashcardSync Hook', () => {
         new Error('No internet connection')
       );
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -573,7 +575,7 @@ describe('useFlashcardSync Hook', () => {
         new Error('Network error')
       );
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.syncFlashcardSetToBackend('localSet1');
@@ -588,7 +590,7 @@ describe('useFlashcardSync Hook', () => {
     test('handles null error gracefully', async () => {
       (api.getFlashcardSets as jest.Mock).mockRejectedValue(null);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();
@@ -601,7 +603,7 @@ describe('useFlashcardSync Hook', () => {
       const error = new Error('Specific API error');
       (api.getFlashcardSets as jest.Mock).mockRejectedValue(error);
 
-      const { result } = renderHook(() => useFlashcardSync()) as any;
+      const { result } = await renderHook(() => useFlashcardSync()) as any;
 
       await act(async () => {
         await result.current.loadFlashcardsFromBackend();

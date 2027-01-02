@@ -16,7 +16,10 @@
     "search": "Ερευνα",
     "filter": "Φίλτρο",
     "ok": "ΕΝΤΑΞΕΙ",
-    "info": "Πληροφορίες"
+    "info": "Πληροφορίες",
+    "note": "Σημείωση",
+    "tryAgain": "Δοκιμάστε ξανά",
+    "pleaseTryAgain": "Παρακαλώ δοκιμάστε ξανά."
   },
   "home": {
     "title": "Clinical Fact",
@@ -76,7 +79,12 @@
     "reportBug": "Αναφορά σφάλματος",
     "studyLanguage": "Γλώσσα περιεχομένου AI",
     "studyLanguageUpdated": "Η γλώσσα περιεχομένου AI ενημερώθηκε",
-    "studyLanguageUpdateFailed": "Αποτυχία ενημέρωσης γλώσσας περιεχομένου AI"
+    "studyLanguageUpdateFailed": "Αποτυχία ενημέρωσης γλώσσας περιεχομένου AI",
+    "updateId": "Αναγνωριστικό ενημέρωσης OTA",
+    "embeddedUpdate": "Ενσωματωμένη έκδοση (χωρίς ενημέρωση OTA)",
+    "updateUnavailable": "Μη διαθέσιμο",
+    "updateChannel": "Κανάλι",
+    "updateRuntime": "Περιβάλλον εκτέλεσης"
   },
   "auth": {
     "welcome": {
@@ -302,7 +310,12 @@
     },
     "notificationsPrompt": {
       "turnOnNotifications": "Ενεργοποίηση ειδοποιήσεων",
-      "thisHelpsUsStayOnTrack": "Αυτό μας βοηθά να εξατομικεύσουμε τον λογαριασμό σου και να βρίσκεις ευκολότερα ιατρικές απαντήσεις"
+      "thisHelpsUsStayOnTrack": "Αυτό μας βοηθά να εξατομικεύσουμε τον λογαριασμό σου και να βρίσκεις ευκολότερα ιατρικές απαντήσεις",
+      "enableNotifications": "Ενεργοποίηση ειδοποιήσεων",
+      "saveErrorTitle": "Αποτυχία αποθήκευσης ρυθμίσεων ειδοποιήσεων",
+      "saveErrorBody": "Δοκιμάστε ξανά ή συνεχίστε και ενεργοποιήστε τις ειδοποιήσεις αργότερα στις Ρυθμίσεις.",
+      "retry": "Δοκιμάστε ξανά",
+      "notNow": "Όχι τώρα"
     },
     "otpVerification": {
       "invalidVerificationCodePleaseTryAgain": "Μη έγκυρος κωδικός επαλήθευσης. Δοκίμασε ξανά.",
@@ -402,7 +415,8 @@
         "otherExams": "Άλλες εξετάσεις",
         "staySharp": "Απλώς θέλω να μένω σε φόρμα"
       }
-    }
+    },
+    "restoreSessionError": "Δεν ήταν δυνατή η επαναφορά της συνεδρίας σας. Ελέγξτε τη σύνδεσή σας ή περιμένετε λίγο και δοκιμάστε ξανά."
   },
   "notes": {
     "noteTranscript": {
@@ -836,7 +850,17 @@
       "extractingText": "Εξαγωγή κειμένου...",
       "processingPDF": "Επεξεργασία PDF...",
       "upgradeToProToContinueChatting": "Αναβαθμίστε σε PRO για να συνεχίσετε τη συνομιλία",
-      "queryremaining": "{{queriesRemaining}} ΕΡΩΤΗΣΕΙΣ ΑΠΟΜΕΝΟΥΝ"
+      "queryremaining": "{{queriesRemaining}} ΕΡΩΤΗΣΕΙΣ ΑΠΟΜΕΝΟΥΝ",
+      "uploadingFile": "Μεταφόρτωση…",
+      "readingPages": "Ανάγνωση {{completed}} από {{total}} σελίδες…",
+      "readingFile": "Ανάγνωση εγγράφου…",
+      "readyToSend": "Έτοιμο για αποστολή",
+      "documentProgress": "Πρόοδος ανάγνωσης εγγράφου",
+      "removeAttachment": "Αφαίρεση συνημμένου",
+      "askAboutFile": "Ρωτήστε για αυτό το αρχείο (προαιρετικό)",
+      "attachFile": "Επισύναψη αρχείου",
+      "stopGenerating": "Διακοπή δημιουργίας",
+      "send": "Αποστολή"
     },
     "chatEmptyState": {
       "initializingChat": "Προετοιμασία συνομιλίας...",
@@ -875,7 +899,8 @@
       "couldnTGenerateAResponse": "Δεν ήταν δυνατή η δημιουργία απάντησης.",
       "retry": "Δοκιμάστε ξανά",
       "alsoReferencedFromTheWeb": "Αναφορές και από το διαδίκτυο",
-      "followUpQuestions": "Συμπληρωματικές ερωτήσεις"
+      "followUpQuestions": "Συμπληρωματικές ερωτήσεις",
+      "thinking": "Σκέφτεται…"
     },
     "chatWelcomeHero": {
       "askAnythingMedicalGetTheCited": "Ρωτήστε οτιδήποτε ιατρικό, λάβετε τεκμηριωμένες απαντήσεις με έγκυρες πηγές",
@@ -928,7 +953,12 @@
       "chatABitMoreBeforeGenerating2": "Συνομιλήστε λίγο περισσότερο πριν από τη δημιουργία flashcards (τουλάχιστον 100 χαρακτήρες).",
       "failedToGenerateFlashcards": "Αποτυχία δημιουργίας flashcards",
       "failedToRegenerateResponse": "Αποτυχία αναδημιουργίας απάντησης",
-      "failedToRetryResponse": "Αποτυχία επανάληψης απάντησης"
+      "failedToRetryResponse": "Αποτυχία επανάληψης απάντησης",
+      "uploadingFile": "Μεταφόρτωση του εγγράφου σας…",
+      "readingPages": "Ανάγνωση {{completed}} από {{total}} σελίδες…",
+      "readingDocument": "Ανάγνωση του εγγράφου σας…",
+      "preparingAnswer": "Προετοιμασία της απάντησής σας…",
+      "documentProgress": "Πρόοδος ανάγνωσης εγγράφου"
     },
     "chatFileSelect": {
       "failedToAttachNote": "Αποτυχία επισύναψης σημείωσης",
@@ -1002,7 +1032,8 @@
     },
     "chatHeader": {
       "readyTapToRename": "Έτοιμο · πατήστε για μετονομασία",
-      "processing": "Επεξεργασία {{embeddingProgress}}%"
+      "processing": "Επεξεργασία {{embeddingProgress}}%",
+      "indexingInBackground": "Προετοιμασία συμπληρωματικής αναζήτησης…"
     },
     "chatImagePreview": {
       "text": "· {{license}}",
@@ -1013,6 +1044,15 @@
     },
     "sourcesRow": {
       "viewSources": "Προβολή πηγών ({{total}})"
+    },
+    "citations": {
+      "openFailed": "Δεν ήταν δυνατό το άνοιγμα του εγγράφου",
+      "page": "Σελίδα {{page}}",
+      "openPage": "Άνοιγμα PDF · σελίδα {{page}}"
+    },
+    "attachment": {
+      "summarize": "Σύνοψη του συνημμένου εγγράφου.",
+      "useContext": "Χρήση του συνημμένου εγγράφου στο πλαίσιο της συνομιλίας μας."
     }
   },
   "languages": {
@@ -1458,7 +1498,10 @@
     "api": {
       "serverReturnedNonJSONResponse": "Ο διακομιστής επέστρεψε απάντηση μη-JSON ({{status}})",
       "networkErrorPleaseCheckYourConnection": "Σφάλμα δικτύου. Ελέγξτε τη σύνδεσή σας.",
-      "connectionErrorPleaseTryAgain": "Σφάλμα σύνδεσης. Παρακαλώ δοκιμάστε ξανά."
+      "connectionErrorPleaseTryAgain": "Σφάλμα σύνδεσης. Παρακαλώ δοκιμάστε ξανά.",
+      "restoreSessionFailed": "Δεν ήταν δυνατή η επαναφορά της συνεδρίας σας. Παρακαλώ δοκιμάστε ξανά.",
+      "processingCheckFailed": "Δεν ήταν δυνατός ο έλεγχος επεξεργασίας του εγγράφου.",
+      "extractionFailed": "Δεν ήταν δυνατή η εξαγωγή κειμένου από αυτό το έγγραφο."
     }
   },
   "utils": {
@@ -1622,5 +1665,61 @@
       "title": "Flashcards",
       "description": "Δημιουργήστε flashcards από συνομιλία, έγγραφο, εικόνα ή αρχείο ήχου."
     }
+  },
+  "notificationPreferences": {
+    "title": "Προτιμήσεις ειδοποιήσεων",
+    "back": "Πίσω στο προφίλ",
+    "categories": "Κατηγορίες",
+    "results": "Αποτελέσματα",
+    "studyReminders": "Υπενθυμίσεις μελέτης",
+    "learningSuggestions": "Προτάσεις μάθησης",
+    "account": "Λογαριασμός",
+    "productUpdates": "Ενημερώσεις προϊόντος",
+    "promotions": "Προσφορές",
+    "quietHours": "Ώρες ησυχίας",
+    "quietHelp": "Οι ώρες ησυχίας ισχύουν για υπενθυμίσεις, προτάσεις μάθησης, ενημερώσεις προϊόντος και προσφορές. Οι ειδοποιήσεις αποτελεσμάτων και λογαριασμού μπορούν να λαμβάνονται ανά πάσα στιγμή εάν είναι ενεργοποιημένες.",
+    "quietEnabled": "Ενεργοποίηση ωρών ησυχίας",
+    "start": "Ώρα έναρξης",
+    "end": "Ώρα λήξης",
+    "timeZone": "Ζώνη ώρας για ώρες ησυχίας και υπενθυμίσεις (IANA)",
+    "useDevice": "Χρήση ζώνης ώρας συσκευής: {{zone}}",
+    "invalidZone": "Εισαγάγετε μια έγκυρη ζώνη ώρας IANA, όπως Africa/Lagos.",
+    "reminderTiming": "Προτιμήσεις υπενθυμίσεων μελέτης",
+    "notScheduled": "Όταν οι υπενθυμίσεις μελέτης είναι ενεργοποιημένες, θα χρησιμοποιούμε τις επιλεγμένες ημέρες, την ώρα και τη ζώνη ώρας σας.",
+    "preferredTime": "Προτιμώμενη ώρα",
+    "days": "Προτιμώμενες ημέρες",
+    "permission": "Άδεια ειδοποιήσεων συσκευής",
+    "permissionGranted": "Επιτρέπεται",
+    "permissionDenied": "Αποκλείστηκε",
+    "permissionUndetermined": "Δεν ζητήθηκε",
+    "permissionUnknown": "Μη διαθέσιμο",
+    "requestPermission": "Να επιτρέπονται οι ειδοποιήσεις",
+    "openSettings": "Άνοιγμα ρυθμίσεων συσκευής",
+    "permissionHelp": "Η άδεια της συσκευής είναι ξεχωριστή από τις προτιμήσεις ειδοποιήσεών σας.",
+    "save": "Αποθήκευση προτιμήσεων",
+    "saving": "Αποθήκευση…",
+    "saved": "Οι προτιμήσεις αποθηκεύτηκαν.",
+    "loadError": "Δεν ήταν δυνατή η φόρτωση των προτιμήσεων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
+    "saveError": "Δεν ήταν δυνατή η αποθήκευση των προτιμήσεων. Οι αλλαγές σας παραμένουν εδώ, δοκιμάστε ξανά.",
+    "retry": "Δοκιμάστε ξανά",
+    "unsaved": "Μη αποθηκευμένες αλλαγές",
+    "cancel": "Ακύρωση",
+    "done": "Τέλος",
+    "loading": "Φόρτωση προτιμήσεων…",
+    "settingsError": "Δεν ήταν δυνατό το άνοιγμα των ρυθμίσεων της συσκευής.",
+    "permissionError": "Δεν ήταν δυνατός ο έλεγχος της άδειας ειδοποιήσεων.",
+    "discardTitle": "Απόρριψη αλλαγών;",
+    "discardBody": "Οι αλλαγές σας δεν έχουν αποθηκευτεί.",
+    "discard": "Απόρριψη αλλαγών",
+    "equalTimes": "Όταν η ώρα έναρξης και λήξης συμπίπτουν, οι ώρες ησυχίας δεν αποσιωπούν τις ειδοποιήσεις.",
+    "dayNames": [
+      "Κυριακή",
+      "Δευτέρα",
+      "Τρίτη",
+      "Τετάρτη",
+      "Πέμπτη",
+      "Παρασκευή",
+      "Σάββατο"
+    ]
   }
 }
